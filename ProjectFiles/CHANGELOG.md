@@ -151,6 +151,17 @@
 - OnShopUpgraded → rate updates instantly
 - CustomerSpawner notifies HUDManager.OnCustomerSpawned()
 
+### Steps 40–42 + UI redesign + Level 2 ✅
+
+- **UI redesign (portrait 1080×1920):** Poppins font (OFL), sprite set in `Art/UI`, new Loading, Onboarding, HUD, build bar, upgrade bottom sheet, Missions, Gem Boosts, Level Complete, Level Map, tutorial
+- **World:** shop and customer models from primitives, floor/wall/grass materials, entrance gate, build pads, trees, benches, lighting
+- **Level 2 "Fashion Corner":** Grocery + Clothing (Cost 250, Income 45/5s), 6 shops, 50 customers, $12000
+- `LevelData` / `LevelCatalog` ScriptableObjects hold all level settings; levels 3–5 show as Coming Soon
+- `SafeAreaHandler`, portrait-only orientation, 1:1 finger panning
+- `Editor/MallBuilder*.cs` — menu `MallTycoon > Rebuild Everything` (replaces each scene's Canvas and Decor)
+
+**Fixes:** duplicate CustomerSpawner on SpawnPoint; customers counted out twice; 3 stars was unreachable (waiting penalty now only when a shop is over capacity); instant gem upgrade counted as earned money; "+2 Customers" boost had no effect; customer payment ignored shop tier; UI taps reached shops behind them; replay lowered saved progress; tutorial reset on every start; gems now saved (`save_gems`, `save_gem_<level>_<id>`)
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(not started)_

@@ -17,14 +17,12 @@ public class CustomerSpawner : MonoBehaviour
     void OnEnable()
     {
         ShopController.OnShopBuilt += HandleShopBuilt;
-        CustomerController.OnCustomerServed += HandleCustomerLeft;
         CustomerController.OnCustomerLeft += HandleCustomerLeft;
     }
 
     void OnDisable()
     {
         ShopController.OnShopBuilt -= HandleShopBuilt;
-        CustomerController.OnCustomerServed -= HandleCustomerLeft;
         CustomerController.OnCustomerLeft -= HandleCustomerLeft;
     }
 
@@ -32,7 +30,7 @@ public class CustomerSpawner : MonoBehaviour
     {
         if (!_builtShops.Contains(shop))
             _builtShops.Add(shop);
-        Debug.Log($"[CustomerSpawner] Shop registered: {shop.Data.shopName}. Total: {_builtShops.Count}");
+        // Debug.Log($"[CustomerSpawner] Shop registered: {shop.Data.shopName}. Total: {_builtShops.Count}");
     }
 
     private void HandleCustomerLeft()
@@ -40,10 +38,26 @@ public class CustomerSpawner : MonoBehaviour
         _activeCustomers = Mathf.Max(0, _activeCustomers - 1);
     }
 
+    void Start()
+    {
+        LevelData level = LevelManager.Instance != null ? LevelManager.Instance.Data : null;
+        if (level == null) return;
+        spawnInterval = level.spawnInterval;
+        maxCustomers = level.maxCustomers;
+    }
+
+    // Shop tiers and the gem boost raise capacity; the level sets the ceiling
+    private int GetCapacity()
+    {
+        int total = 0;
+        foreach (var shop in _builtShops) total += shop.GetMaxCustomers();
+        return Mathf.Min(total, maxCustomers);
+    }
+
     void Update()
     {
         if (_builtShops.Count == 0) return;
-        if (_activeCustomers >= maxCustomers) return;
+        if (_activeCustomers >= GetCapacity()) return;
 
         _spawnTimer += Time.deltaTime;
         if (_spawnTimer < spawnInterval) return;
@@ -62,7 +76,7 @@ public class CustomerSpawner : MonoBehaviour
         ctrl.targetShop = target;
         ctrl.Initialize();
         _activeCustomers++;
-        Debug.Log($"[CustomerSpawner] Customer spawned → {target.Data.shopName}");
+        // Debug.Log($"[CustomerSpawner] Customer spawned → {target.Data.shopName}");
 
         HUDManager hud = FindFirstObjectByType<HUDManager>();
         if (hud != null) hud.OnCustomerSpawned();

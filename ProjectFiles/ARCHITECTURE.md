@@ -399,6 +399,16 @@ Canvas (Screen Space - Overlay, 1080×1920, match 0.5)
         └── TxtCustomerCount
 ```
 
+> **Updated:** the Canvas above was rebuilt. See `Editor/MallBuilder.UI.cs` for the current layout. Each panel is an always-active root holding the script, with a child `Window`/`Sheet` that is toggled.
+
+## 🗺️ Levels
+
+```
+LevelCatalog (SO) → LevelData[] (SO): shops, maxShops, targets, starting coins, spawn settings, comingSoon
+LevelManager.levelData drives EconomyManager, LevelObjectiveManager, CustomerSpawner, BuildUI, HUD
+New level: add LevelData → add to catalog → duplicate a level scene → set LevelManager.levelData → Build Settings
+```
+
 ## 🧍 Character Architecture
 
 ```

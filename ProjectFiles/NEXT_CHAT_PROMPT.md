@@ -73,7 +73,7 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ## 📌 Current Step
 
-**→ Step 40: Gem System**
+**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop). Steps 40–42, the UI redesign and Level 2 are done (see CHANGELOG).
 
 ## Phase 7 Remaining Plan
 

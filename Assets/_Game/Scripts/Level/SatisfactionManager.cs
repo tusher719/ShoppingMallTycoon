@@ -72,7 +72,6 @@ public class SatisfactionManager : MonoBehaviour
     private void Evaluate()
     {
         OnSatisfactionChanged?.Invoke(_satisfaction);
-        Debug.Log($"[Satisfaction] {_satisfaction:F1}%");
 
         if (_satisfaction >= highThreshold)
             OnHighSatisfaction?.Invoke();

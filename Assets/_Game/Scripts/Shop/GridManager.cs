@@ -10,6 +10,7 @@ public class GridManager : MonoBehaviour
     [SerializeField] private int columns = 3;
     [SerializeField] private int rows = 3;
     [SerializeField] private float tileSize = 5f;
+    [SerializeField] private float rowSpacing = 8f;   // leaves a walkway between rows
     [SerializeField] private Vector3 gridOrigin = new Vector3(-5f, 0f, 0f);
 
     private Dictionary<Vector2Int, bool> _occupiedTiles = new();
@@ -40,9 +41,9 @@ public class GridManager : MonoBehaviour
         return false;  // grid full
     }
 
-    private Vector3 GridToWorld(int col, int row)
+    public Vector3 GridToWorld(int col, int row)
     {
-        return gridOrigin + new Vector3(col * tileSize, 0f, row * tileSize);
+        return gridOrigin + new Vector3(col * tileSize, 0f, row * rowSpacing);
     }
 
     public int MaxShops => columns * rows;

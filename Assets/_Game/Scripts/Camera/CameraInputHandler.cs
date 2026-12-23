@@ -1,13 +1,16 @@
+// Assets/_Game/Scripts/Camera/CameraInputHandler.cs
 using UnityEngine;
 using Unity.Cinemachine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
+using System.Collections;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 public class CameraInputHandler : MonoBehaviour
 {
     [Header("Pan Settings")]
-    [SerializeField] private float panSpeed = 0.1f;
+    [Tooltip("1 = the ground follows the finger exactly")]
+    [SerializeField] private float panSpeed = 1f;
     [SerializeField] private float panXMin = -15f, panXMax = 15f;
     [SerializeField] private float panZMin = -15f, panZMax = 15f;
 
@@ -15,24 +18,23 @@ public class CameraInputHandler : MonoBehaviour
     [SerializeField] private float zoomSpeed = 0.05f;
     [SerializeField] private float zoomMin = 5f, zoomMax = 20f;
 
+    [Header("Centering")]
+    [Tooltip("Camera Z relative to a tapped shop; keeps the shop above the upgrade sheet")]
+    [SerializeField] private float centerZOffset = -25f;
+
     [Header("Target")]
     [SerializeField] private CinemachineCamera vc_Gameplay;
 
-    private Vector2 lastPanPos;
-    private bool isPanning;
+    private Vector2 _lastPanPos;
+    private bool _isPanning;
+    private bool _isCentering; // centering চলাকালীন pan block করবো
 
-    void OnEnable()
-    {
-        EnhancedTouchSupport.Enable();
-    }
-
-    void OnDisable()
-    {
-        EnhancedTouchSupport.Disable();
-    }
+    void OnEnable() => EnhancedTouchSupport.Enable();
+    void OnDisable() => EnhancedTouchSupport.Disable();
 
     void Update()
     {
+        if (_isCentering) return; // smooth center চলাকালীন input নেবে না
 #if UNITY_EDITOR || UNITY_STANDALONE
         HandleMouseInput();
 #else
@@ -47,16 +49,16 @@ public class CameraInputHandler : MonoBehaviour
 
         if (mouse.leftButton.wasPressedThisFrame)
         {
-            lastPanPos = mouse.position.ReadValue();
-            isPanning = true;
+            _lastPanPos = mouse.position.ReadValue();
+            _isPanning = !UIPointer.IsOverUI(_lastPanPos);
         }
-        if (mouse.leftButton.wasReleasedThisFrame) isPanning = false;
+        if (mouse.leftButton.wasReleasedThisFrame) _isPanning = false;
 
-        if (isPanning)
+        if (_isPanning)
         {
-            Vector2 delta = mouse.position.ReadValue() - lastPanPos;
-            Pan(-delta.x * panSpeed, -delta.y * panSpeed);
-            lastPanPos = mouse.position.ReadValue();
+            Vector2 delta = mouse.position.ReadValue() - _lastPanPos;
+            PanByPixels(delta);
+            _lastPanPos = mouse.position.ReadValue();
         }
 
         float scroll = mouse.scroll.ReadValue().y;
@@ -72,21 +74,21 @@ public class CameraInputHandler : MonoBehaviour
             var t = touches[0];
             if (t.phase == UnityEngine.InputSystem.TouchPhase.Began)
             {
-                lastPanPos = t.screenPosition;
-                isPanning = true;
+                _lastPanPos = t.screenPosition;
+                _isPanning = !UIPointer.IsOverUI(_lastPanPos);
             }
-            if (t.phase == UnityEngine.InputSystem.TouchPhase.Ended) isPanning = false;
+            if (t.phase == UnityEngine.InputSystem.TouchPhase.Ended) _isPanning = false;
 
-            if (isPanning && t.phase == UnityEngine.InputSystem.TouchPhase.Moved)
+            if (_isPanning && t.phase == UnityEngine.InputSystem.TouchPhase.Moved)
             {
-                Vector2 delta = t.screenPosition - lastPanPos;
-                Pan(-delta.x * panSpeed, -delta.y * panSpeed);
-                lastPanPos = t.screenPosition;
+                Vector2 delta = t.screenPosition - _lastPanPos;
+                PanByPixels(delta);
+                _lastPanPos = t.screenPosition;
             }
         }
         else if (touches.Count == 2)
         {
-            isPanning = false;
+            _isPanning = false;
             var t0 = touches[0];
             var t1 = touches[1];
 
@@ -96,6 +98,15 @@ public class CameraInputHandler : MonoBehaviour
             float currDist = Vector2.Distance(t0.screenPosition, t1.screenPosition);
             Zoom((prevDist - currDist) * zoomSpeed);
         }
+    }
+
+    // Converts screen pixels to world units, so panning feels the same on every screen and zoom level
+    void PanByPixels(Vector2 delta)
+    {
+        if (vc_Gameplay == null) return;
+        float unitsPerPixel = 2f * vc_Gameplay.Lens.OrthographicSize / Screen.height * panSpeed;
+        float tilt = Mathf.Sin(vc_Gameplay.transform.eulerAngles.x * Mathf.Deg2Rad);
+        Pan(-delta.x * unitsPerPixel, -delta.y * unitsPerPixel / Mathf.Max(0.1f, tilt));
     }
 
     void Pan(float dx, float dz)
@@ -113,5 +124,37 @@ public class CameraInputHandler : MonoBehaviour
         var lens = vc_Gameplay.Lens;
         lens.OrthographicSize = Mathf.Clamp(lens.OrthographicSize + delta, zoomMin, zoomMax);
         vc_Gameplay.Lens = lens;
+    }
+
+    // ── Shop click করলে camera smooth center ──────────────────
+    public void CenterOnTarget(Vector3 worldPos, float duration = 0.4f)
+    {
+        StopAllCoroutines();
+        StartCoroutine(SmoothCenter(worldPos, duration));
+    }
+
+    private IEnumerator SmoothCenter(Vector3 target, float duration)
+    {
+        _isCentering = true;
+        _isPanning = false;
+
+        Vector3 start = vc_Gameplay.transform.position;
+        // camera height (Y) এবং Z offset ঠিক রেখে X/Z সরাও
+        Vector3 end = new Vector3(
+            Mathf.Clamp(target.x, panXMin, panXMax),
+            start.y,
+            Mathf.Clamp(target.z + centerZOffset, panZMin, panZMax)
+        );
+
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            vc_Gameplay.transform.position = Vector3.Lerp(start, end, t);
+            yield return null;
+        }
+        vc_Gameplay.transform.position = end;
+        _isCentering = false;
     }
 }

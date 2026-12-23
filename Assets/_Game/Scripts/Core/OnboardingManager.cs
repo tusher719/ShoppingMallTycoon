@@ -20,6 +20,12 @@ public class OnboardingManager : MonoBehaviour
     [SerializeField] private Color colorDefault = new Color(0.267f, 0.267f, 0.4f);
     [SerializeField] private Color colorSelected = new Color(0.29f, 0.565f, 0.851f);
 
+    [SerializeField] private Color textDefault = new Color(0.11f, 0.16f, 0.35f);
+    [SerializeField] private Color textSelected = Color.white;
+    [SerializeField] private Image startImage;
+    [SerializeField] private Sprite startEnabled;
+    [SerializeField] private Sprite startDisabled;
+
     private string selectedGender = "";
     private string selectedAge = "";
 
@@ -66,12 +72,18 @@ public class OnboardingManager : MonoBehaviour
 
     private void SetButtonColor(Button btn, Color color)
     {
+        bool selected = color == colorSelected;
         btn.GetComponent<Image>().color = color;
+        // Label and icon share one color so they stay readable on both backgrounds
+        foreach (var g in btn.GetComponentsInChildren<Graphic>())
+            if (g.gameObject != btn.gameObject) g.color = selected ? textSelected : textDefault;
+        btn.transform.localScale = Vector3.one * (selected ? 1.05f : 1f);
     }
 
     private void CheckStartButton()
     {
         btnStart.interactable = selectedGender != "" && selectedAge != "";
+        startImage.sprite = btnStart.interactable ? startEnabled : startDisabled;
     }
 
     private void OnStartGame()

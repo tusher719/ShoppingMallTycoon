@@ -13,31 +13,27 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private RectTransform arrowRect;
     [SerializeField] private TextMeshProUGUI messageText;
 
-    [Header("Arrow Positions (anchored to Canvas)")]
-    [SerializeField] private Vector2 step1ArrowPos = new Vector2(0, -750);    // Build button area
-    [SerializeField] private Vector2 step2ArrowPos = new Vector2(0, 200);     // South entrance (center)
-    [SerializeField] private Vector2 step3ArrowPos = new Vector2(0, 0);       // Mall floor center
-    [SerializeField] private Vector2 step4ArrowPos = new Vector2(0, 800);     // HUD top area
+    [Header("Step Targets (empty = no arrow)")]
+    [SerializeField] private RectTransform[] stepTargets = new RectTransform[4];
 
-    [Header("Arrow Rotations (degrees)")]
-    [SerializeField] private float step1ArrowRot = 180f;  // pointing down toward button
-    [SerializeField] private float step2ArrowRot = 90f;
-    [SerializeField] private float step3ArrowRot = 180f;
-    [SerializeField] private float step4ArrowRot = 180f;
+    [Header("Debug")]
+    [Tooltip("Show the tutorial on every start. Keep off for release.")]
+    [SerializeField] private bool alwaysShowTutorial = false;
 
     private readonly string[] messages = new string[]
     {
         "Tap here to build your first shop!",
-        "Customers will enter through here",
-        "Place your shop anywhere on the floor",
-        "Earn money and upgrade your shops!"
+        "Customers walk in and spend money at your shops.",
+        "Tap a shop to upgrade it and earn more.",
+        "Finish every mission to complete the level!"
     };
 
     private int currentStep = 0;
     private bool tutorialActive = false;
     private bool inputBlocked = false;
 
-    private const string TUTORIAL_KEY = "save_onboarded";
+    private Vector3 _arrowBase;
+    private float _arrowDir;
 
     void Awake()
     {
@@ -47,26 +43,10 @@ public class TutorialManager : MonoBehaviour
 
     void Start()
     {
-        // TEMP: Reset for testing — remove before release
-        PlayerPrefs.SetInt("save_tutorial_done", 0);
-        PlayerPrefs.SetInt("save_onboarded", 1);  // manually set করো
-        PlayerPrefs.Save();
-
-        if (PlayerPrefs.GetInt(TUTORIAL_KEY, 0) == 1)
-        {
-            if (PlayerPrefs.GetInt("save_tutorial_done", 0) == 0)
-            {
-                StartTutorial();
-            }
-            else
-            {
-                tutorialPanel.SetActive(false);
-            }
-        }
+        if (alwaysShowTutorial || PlayerPrefs.GetInt("save_tutorial_done", 0) == 0)
+            StartTutorial();
         else
-        {
             tutorialPanel.SetActive(false);
-        }
     }
 
     public void StartTutorial()
@@ -81,26 +61,20 @@ public class TutorialManager : MonoBehaviour
     {
         messageText.text = messages[step];
 
-        Vector2 targetPos = step switch
+        RectTransform target = step < stepTargets.Length ? stepTargets[step] : null;
+        arrowRect.gameObject.SetActive(target != null);
+        if (target != null)
         {
-            0 => step1ArrowPos,
-            1 => step2ArrowPos,
-            2 => step3ArrowPos,
-            3 => step4ArrowPos,
-            _ => Vector2.zero
-        };
-
-        float targetRot = step switch
-        {
-            0 => step1ArrowRot,
-            1 => step2ArrowRot,
-            2 => step3ArrowRot,
-            3 => step4ArrowRot,
-            _ => 0f
-        };
-
-        arrowRect.anchoredPosition = targetPos;
-        arrowRect.localRotation = Quaternion.Euler(0, 0, targetRot);
+            // Point at the target from whichever side faces the screen center
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            bool above = (corners[0].y + corners[1].y) * 0.5f < Screen.height * 0.5f;
+            float gap = arrowRect.rect.height * arrowRect.lossyScale.y * 0.7f;
+            _arrowDir = above ? 1f : -1f;
+            _arrowBase = new Vector3((corners[0].x + corners[3].x) * 0.5f,
+                above ? corners[1].y + gap : corners[0].y - gap, 0f);
+            arrowRect.localRotation = Quaternion.Euler(0f, 0f, above ? 0f : 180f);  // sprite points down
+        }
 
         // Block input briefly to prevent accidental skip
         StartCoroutine(UnblockInputAfterDelay(0.5f));
@@ -108,6 +82,12 @@ public class TutorialManager : MonoBehaviour
 
     void Update()
     {
+        if (tutorialActive && arrowRect.gameObject.activeSelf)
+        {
+            float bob = (Mathf.Sin(Time.unscaledTime * 6f) + 1f) * 14f * arrowRect.lossyScale.y;
+            arrowRect.position = _arrowBase + Vector3.up * (_arrowDir * bob);
+        }
+
         if (!tutorialActive || inputBlocked) return;
 
         bool tapped = false;

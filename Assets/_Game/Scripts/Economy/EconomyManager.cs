@@ -8,11 +8,16 @@ public class EconomyManager : MonoBehaviour
 
   [Header("Settings")]
   [SerializeField] private float startingCoins = 500f;
+  [SerializeField] private int startingGems = 0;
+
+  private const string KEY_GEMS = "save_gems";
 
   public float CurrentCoins { get; private set; }
+  public int CurrentGems { get; private set; }
 
   public static event Action<float> OnMoneyChanged;
   public static event Action<float> OnMoneyAdded;
+  public static event Action<int> OnGemsChanged;
 
   void Awake()
   {
@@ -22,8 +27,11 @@ public class EconomyManager : MonoBehaviour
 
   void Start()
   {
-    CurrentCoins = startingCoins;
+    LevelData level = LevelManager.Instance != null ? LevelManager.Instance.Data : null;
+    CurrentCoins = level != null ? level.startingCoins : startingCoins;
+    CurrentGems = PlayerPrefs.GetInt(KEY_GEMS, startingGems);  // gems carry over between levels
     OnMoneyChanged?.Invoke(CurrentCoins);
+    OnGemsChanged?.Invoke(CurrentGems);
   }
 
   public void AddMoney(float amount)
@@ -40,5 +48,28 @@ public class EconomyManager : MonoBehaviour
     CurrentCoins -= amount;
     OnMoneyChanged?.Invoke(CurrentCoins);
     return true;
+  }
+
+  public void AddGems(int amount)
+  {
+    if (amount <= 0) return;
+    CurrentGems += amount;
+    SaveGems();
+    OnGemsChanged?.Invoke(CurrentGems);
+  }
+
+  public bool SpendGems(int amount)
+  {
+    if (CurrentGems < amount) return false;
+    CurrentGems -= amount;
+    SaveGems();
+    OnGemsChanged?.Invoke(CurrentGems);
+    return true;
+  }
+
+  private void SaveGems()
+  {
+    PlayerPrefs.SetInt(KEY_GEMS, CurrentGems);
+    PlayerPrefs.Save();
   }
 }

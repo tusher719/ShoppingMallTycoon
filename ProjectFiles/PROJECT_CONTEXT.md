@@ -16,7 +16,7 @@
 - **Core Loop:** Build Shop → Customers Arrive → Shop → Pay → Earn → Upgrade → Level Complete
 - **Graphics:** 3D Low-Poly, Isometric
 - **Internet:** Offline-first. Remote DB future (not MVP)
-- **MVP:** Level 1–3, single shop type, no staff
+- **MVP:** Level 1–3, one new shop type per level (L1 Grocery, L2 + Clothing), no staff
 
 ---
 
@@ -102,13 +102,11 @@
 
 ## 📌 Current Step
 
-**→ Step 40: Gem System**
+**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop)
 
 ## Phase 7 Remaining
 
-- Step 40: Gem system
-- Step 41: Mission panel (advanced)
-- Step 42: Level complete panel + Level Map (Current/Next/Upcoming/Coming Soon)
+- Steps 40–42 done (gems, missions, level complete, level map), plus full UI redesign and Level 2 — see CHANGELOG
 - Step 43: Cinematic on shop unlock
 
 ## Pending (Phase 7B+)
@@ -152,7 +150,7 @@ Mini Grocery (L1) → Clothing (L2) → Shoe (L3) → Coffee (L4) → Food Court
 
 ```
 save_coins, save_level, save_stars_X, save_shop_X_level
-save_char_gender, save_char_age, save_onboarded, save_tutorial_done
+save_char_gender, save_char_age, save_onboarded, save_tutorial_done, save_gems, save_gem_<level>_<milestone>
 vol_bgm, vol_sfx
 ```
 
@@ -212,6 +210,7 @@ Assets/_Game/
 0 - LoadingScreen
 1 - Onboarding
 2 - Level_01
+3 - Level_02
 ```
 
 ## 🚫 Not in MVP

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 067aa0abf96ebf14e91a4f6fc4ebc790, type: 3}
+  m_Name: ClothingShop_Data
+  m_EditorClassIdentifier: 
+  shopName: Clothing Shop
+  unlockLevel: 2
+  shopIcon: {fileID: 21300000, guid: bd19886ff79152e499a56b9fd857cd04, type: 3}
+  shopPrefab: {fileID: 5643823983421877726, guid: 867a242063ceaff43a7cfbe99a0d5240, type: 3}
+  accentColor: {r: 0.8862745, g: 0.28235295, b: 0.56078434, a: 1}
+  baseCost: 250
+  baseIncome: 45
+  maxCustomers: 2
+  upgradeTiers:
+  - tierName: Tier 1
+    upgradeCost: 0
+    incomeMultiplier: 1
+    maxCustomers: 2
+  - tierName: Tier 2
+    upgradeCost: 350
+    incomeMultiplier: 1.5
+    maxCustomers: 4
+  - tierName: Tier 3
+    upgradeCost: 700
+    incomeMultiplier: 2.25
+    maxCustomers: 6

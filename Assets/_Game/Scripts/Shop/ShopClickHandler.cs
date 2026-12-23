@@ -3,36 +3,51 @@ using UnityEngine;
 
 public class ShopClickHandler : MonoBehaviour
 {
-    private ShopController _shopController;
-    private Collider _collider;
+    private const float TAP_MAX_MOVE = 0.02f;  // fraction of screen height
+
+    private ShopController _shop;
+    private Vector2 _downPos;
+    private bool _tracking;
 
     void Awake()
     {
-        _shopController = GetComponentInParent<ShopController>();
-        _collider = GetComponent<Collider>();
+        _shop = GetComponentInParent<ShopController>();
     }
 
     void Update()
     {
-        if (!Input.GetMouseButtonDown(0)) return;
-
-        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-
-        // সব collider check করো, শুধু এই collider-এ hit হলে
-        RaycastHit[] hits = Physics.RaycastAll(ray, 1000f);
-
-        foreach (var hit in hits)
+        if (Input.GetMouseButtonDown(0))
         {
-            if (hit.collider != _collider) continue;
-
-            if (_shopController == null || !_shopController.IsBuilt) return;
-
-            UpgradeUI upgradeUI = FindFirstObjectByType<UpgradeUI>(FindObjectsInactive.Include);
-            if (upgradeUI == null) return;
-
-            Debug.Log($"[ShopClickHandler] Opening: {_shopController.DisplayName}");
-            upgradeUI.OpenPanel(_shopController);
-            return;
+            _downPos = Input.mousePosition;
+            _tracking = !UIPointer.IsOverUI(_downPos);
         }
+
+        // Open on release, so dragging the camera across a shop does not open it
+        if (!Input.GetMouseButtonUp(0) || !_tracking) return;
+        _tracking = false;
+        if (Vector2.Distance(_downPos, Input.mousePosition) > Screen.height * TAP_MAX_MOVE) return;
+        if (!IsFrontmostShop(Input.mousePosition)) return;
+
+        var camHandler = FindFirstObjectByType<CameraInputHandler>();
+        camHandler?.CenterOnTarget(_shop.transform.position);
+
+        var ui = FindFirstObjectByType<UpgradeUI>(FindObjectsInactive.Include);
+        ui?.OpenPanel(_shop);
+    }
+
+    private bool IsFrontmostShop(Vector2 screenPos)
+    {
+        Ray ray = Camera.main.ScreenPointToRay(screenPos);
+        ShopClickHandler nearest = null;
+        float best = float.MaxValue;
+        foreach (var hit in Physics.RaycastAll(ray))
+        {
+            if (hit.distance >= best) continue;
+            var handler = hit.collider.GetComponent<ShopClickHandler>();
+            if (handler == null) continue;
+            best = hit.distance;
+            nearest = handler;
+        }
+        return nearest == this;
     }
 }

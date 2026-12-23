@@ -47,7 +47,7 @@ public class CustomerController : CharacterBase
     void HandleSpawned()
     {
         if (targetShop == null) return;
-        MoveTo(targetShop.transform.position);
+        MoveTo(targetShop.CustomerPoint);
         PlayAnim("Walk");
         SetState(CustomerState.Walking);
     }
@@ -55,7 +55,10 @@ public class CustomerController : CharacterBase
     void HandleWalking()
     {
         if (!HasReachedDestination()) return;
-        OnCustomerWaiting?.Invoke();   // ← NEW: shop-এ পৌঁছে waiting শুরু
+        targetShop.CustomersInside++;
+        // Only an overcrowded shop makes people wait, so upgrading capacity protects satisfaction
+        if (targetShop.CustomersInside > targetShop.GetMaxCustomers())
+            OnCustomerWaiting?.Invoke();   // ← NEW: shop-এ পৌঁছে waiting শুরু
         PlayAnim("Browse");
         _stateTimer = shoppingDuration;
         SetState(CustomerState.Shopping);
@@ -77,10 +80,11 @@ public class CustomerController : CharacterBase
 
         if (targetShop != null)
         {
+            targetShop.CustomersInside--;
             float multiplier = LevelManager.Instance != null ? LevelManager.Instance.GetIncomeMultiplier() : 1f;
-            float income = targetShop.Data.baseIncome * multiplier;
+            float income = targetShop.Data.baseIncome * targetShop.GetCurrentMultiplier() * multiplier;
             EconomyManager.Instance.AddMoney(income);
-            Debug.Log($"[Customer] Paid: +{income} coins");
+            // Debug.Log($"[Customer] Paid: +{income} coins");
         }
 
         OnCustomerServed?.Invoke();

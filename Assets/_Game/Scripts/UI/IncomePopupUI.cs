@@ -1,0 +1,38 @@
+// Assets/_Game/Scripts/UI/IncomePopupUI.cs
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+/// Floating "+$20" labels over shops. Labels are pooled.
+public class IncomePopupUI : MonoBehaviour
+{
+    [SerializeField] private TextMeshProUGUI template;
+    private readonly Stack<TextMeshProUGUI> _pool = new();
+
+    void Awake() => template.gameObject.SetActive(false);
+    void OnEnable() => ShopController.OnIncomeGenerated += Show;
+    void OnDisable() => ShopController.OnIncomeGenerated -= Show;
+
+    private void Show(ShopController shop, float amount)
+    {
+        var label = _pool.Count > 0 ? _pool.Pop() : Instantiate(template, transform);
+        label.text = $"+${amount:F0}";
+        StartCoroutine(Float(label, shop.transform.position + Vector3.up * 3.2f));
+    }
+
+    private IEnumerator Float(TextMeshProUGUI label, Vector3 worldPos)
+    {
+        label.gameObject.SetActive(true);
+        for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f)
+        {
+            Vector3 p = Camera.main.WorldToScreenPoint(worldPos + Vector3.up * (t * 1.6f));
+            p.z = 0f;
+            label.transform.position = p;
+            label.alpha = 1f - Mathf.Clamp01((t - 0.5f) * 2f);
+            yield return null;
+        }
+        label.gameObject.SetActive(false);
+        _pool.Push(label);
+    }
+}

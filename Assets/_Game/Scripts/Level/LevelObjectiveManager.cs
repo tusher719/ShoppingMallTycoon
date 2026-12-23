@@ -11,6 +11,9 @@ public class LevelObjectiveManager : MonoBehaviour
     [SerializeField] private int targetCustomersServed = 20;
     [SerializeField] private float targetMoneyEarned = 500f;
 
+    // LevelData overrides the inspector targets when it is assigned
+    private LevelData Level => LevelManager.Instance != null ? LevelManager.Instance.Data : null;
+
     private int _shopsBuilt = 0;
     private int _customersServed = 0;
     private float _moneyEarned = 0f;
@@ -44,16 +47,16 @@ public class LevelObjectiveManager : MonoBehaviour
     private void HandleShopBuilt(ShopController shop)
     {
         _shopsBuilt++;
-        OnShopsProgress?.Invoke(_shopsBuilt, targetShopsBuilt);
-        Debug.Log($"[Objective] Shops Built: {_shopsBuilt}/{targetShopsBuilt}");
+        OnShopsProgress?.Invoke(_shopsBuilt, TargetShopsBuilt);
+        // Debug.Log($"[Objective] Shops Built: {_shopsBuilt}/{targetShopsBuilt}");
         CheckAllObjectives();
     }
 
     private void HandleCustomerServed()
     {
         _customersServed++;
-        OnCustomersProgress?.Invoke(_customersServed, targetCustomersServed);
-        Debug.Log($"[Objective] Customers Served: {_customersServed}/{targetCustomersServed}");
+        OnCustomersProgress?.Invoke(_customersServed, TargetCustomersServed);
+        // Debug.Log($"[Objective] Customers Served: {_customersServed}/{targetCustomersServed}");
         CheckAllObjectives();
     }
 
@@ -61,8 +64,8 @@ public class LevelObjectiveManager : MonoBehaviour
     {
         if (amount <= 0f) return;
         _moneyEarned += amount;
-        OnMoneyProgress?.Invoke(_moneyEarned, targetMoneyEarned);
-        Debug.Log($"[Objective] Money Earned: {_moneyEarned}/{targetMoneyEarned}");
+        OnMoneyProgress?.Invoke(_moneyEarned, TargetMoneyEarned);
+        // Debug.Log($"[Objective] Money Earned: {_moneyEarned}/{targetMoneyEarned}");
         CheckAllObjectives();
     }
 
@@ -70,12 +73,12 @@ public class LevelObjectiveManager : MonoBehaviour
     {
         if (_objectivesComplete) return;
 
-        if (_shopsBuilt >= targetShopsBuilt &&
-            _customersServed >= targetCustomersServed &&
-            _moneyEarned >= targetMoneyEarned)
+        if (_shopsBuilt >= TargetShopsBuilt &&
+            _customersServed >= TargetCustomersServed &&
+            _moneyEarned >= TargetMoneyEarned)
         {
             _objectivesComplete = true;
-            Debug.Log("[Objective] ✅ All objectives complete!");
+            // Debug.Log("[Objective] ✅ All objectives complete!");
             OnAllObjectivesComplete?.Invoke();
         }
     }
@@ -83,8 +86,8 @@ public class LevelObjectiveManager : MonoBehaviour
     public int ShopsBuilt => _shopsBuilt;
     public int CustomersServed => _customersServed;
     public float MoneyEarned => _moneyEarned;
-    public int TargetShopsBuilt => targetShopsBuilt;
-    public int TargetCustomersServed => targetCustomersServed;
-    public float TargetMoneyEarned => targetMoneyEarned;
+    public int TargetShopsBuilt => Level != null ? Level.targetShopsBuilt : targetShopsBuilt;
+    public int TargetCustomersServed => Level != null ? Level.targetCustomersServed : targetCustomersServed;
+    public float TargetMoneyEarned => Level != null ? Level.targetMoneyEarned : targetMoneyEarned;
     public bool IsComplete => _objectivesComplete;
 }

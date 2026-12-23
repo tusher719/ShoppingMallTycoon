@@ -5,7 +5,7 @@
 - **Unity:** 6000.0.47f1 (URP)
 - **Platform:** Android (primary), PC (secondary)
 - **Repo:** https://github.com/tusher719/ShoppingMallTycoon
-- **Current Phase:** Phase 7 — Upgrade & UI (Step 40 next)
+- **Current Phase:** Phase 7 — Upgrade & UI (Step 43 next)
 
 ---
 
@@ -107,9 +107,9 @@
 | 38  | Shop upgrade logic (3 tiers)     | ✅     | `feat: add 3-tier shop upgrade logic with ScriptableObject tiers`        |
 | 38B | Shop upgrade UI                  | ✅     | `feat: add shop upgrade UI with 3-tier system and shop click handler`    |
 | 39  | Full HUD                         | ✅     | `feat: add full HUD with coins, income rate, shop count, customer count` |
-| 40  | Gem system                       | ⬜     | `economy: add gem system`                                                |
-| 41  | Mission panel (advanced)         | ⬜     | `ui: add advanced mission panel`                                         |
-| 42  | Level complete panel + Level Map | ⬜     | `ui: add level complete panel and level map`                             |
+| 40  | Gem system                       | ✅     | `economy: add gem system`                                                |
+| 41  | Mission panel (advanced)         | ✅     | `ui: add advanced mission panel`                                         |
+| 42  | Level complete panel + Level Map | ✅     | `ui: add level complete panel and level map`                             |
 | 43  | Cinematic on shop unlock         | ⬜     | `camera: trigger cinematic on shop unlock`                               |
 
 ---
@@ -133,12 +133,12 @@
 
 | #   | Task                           | Status | Commit                                     |
 | --- | ------------------------------ | ------ | ------------------------------------------ |
-| 52  | SafeAreaHandler.cs             | ⬜     | `ui: add safe area handler`                |
-| 53  | Canvas Scaler (1080×1920, 0.5) | ⬜     | `ui: configure canvas scaler`              |
+| 52  | SafeAreaHandler.cs             | ✅     | `ui: add safe area handler`                |
+| 53  | Canvas Scaler (1080×1920, 0.5) | ✅     | `ui: configure canvas scaler`              |
 | 54  | SaveManager.cs (PlayerPrefs)   | ⬜     | `save: add PlayerPrefs SaveManager`        |
 | 55  | Save onboarding + audio        | ⬜     | `save: save onboarding and audio settings` |
 | 56  | Save coins, level, shop, stars | ⬜     | `save: save game state`                    |
-| 57  | Load on start                  | ⬜     | `save: load state on start`                |
+| 57  | Load on start                  | ✅     | `save: load state on start`                |
 | 58  | ResetManager.cs                | ⬜     | `reset: add game reset system`             |
 | 59  | Reset confirmation UI          | ⬜     | `ui: add reset confirmation dialog`        |
 
@@ -157,7 +157,7 @@
 
 ## 📌 Current Step
 
-**→ Step 40: Gem System**
+**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop)
 
 ---
 
@@ -165,7 +165,8 @@
 
 - SpawnPoint wall-এর কাছে — Phase 7-এ adjust করবো
 - Step 15 (animation clips) skipped — real model আসলে করবো
-- Canvas Scaler এখনো Constant Pixel Size — Phase 8 Step 53-এ fix
+- Android build of the new UI and Level 2 is not tested yet
+- Shop state and coins are not saved inside a level (Step 56)
 
 ## 💡 Decisions Made
 
@@ -222,6 +223,6 @@
 | AudioManager.cs          | ⬜     |
 | FXManager.cs             | ⬜     |
 | SaveManager.cs           | ⬜     |
-| SafeAreaHandler.cs       | ⬜     |
+| SafeAreaHandler.cs       | ✅     |
 | GameManager.cs           | ⬜     |
 | ResetManager.cs          | ⬜     |

@@ -2,14 +2,18 @@
 using UnityEngine;
 using System;
 
+[DefaultExecutionOrder(-100)]
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
     [Header("Settings")]
-    [SerializeField] private int currentLevelIndex = 0;  // Level 1 = index 0
+    [SerializeField] private LevelData levelData;
+    [SerializeField] private LevelCatalog catalog;
 
-    public int CurrentLevelIndex => currentLevelIndex;
+    public LevelData Data => levelData;
+    public LevelCatalog Catalog => catalog;
+    public int CurrentLevelIndex => levelData != null ? levelData.levelNumber - 1 : 0;  // Level 1 = index 0
 
     public static event Action<int> OnLevelComplete;  // passes star count
 
@@ -19,6 +23,7 @@ public class LevelManager : MonoBehaviour
     {
         if (Instance == null) Instance = this;
         else { Destroy(gameObject); return; }
+        ShopController.ResetCounter();
     }
 
     void OnEnable()
@@ -37,13 +42,15 @@ public class LevelManager : MonoBehaviour
         _levelComplete = true;
 
         int stars = CalculateStars();
-        Debug.Log($"[LevelManager] Level Complete! Stars: {stars}");
 
-        PlayerPrefs.SetInt($"save_stars_{currentLevelIndex}", stars);
-        PlayerPrefs.SetInt("save_level", currentLevelIndex + 1);
-        PlayerPrefs.Save();
-
+        // Listeners run first so they can still see the previous best star count
         OnLevelComplete?.Invoke(stars);
+
+        // Replaying a level must never lower the saved progress
+        string starKey = $"save_stars_{CurrentLevelIndex}";
+        PlayerPrefs.SetInt(starKey, Mathf.Max(stars, PlayerPrefs.GetInt(starKey, 0)));
+        PlayerPrefs.SetInt("save_level", Mathf.Max(CurrentLevelIndex + 1, PlayerPrefs.GetInt("save_level", 0)));
+        PlayerPrefs.Save();
     }
 
     private int CalculateStars()
@@ -55,9 +62,8 @@ public class LevelManager : MonoBehaviour
         return 1;
     }
 
-    // Income multiplier — CustomerController-এ wire করবো
     public float GetIncomeMultiplier()
     {
-        return Mathf.Pow(1.2f, currentLevelIndex);
+        return Mathf.Pow(1.2f, CurrentLevelIndex);
     }
 }

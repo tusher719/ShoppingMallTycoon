@@ -9,6 +9,7 @@ public class ShopData : ScriptableObject
     public int unlockLevel;
     public Sprite shopIcon;
     public GameObject shopPrefab;
+    public Color accentColor = Color.white;
 
     [Header("Base Stats (Tier 1)")]
     public float baseCost;

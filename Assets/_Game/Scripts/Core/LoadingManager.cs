@@ -1,17 +1,19 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class LoadingManager : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private Image progressBarFill;
-    [SerializeField] private Text loadingText;
+    [SerializeField] private UIProgressBar progressBar;
+    [SerializeField] private TextMeshProUGUI loadingText;
+
+    [Header("Levels")]
+    [SerializeField] private LevelCatalog catalog;
 
     private const string KEY_ONBOARDED = "save_onboarded";
     private const string SCENE_ONBOARDING = "Onboarding";
-    private const string SCENE_LEVEL = "Level_01";
 
     void Start()
     {
@@ -20,9 +22,9 @@ public class LoadingManager : MonoBehaviour
 
     private IEnumerator LoadGame()
     {
-        // Determine target scene
+        // Returning players continue at their highest unlocked level
         string targetScene = PlayerPrefs.GetInt(KEY_ONBOARDED, 0) == 1
-            ? SCENE_LEVEL
+            ? catalog.GetCurrentLevel().sceneName
             : SCENE_ONBOARDING;
 
         AsyncOperation op = SceneManager.LoadSceneAsync(targetScene);
@@ -36,14 +38,12 @@ public class LoadingManager : MonoBehaviour
             float targetProgress = Mathf.Clamp01(op.progress / 0.9f);
             displayProgress = Mathf.MoveTowards(displayProgress, targetProgress, Time.deltaTime * 0.8f);
 
-            progressBarFill.fillAmount = displayProgress;
-
-            if (loadingText != null)
-                loadingText.text = $"Loading... {Mathf.RoundToInt(displayProgress * 100)}%";
+            progressBar.Set(displayProgress, true);
+            loadingText.text = $"Loading... {Mathf.RoundToInt(displayProgress * 100)}%";
 
             if (op.progress >= 0.9f && displayProgress >= 0.99f)
             {
-                progressBarFill.fillAmount = 1f;
+                progressBar.Set(1f, true);
                 yield return new WaitForSeconds(0.3f);
                 op.allowSceneActivation = true;
             }
