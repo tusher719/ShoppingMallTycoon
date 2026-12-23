@@ -73,7 +73,7 @@
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
 
-- `LevelObjectiveManager`: targets come from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000)
+- `LevelObjectiveManager`: targets come from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000 | L3: 10, 250, $120000)
   - Events: OnShopsProgress, OnCustomersProgress, OnMoneyProgress, OnAllObjectivesComplete
 - `SatisfactionManager`: base 70, high 80, low 30
   - +1.5 per served, -2 per waiting
@@ -98,7 +98,7 @@
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop)
+**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court)
 
 ## Phase 7 Remaining
 
@@ -197,7 +197,7 @@ Assets/_Game/
 │   └── Save/      SaveManager
 ├── Prefabs/       Characters/, Shops/GroceryShop, FX/
 ├── Scenes/        LoadingScreen, Onboarding, Levels/Level_01~03
-└── ScriptableObjects/ Shops/GroceryShop_Data
+└── ScriptableObjects/ Shops/ (Grocery, Clothing, Shoe), Levels/ (LevelCatalog, Level_01–05_Data)
 ```
 
 ## Build Settings Order
@@ -207,6 +207,7 @@ Assets/_Game/
 1 - Onboarding
 2 - Level_01
 3 - Level_02
+4 - Level_03
 ```
 
 ## 🚫 Not in MVP

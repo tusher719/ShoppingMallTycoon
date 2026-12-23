@@ -411,7 +411,8 @@ Canvas (Screen Space - Overlay, 1080×1920, match 0.5)
 ```
 LevelCatalog (SO) → LevelData[] (SO): shops, maxShops, targets, starting coins, spawn settings, comingSoon
 LevelManager.levelData drives EconomyManager, LevelObjectiveManager, CustomerSpawner, BuildUI, HUD
-New level: add LevelData → add to catalog → duplicate a level scene → set LevelManager.levelData → Build Settings
+New level: in Editor/MallBuilder.cs fill its Level(...) entry in BuildData, add a BuildLevel(...) call and the scene name in RebuildAll, then run MallTycoon > Rebuild Everything
+New shop: ShopData + BuildShopPrefab(...) with its own display method in MallBuilder.World.cs, and an icon in Art/UI
 ```
 
 ## 🧍 Character Architecture

@@ -114,6 +114,7 @@
 | 43B | Bigger mall environment          | ✅     | `world: expand mall and add city around it`                              |
 | 43C | Customer AI (stroll, queue, VIP) | ✅     | `customer: add strolling, shop slots and VIPs`                           |
 | 43D | Tips, combo, rush hour           | ✅     | `gameplay: add tips and rush hour`                                       |
+| 43E | Level 3 + Shoe Shop              | ✅     | `level03: add Shoe Street and Shoe Shop`                                 |
 
 ---
 
@@ -160,26 +161,26 @@
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop)
+**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court)
 
 ---
 
 ## 🐛 Known Issues
 
 - Step 15 (animation clips) skipped — real model আসলে করবো
-- Android build of the new UI and Level 2 is not tested yet
+- APK V0.1.6 (Levels 1–2) is built but not tested on a phone yet; Level 3 is not in an APK yet
 - Shop state and coins are not saved inside a level (Step 56)
 
 ## 💡 Decisions Made
 
 - Grid tile: 5×5 units, 3×3 grid, origin (-5, 0, 0)
 - Shop spawn: GridManager.TryGetNextTile(), parent: --- Mall ---
-- Mall size: Level 1 56×56, Level 2 68×68, 10-unit entrance gap South (X -5 to +5)
+- Mall size: Level 1 56×56, Level 2 68×68, Level 3 80×80, 10-unit entrance gap South (X -5 to +5)
 - Visitors per level: 10 / 18 / 26 / 34 / 42
 - Camera: Isometric Ortho + Cinemachine 3.x + PhysicsRaycaster
 - Input: New Input System Package
 - No player control — management game only
-- MVP: Level 1–3, single shop type, no staff
+- MVP: Level 1–3, one new shop type per level (Grocery, Clothing, Shoe), no staff
 - Income multiplier: `Mathf.Pow(1.2f, levelIndex)` — wired
 - Income interval: 5s per shop
 - Dynamic shop cost: `baseCost * Mathf.Pow(1.5f, shopsBuilt)` — Phase 7 pending

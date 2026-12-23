@@ -37,6 +37,7 @@ public class BuildUI : MonoBehaviour
             ShopCard card = Instantiate(cardTemplate, cardContainer);
             card.gameObject.SetActive(true);
             card.Setup(shop, LevelManager.Instance.GetIncomeMultiplier(), OnBuildClicked);
+            if (level.shops.Length > 2) card.SetCompact();
             _cards.Add(card);
         }
         Refresh();

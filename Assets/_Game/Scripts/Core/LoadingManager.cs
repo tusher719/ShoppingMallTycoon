@@ -17,6 +17,7 @@ public class LoadingManager : MonoBehaviour
 
     void Start()
     {
+        Application.targetFrameRate = 60;  // Android defaults to 30
         StartCoroutine(LoadGame());
     }
 

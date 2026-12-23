@@ -15,12 +15,15 @@ MonoBehaviour:
   levelNumber: 3
   levelName: Shoe Street
   sceneName: Level_03
-  comingSoon: 1
-  startingCoins: 500
-  shops: []
-  maxShops: 3
-  targetShopsBuilt: 3
-  targetCustomersServed: 20
-  targetMoneyEarned: 500
-  spawnInterval: 5
+  comingSoon: 0
+  startingCoins: 800
+  shops:
+  - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
+  - {fileID: 11400000, guid: f2e2fba367ba202419f03df09d91f7c9, type: 2}
+  - {fileID: 11400000, guid: 85a626c8e510e3b4fb9cfe935d1d7ffe, type: 2}
+  maxShops: 12
+  targetShopsBuilt: 10
+  targetCustomersServed: 250
+  targetMoneyEarned: 120000
+  spawnInterval: 1.2
   maxCustomers: 26

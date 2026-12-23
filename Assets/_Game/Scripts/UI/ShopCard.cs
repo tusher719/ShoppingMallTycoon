@@ -15,6 +15,8 @@ public class ShopCard : MonoBehaviour
     [SerializeField] private Image btnImage;
     [SerializeField] private Sprite spriteEnabled;
     [SerializeField] private Sprite spriteDisabled;
+    [SerializeField] private RectTransform iconBack;
+    [SerializeField] private RectTransform info;
 
     public ShopData Data { get; private set; }
 
@@ -25,6 +27,19 @@ public class ShopCard : MonoBehaviour
         txtName.text = data.shopName;
         txtIncome.text = $"+${data.baseIncome * levelMultiplier:F0} / 5s";
         btnBuild.onClick.AddListener(() => onBuild(data));
+    }
+
+    /// Narrow layout for three or more cards: small icon on top, full-width button below.
+    public void SetCompact()
+    {
+        iconBack.anchorMin = iconBack.anchorMax = iconBack.pivot = new Vector2(0f, 1f);
+        iconBack.anchoredPosition = new Vector2(12f, -10f);
+        iconBack.sizeDelta = new Vector2(92f, 92f);
+        icon.rectTransform.sizeDelta = new Vector2(78f, 78f);
+        info.offsetMin = new Vector2(14f, 14f);
+        info.offsetMax = new Vector2(-12f, -10f);
+        foreach (var text in new[] { txtName, txtIncome })
+            text.rectTransform.offsetMin = new Vector2(98f, text.rectTransform.offsetMin.y);
     }
 
     public void Refresh(float coins, bool full)

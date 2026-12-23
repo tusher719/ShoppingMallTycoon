@@ -39,8 +39,11 @@ public static partial class MallBuilder
         if (!File.Exists(G + "Scenes/Level_02.unity"))
             AssetDatabase.CopyAsset(G + "Scenes/Level_01.unity", G + "Scenes/Level_02.unity");
         BuildLevel(1, G + "Scenes/Level_02.unity");
+        if (!File.Exists(G + "Scenes/Level_03.unity"))
+            AssetDatabase.CopyAsset(G + "Scenes/Level_02.unity", G + "Scenes/Level_03.unity");
+        BuildLevel(2, G + "Scenes/Level_03.unity");
 
-        EditorBuildSettings.scenes = new[] { "LoadingScreen", "Onboarding", "Level_01", "Level_02" }
+        EditorBuildSettings.scenes = new[] { "LoadingScreen", "Onboarding", "Level_01", "Level_02", "Level_03" }
             .Select(s => new EditorBuildSettingsScene(G + $"Scenes/{s}.unity", true)).ToArray();
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
 
@@ -148,7 +151,7 @@ public static partial class MallBuilder
         var grocery = Asset<ShopData>(G + "ScriptableObjects/Shops/GroceryShop_Data.asset");
         grocery.shopIcon = Spr("shop_grocery");
         grocery.accentColor = Hex("#2FA866");
-        grocery.shopPrefab = BuildShopPrefab(G + "Prefabs/GroceryShop.prefab", grocery, "GROCERY", true);
+        grocery.shopPrefab = BuildShopPrefab(G + "Prefabs/GroceryShop.prefab", grocery, "GROCERY", "Mat_Accent_Grocery", GroceryDisplay);
         EditorUtility.SetDirty(grocery);
 
         bool isNew = !File.Exists(G + "ScriptableObjects/Shops/ClothingShop_Data.asset");
@@ -169,15 +172,37 @@ public static partial class MallBuilder
         clothing.accentColor = Hex("#E2488F");
         if (!File.Exists(G + "Prefabs/ClothingShop.prefab"))
             AssetDatabase.CopyAsset(G + "Prefabs/GroceryShop.prefab", G + "Prefabs/ClothingShop.prefab");
-        clothing.shopPrefab = BuildShopPrefab(G + "Prefabs/ClothingShop.prefab", clothing, "FASHION", false);
+        clothing.shopPrefab = BuildShopPrefab(G + "Prefabs/ClothingShop.prefab", clothing, "FASHION", "Mat_Accent_Clothing", ClothingDisplay);
         EditorUtility.SetDirty(clothing);
+
+        isNew = !File.Exists(G + "ScriptableObjects/Shops/ShoeShop_Data.asset");
+        var shoes = Asset<ShopData>(G + "ScriptableObjects/Shops/ShoeShop_Data.asset");
+        if (isNew)
+        {
+            shoes.shopName = "Shoe Shop";
+            shoes.unlockLevel = 3;
+            shoes.baseCost = 500; shoes.baseIncome = 90; shoes.maxCustomers = 3;
+            shoes.upgradeTiers = new[]
+            {
+                new UpgradeTier { tierName = "Tier 1", upgradeCost = 0, incomeMultiplier = 1f, maxCustomers = 3 },
+                new UpgradeTier { tierName = "Tier 2", upgradeCost = 700, incomeMultiplier = 1.5f, maxCustomers = 5 },
+                new UpgradeTier { tierName = "Tier 3", upgradeCost = 1400, incomeMultiplier = 2.25f, maxCustomers = 7 },
+            };
+        }
+        shoes.shopIcon = Spr("shop_shoes");
+        shoes.accentColor = Hex("#F07F1E");
+        if (!File.Exists(G + "Prefabs/ShoeShop.prefab"))
+            AssetDatabase.CopyAsset(G + "Prefabs/GroceryShop.prefab", G + "Prefabs/ShoeShop.prefab");
+        shoes.shopPrefab = BuildShopPrefab(G + "Prefabs/ShoeShop.prefab", shoes, "SHOES", "Mat_Accent_Shoes", ShoeDisplay);
+        EditorUtility.SetDirty(shoes);
 
         LevelData Level(int n, string name, bool soon, System.Action<LevelData> fill)
         {
             string p = G + $"ScriptableObjects/Levels/Level_{n:00}_Data.asset";
             bool created = !File.Exists(p);
             var d = Asset<LevelData>(p);
-            if (created)  // never overwrite balance values tuned in the Inspector
+            bool released = d.comingSoon && !soon;  // replaces the "coming soon" placeholder
+            if (created || released)  // never overwrite balance values tuned in the Inspector
             {
                 d.levelNumber = n; d.levelName = name; d.sceneName = $"Level_{n:00}"; d.comingSoon = soon;
                 fill?.Invoke(d);
@@ -201,7 +226,13 @@ public static partial class MallBuilder
                 d.maxShops = 9; d.targetShopsBuilt = 8; d.targetCustomersServed = 140; d.targetMoneyEarned = 40000f;
                 d.spawnInterval = 1.5f; d.maxCustomers = 18;
             }),
-            Level(3, "Shoe Street", true, d => d.maxCustomers = 26),
+            Level(3, "Shoe Street", false, d =>
+            {
+                d.shops = new[] { grocery, clothing, shoes };
+                d.startingCoins = 800f;
+                d.maxShops = 12; d.targetShopsBuilt = 10; d.targetCustomersServed = 250; d.targetMoneyEarned = 120000f;
+                d.spawnInterval = 1.2f; d.maxCustomers = 26;
+            }),
             Level(4, "Coffee Court", true, d => d.maxCustomers = 34),
             Level(5, "Food Plaza", true, d => d.maxCustomers = 42),
         };

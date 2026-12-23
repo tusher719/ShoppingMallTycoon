@@ -40,6 +40,7 @@ public static partial class MallBuilder
     {
         Mat("Mat_Floor_01", "#FFFFFF", .3f, "tile_floor", new Vector2(10, 10));
         Mat("Mat_Floor_02", "#F3E3F2", .35f, "tile_floor", new Vector2(10, 10));
+        Mat("Mat_Floor_03", "#DDF1EE", .35f, "tile_floor", new Vector2(14, 14)); Mat("Mat_Trim_03", "#12A594"); Mat("Mat_Accent_Shoes", "#F07F1E");
         Mat("Mat_Wall", "#F7F2EA"); Mat("Mat_Trim_01", "#3B82F0"); Mat("Mat_Trim_02", "#D9559B");
         Mat("Mat_Grass", "#8CCB6A", 0f); Mat("Mat_Path", "#D9CDBB"); Mat("Mat_Road", "#5B6278");
         Mat("Mat_Pad", "#CFE0FA"); Mat("Mat_PadEdge", "#8FB4F2");
@@ -90,7 +91,7 @@ public static partial class MallBuilder
     // ── Prefabs ──────────────────────────────────────────────
 
     /// Keeps the root, ShopBody collider and trigger; swaps the grey-box visuals for a "Model" child.
-    static GameObject BuildShopPrefab(string path, ShopData data, string sign, bool grocery)
+    static GameObject BuildShopPrefab(string path, ShopData data, string sign, string acc, System.Action<Transform> display)
     {
         var root = PrefabUtility.LoadPrefabContents(path);
         Set(root.GetComponent<ShopController>(), "shopData", data);
@@ -108,7 +109,6 @@ public static partial class MallBuilder
         ob.center = new Vector3(0, 1, 0); ob.size = new Vector3(4.2f, 2, 4.2f); ob.carving = true;
 
         var m = Fresh(root.transform, "Model");
-        string acc = grocery ? "Mat_Accent_Grocery" : "Mat_Accent_Clothing";
         Box(m, "Base", "Mat_Roof", 0, .08f, 0, 4.4f, .16f, 4.4f);
         Box(m, "Walls", "Mat_ShopWall", 0, 1.2f, .1f, 4f, 2.2f, 3.8f);
         Box(m, "Roof", "Mat_Roof", 0, 2.38f, .1f, 4.3f, .18f, 4.1f);
@@ -135,26 +135,60 @@ public static partial class MallBuilder
         Box(board, "Board", acc, 0, 0, 0, 3.3f, .85f, .16f, 20f);
         Sign(board, sign, new Vector3(0, .035f, -.1f), 5.6f, Color.white, 20f, new Vector2(3.2f, .8f));
 
-        if (grocery)
-            foreach (int s in new[] { -1, 1 })
-            {
-                Box(m, "Crate", "Mat_Wood", s * 1.35f, .3f, -2.45f, .95f, .32f, .55f);
-                for (int i = 0; i < 3; i++)
-                    Prim(m, PrimitiveType.Sphere, "Fruit", s < 0 ? "Mat_FruitRed" : "Mat_FruitOrange",
-                        new Vector3(s * 1.35f + (i - 1) * .29f, .52f, -2.45f), Vector3.one * .3f);
-            }
-        else
-            foreach (int s in new[] { -1, 1 })
-            {
-                Prim(m, PrimitiveType.Cylinder, "Stand", "Mat_Dark", new Vector3(s * 1.4f, .2f, -2.45f), new Vector3(.45f, .04f, .45f));
-                Prim(m, PrimitiveType.Cylinder, "Pole", "Mat_Dark", new Vector3(s * 1.4f, .45f, -2.45f), new Vector3(.07f, .28f, .07f));
-                Prim(m, PrimitiveType.Capsule, "Dress", s < 0 ? "Mat_Yellow" : acc, new Vector3(s * 1.4f, .92f, -2.45f), new Vector3(.42f, .4f, .3f));
-                Prim(m, PrimitiveType.Sphere, "Head", "Mat_White", new Vector3(s * 1.4f, 1.42f, -2.45f), Vector3.one * .24f);
-            }
+        display(m);
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
         PrefabUtility.UnloadPrefabContents(root);
         return prefab;
+    }
+
+    // Goods in front of each shop type
+    static void GroceryDisplay(Transform m)
+    {
+        foreach (int s in new[] { -1, 1 })
+        {
+            Box(m, "Crate", "Mat_Wood", s * 1.35f, .3f, -2.45f, .95f, .32f, .55f);
+            for (int i = 0; i < 3; i++)
+                Ball(m, "Fruit", s < 0 ? "Mat_FruitRed" : "Mat_FruitOrange", s * 1.35f + (i - 1) * .29f, .52f, -2.45f, .3f);
+        }
+    }
+
+    static void ClothingDisplay(Transform m)
+    {
+        foreach (int s in new[] { -1, 1 })
+        {
+            Cyl(m, "Stand", "Mat_Dark", s * 1.4f, .2f, -2.45f, .45f, .08f);
+            Cyl(m, "Pole", "Mat_Dark", s * 1.4f, .45f, -2.45f, .07f, .56f);
+            Prim(m, PrimitiveType.Capsule, "Dress", s < 0 ? "Mat_Yellow" : "Mat_Accent_Clothing", new Vector3(s * 1.4f, .92f, -2.45f), new Vector3(.42f, .4f, .3f));
+            Ball(m, "Head", "Mat_White", s * 1.4f, 1.42f, -2.45f, .24f);
+        }
+    }
+
+    static void ShoeDisplay(Transform m)
+    {
+        foreach (int s in new[] { -1, 1 })
+        {
+            Box(m, "Table", "Mat_White", s * 1.4f, .3f, -2.5f, 1f, .4f, .6f);
+            Sneaker(m, s < 0 ? "Mat_CarBlue" : "Mat_FruitRed", new Vector3(s * 1.4f, .5f, -2.5f), .42f, 25f * s);
+        }
+        string[] boxes = { "Mat_Accent_Shoes", "Mat_White", "Mat_CarBlue" };
+        for (int i = 0; i < 3; i++) Box(m, "ShoeBox", boxes[i], -1.2f + (i % 2) * .08f, 2.6f + i * .26f, 1.1f, .9f, .24f, .55f);
+    }
+
+    /// Sneaker with its sole at pos, about two units long at scale 1, toe pointing along +X.
+    static Transform Sneaker(Transform p, string color, Vector3 pos, float scale, float yaw)
+    {
+        var t = Group(p, "Sneaker"); t.localPosition = pos; t.localScale = Vector3.one * scale; t.localEulerAngles = new Vector3(0, yaw, 0);
+        Box(t, "Sole", "Mat_White", 0, .12f, 0, 2f, .24f, .8f);
+        Prim(t, PrimitiveType.Sphere, "Toe", color, new Vector3(.55f, .34f, 0), new Vector3(1f, .62f, .78f));
+        Box(t, "Body", color, -.35f, .5f, 0, 1.1f, .56f, .7f);
+        Prim(t, PrimitiveType.Cylinder, "Collar", color, new Vector3(-.55f, .85f, 0), new Vector3(.75f, .22f, .66f));
+        Cyl(t, "Opening", "Mat_Dark", -.55f, 1.05f, 0, .5f, .06f);
+        for (int i = 0; i < 3; i++)
+            Prim(t, PrimitiveType.Cube, "Lace", "Mat_White", new Vector3(-.05f + i * .2f, .8f - i * .08f, 0), new Vector3(.08f, .06f, .5f), new Vector3(0, 0, -22));
+        foreach (int s in new[] { -1, 1 })
+            Prim(t, PrimitiveType.Cube, "Stripe", "Mat_White", new Vector3(-.3f, .5f, s * .36f), new Vector3(.7f, .12f, .03f), new Vector3(0, 0, 18));
+        return t;
     }
 
     static void BuildCustomerPrefab()
@@ -235,7 +269,7 @@ public static partial class MallBuilder
         var origin = new Vector3(-5f, 0f, 0f);
         Set(grid, "columns", 3); Set(grid, "rows", rows); Set(grid, "tileSize", tileX); Set(grid, "rowSpacing", rowZ); Set(grid, "gridOrigin", origin);
 
-        float half = level.maxShops > 6 ? 34f : 28f;
+        float half = level.maxShops > 9 ? 40f : level.maxShops > 6 ? 34f : 28f;
         BuildWorld(GameObject.Find("--- Environment ---").transform, level, index, half, rows, origin, tileX, rowZ);
 
         // Light and camera
@@ -250,10 +284,10 @@ public static partial class MallBuilder
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = Hex("#8CCB6A");
         Set(cam, "panSpeed", 1f); Set(cam, "panZMin", -half - 26f); Set(cam, "panZMax", half - 30f); Set(cam, "panXMin", -half + 6f); Set(cam, "panXMax", half - 6f);
-        Set(cam, "zoomMin", 8f); Set(cam, "zoomMax", 34f);
+        Set(cam, "zoomMin", 8f); Set(cam, "zoomMax", index < 2 ? 34f : 38f);
         var vc = Object.FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(v => v.name == "VC_Gameplay");
-        vc.transform.position = new Vector3(0, 20, index == 0 ? -22f : -17f);
-        var lens = vc.Lens; lens.OrthographicSize = 18f; lens.FarClipPlane = 200f;
+        vc.transform.position = new Vector3(0, 20, index == 0 ? -22f : index == 1 ? -17f : -14f);
+        var lens = vc.Lens; lens.OrthographicSize = index < 2 ? 18f : 19.5f; lens.FarClipPlane = 200f;
         lens.NearClipPlane = -60f;  // zoomed out, the lower screen edge starts below the ground
         vc.Lens = lens;
 

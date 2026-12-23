@@ -65,7 +65,8 @@ public static partial class MallBuilder
                 Box(pads, "PlusB", "Mat_White", p.x, .05f, p.z, .32f, .03f, 1.3f);
             }
 
-        Fountain(d, 0, -10.5f, trim);
+        if (index == 2) ShoeStatue(d, 0, -10.5f, trim);
+        else Fountain(d, 0, -10.5f, trim);
         foreach (int s in new[] { -1, 1 })
         {
             Planter(d, s * 4.6f, -7.6f); Planter(d, s * 4.6f, -13.4f);
@@ -181,6 +182,16 @@ public static partial class MallBuilder
             float a = i * Mathf.PI / 4f;
             Ball(t, "Drop", "Mat_Water", Mathf.Cos(a) * 1.45f, 1.25f, Mathf.Sin(a) * 1.45f, .28f);
         }
+    }
+
+    static void ShoeStatue(Transform p, float x, float z, string trim)
+    {
+        var t = Group(p, "ShoeStatue"); t.localPosition = new Vector3(x, 0, z);
+        var mod = t.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;
+        Cyl(t, "Base", "Mat_Stone", 0, .3f, 0, 5f, .6f);
+        Cyl(t, "Ring", "Mat_Yellow", 0, .66f, 0, 4.4f, .12f);
+        Cyl(t, "Pedestal", trim, 0, 1f, 0, 3.6f, .7f);
+        Sneaker(t, "Mat_Accent_Shoes", new Vector3(.1f, 1.35f, 0), 1.7f, -20f);
     }
 
     static void Kiosk(Transform p, float x, float z, string label, string mat)

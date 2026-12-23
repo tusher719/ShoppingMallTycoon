@@ -207,6 +207,7 @@ public static partial class MallBuilder
         Set(sc, "btnBuild", btn); Set(sc, "btnImage", btn.GetComponent<Image>()); Set(sc, "txtPrice", price);
         Set(sc, "spriteEnabled", Spr("btn_green")); Set(sc, "spriteDisabled", Spr("btn_grey"));
 
+        Set(sc, "iconBack", tile.rectTransform); Set(sc, "info", info);
         Set(ui, "cardContainer", row); Set(ui, "cardTemplate", sc); Set(ui, "txtSlots", txtSlots);
         return bar.rectTransform;
     }

@@ -51,7 +51,7 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ### Phase 6 — Objectives & Level ✅
 
-- LevelObjectiveManager: targets from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000)
+- LevelObjectiveManager: targets from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000 | L3: 10, 250, $120000)
 - SatisfactionManager: base 70, +1.5/served, -2/waiting, high 80, low 30
 - LevelManager: star calc (≥80%→3★, ≥50%→2★, else 1★)
   - GetIncomeMultiplier(): Mathf.Pow(1.2f, currentLevelIndex) — wired to CustomerController
@@ -69,7 +69,7 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour and SFX are done (see CHANGELOG).
+**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX and Level 3 (Shoe Street) are done (see CHANGELOG).
 
 ## Phase 7 Remaining Plan
 

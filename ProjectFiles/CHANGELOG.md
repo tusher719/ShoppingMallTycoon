@@ -175,6 +175,15 @@
 
 **Fixes:** customers stopped 1.5 units away from the shop; one NavMesh was shared by both levels, now each level has its own; shops carve the NavMesh, so customers walk around them
 
+### Level 3 "Shoe Street" + APK 0.1.6 ✅
+
+- **Shoe Shop:** Cost 500, Income 90/5s, 3/5/7 customers, upgrades $700 / $1400
+- **Level 3:** 80×80 teal mall with a giant sneaker statue, 12 plots, 26 visitors, $800 start. Targets: 10 shops, 250 customers, $120000
+- Build bar switches to compact cards when a level has three or more shop types (`ShopCard.SetCompact`)
+- `MallTycoon > Build Android APK` (`Editor/AndroidBuild.cs`) writes `apk/ShoppingMallTycoon V<version>.apk` and raises the version when that file exists
+- Game runs at 60 FPS on Android
+- APK V0.1.6 contains Levels 1–2 only
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_
