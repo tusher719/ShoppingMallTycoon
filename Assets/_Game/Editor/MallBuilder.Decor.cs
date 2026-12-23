@@ -7,7 +7,7 @@ using UnityEngine;
 public static partial class MallBuilder
 {
     /// Mall shell, plaza and street. "half" is half the side length of the square floor.
-    static void BuildWorld(Transform env, LevelData level, int index, float half, int rows, Vector3 origin, float tileX, float rowZ)
+    static void BuildWorld(Transform env, Layout layout, int index, float half)
     {
         string trim = $"Mat_Trim_0{index + 1}";
         const float gate = 5f;                       // half width of the entrance
@@ -32,7 +32,8 @@ public static partial class MallBuilder
         float roadZ = -half - 15f;
         Box(ground, "Grass", "Mat_Grass", 0, -.3f, 0, 220, .4f, 220);
         Box(ground, "Path", "Mat_Path", 0, -.05f, -half - 5.5f, 10, .1f, 10);
-        Box(ground, "Sidewalk", "Mat_Path", 0, -.06f, roadZ + 5.6f, 220, .1f, 2.2f);
+        Box(ground, "Sidewalk", "Mat_Path", 0, -.055f, roadZ + 6f, 220, .1f, 3f);
+        Box(ground, "SidewalkCurb", "Mat_White", 0, -.05f, roadZ + 4.5f, 220, .1f, .2f);
         Box(ground, "Road", "Mat_Road", 0, -.08f, roadZ, 220, .1f, 9);
         for (int i = -14; i <= 14; i++) Box(ground, "RoadLine", "Mat_White", i * 6, -.02f, roadZ, 2.6f, .02f, .3f);
         for (int i = -4; i <= 4; i++) Box(ground, "Zebra", "Mat_White", i * 1.1f, -.02f, roadZ, .6f, .025f, 7.5f);
@@ -50,52 +51,43 @@ public static partial class MallBuilder
         Box(g, "Top", trim, 0, 5.7f, -half, 12f, 1.8f, 1.6f);
         Box(g, "Gold", "Mat_Yellow", 0, 6.7f, -half, 12.4f, .22f, 1.9f);
         Sign(g, "MALL", new Vector3(0, 5.7f, -half - .85f), 16f, Color.white, 0f, new Vector2(11, 2));
-        float carpetZ = (-half - 14f) / 2f, carpetLen = half - 14f;
-        Box(g, "CarpetEdge", "Mat_Yellow", 0, .02f, carpetZ, 3f, .03f, carpetLen + .4f);
-        Box(g, "Carpet", trim, 0, .03f, carpetZ, 2.6f, .03f, carpetLen);
+        Box(g, "CarpetEdge", "Mat_Yellow", 0, .06f, -half + 1.2f, 4.6f, .03f, 4.4f);
+        Box(g, "Carpet", trim, 0, .07f, -half + 1.2f, 4.2f, .03f, 4f);
 
-        var pads = Group(d, "BuildPads");
-        for (int r = 0; r < rows; r++)
-            for (int c = 0; c < 3 && r * 3 + c < level.maxShops; c++)
-            {
-                Vector3 p = origin + new Vector3(c * tileX, 0, r * rowZ);
-                Box(pads, "Edge", "Mat_PadEdge", p.x, .015f, p.z, 4.6f, .03f, 4.6f);
-                Box(pads, "Pad", "Mat_Pad", p.x, .025f, p.z, 4.2f, .04f, 4.2f);
-                Box(pads, "PlusA", "Mat_White", p.x, .05f, p.z, 1.3f, .03f, .32f);
-                Box(pads, "PlusB", "Mat_White", p.x, .05f, p.z, .32f, .03f, 1.3f);
-            }
+        BuildStreets(d, layout, half);
+        BuildPlots(d, layout);
 
-        if (index == 2) ShoeStatue(d, 0, -10.5f, trim);
-        else Fountain(d, 0, -10.5f, trim);
-        foreach (int s in new[] { -1, 1 })
+        // Attractions. "taken" keeps the garden away from them: x, z, radius
+        var taken = new System.Collections.Generic.List<Vector3>();
+        if (index == 2) ShoeStatue(d, 0, PLAZA_Z, trim);
+        else Fountain(d, 0, PLAZA_Z, trim);
+
+        Vector3 cafe = layout.cafe;
+        Kiosk(d, cafe.x, cafe.z + 2.8f, "COFFEE", "Mat_Wood"); taken.Add(new Vector3(cafe.x, cafe.z + 2.8f, 3f));
+        for (int i = -1; i <= 1; i++)
         {
-            Planter(d, s * 4.6f, -7.6f); Planter(d, s * 4.6f, -13.4f);
-            Bench(d, s * 6.6f, -10.5f);
-            Lamp(d, s * 9.2f, -6f); Lamp(d, s * 9.2f, 10f); Lamp(d, s * 6f, -half + 4f);
-            Planter(d, s * 3.6f, -half + 2.6f);
-            for (float z = -half + 6f; z < half - 3f; z += 9f) Planter(d, s * (half - 2f), z);
+            CafeTable(d, cafe.x + i * 3.3f, cafe.z - .7f, i == 0 ? "Mat_Yellow" : "Mat_FruitRed");
+            taken.Add(new Vector3(cafe.x + i * 3.3f, cafe.z - .7f, 2f));
         }
-
-        // West wing: cafe seating. East wing: playground.
-        float wing = half * .62f;
-        Kiosk(d, -wing, 5f, "COFFEE", "Mat_Wood");
-        for (int i = 0; i < 4; i++) CafeTable(d, -wing - 2.6f + (i % 2) * 5.2f, -1.5f - (i / 2) * 4.6f, i % 2 == 0 ? "Mat_FruitRed" : "Mat_Yellow");
-        Playground(d, wing, -2f);
-        Kiosk(d, wing, 9f, "ICE CREAM", "Mat_Accent_Clothing");
-        Kiosk(d, -wing, -half + 7f, "INFO", trim);
-        for (int i = 0; i < 3; i++) Balloons(d, wing - 5f + i * 5f, -half + 7f);
+        Playground(d, layout.playground.x, layout.playground.z); taken.Add(new Vector3(layout.playground.x, layout.playground.z, 7.4f));
+        Kiosk(d, layout.iceCream.x, layout.iceCream.z, "ICE CREAM", "Mat_Accent_Clothing"); taken.Add(new Vector3(layout.iceCream.x, layout.iceCream.z, 3f));
+        Kiosk(d, -9f, PLAZA_Z - 6f, "INFO", trim); taken.Add(new Vector3(-9f, PLAZA_Z - 6f, 3.4f));
+        for (int i = 0; i < 3; i++) { Balloons(d, 7f + i * 3.5f, PLAZA_Z - 5.5f); taken.Add(new Vector3(7f + i * 3.5f, PLAZA_Z - 5.5f, 1.4f)); }
+        Scatter(d, layout, half, taken, 40 + index);
 
         // Parking on both sides of the entrance path
         foreach (int s in new[] { -1, 1 })
         {
             var lot = Group(d, "Parking");
-            Box(lot, "Asphalt", "Mat_Asphalt", s * 19f, -.05f, -half - 5.5f, 22, .1f, 7.5f);
-            for (int i = 0; i <= 6; i++) Box(lot, "Line", "Mat_White", s * (9.5f + i * 3.2f), .01f, -half - 5.2f, .15f, .02f, 5f);
+            Box(lot, "Asphalt", "Mat_Asphalt", s * 23.5f, -.05f, -half - 4.4f, 22, .1f, 5.8f);
+            for (int i = 0; i <= 6; i++) Box(lot, "Line", "Mat_White", s * (14f + i * 3.2f), .01f, -half - 4.4f, .15f, .02f, 5f);
             string[] paint = { "Mat_CarRed", "Mat_CarBlue", "Mat_White", "Mat_CarYellow" };
             for (int i = 0; i < 6; i++)
                 if ((i + (s > 0 ? 1 : 0)) % 3 != 2)
-                    Car(lot, paint[(i + (s > 0 ? 2 : 0)) % 4], new Vector3(s * (11.1f + i * 3.2f), 0, -half - 5.2f), 90);
+                    Car(lot, paint[(i + (s > 0 ? 2 : 0)) % 4], new Vector3(s * (15.6f + i * 3.2f), 0, -half - 4.4f), 90);
         }
+
+        foreach (float x in BAYS) BusStop(d, x, roadZ + 8.4f, trim);
 
         // City around the mall
         string[] walls = { "Mat_BldA", "Mat_BldB", "Mat_BldC", "Mat_BldD" };
@@ -108,15 +100,22 @@ public static partial class MallBuilder
         for (int i = -6; i <= 6; i++) if (i != 0) Tree(d, i * 8f, roadZ - 7.5f, 1f);
 
         foreach (var r in d.GetComponentsInChildren<Transform>()) r.gameObject.isStatic = true;
+        // Static batching stores a copy of every mesh in the scene file. Spheres have 500+ vertices, so they stay out of it
+        foreach (var f in d.GetComponentsInChildren<MeshFilter>())
+            if (f.sharedMesh != null && f.sharedMesh.vertexCount > 100)
+                GameObjectUtility.SetStaticEditorFlags(f.gameObject, GameObjectUtility.GetStaticEditorFlags(f.gameObject) & ~StaticEditorFlags.BatchingStatic);
+        // Flat ground only receives shadows, which saves draw calls on the phone
+        foreach (string n in new[] { "Ground", "Streets", "BuildPads" })
+            foreach (var r in d.Find(n).GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        env.Find("Floor").GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        // Moving traffic (not static)
+        // Far lane: traffic that only passes by. The near lane belongs to RideManager.
         var traffic = Group(d, "Traffic");
-        string[] tc = { "Mat_CarYellow", "Mat_CarBlue", "Mat_CarRed", "Mat_White" };
-        for (int i = 0; i < 4; i++)
+        string[] tc = { "Mat_CarBlue", "Mat_White", "Mat_CarRed" };
+        for (int i = 0; i < tc.Length; i++)
         {
-            bool right = i % 2 == 0;
-            var car = Car(traffic, tc[i], new Vector3(-45 + i * 26, 0, roadZ + (right ? -2.2f : 2.2f)), right ? 0 : 180);
-            Set(car.gameObject.AddComponent<CarMover>(), "speed", right ? 8f + i : -7f - i);
+            var car = Car(traffic, tc[i], new Vector3(-60 + i * 41, 0, roadZ - 2.2f), 0);
+            Set(car.gameObject.AddComponent<CarMover>(), "speed", 9f);
         }
     }
 
@@ -272,17 +271,13 @@ public static partial class MallBuilder
                 Box(t, "Window", "Mat_Glass", i * w * .3f, y, -w * .4f - .03f, w * .18f, 1.2f, .06f);
     }
 
-    static void BakeNavMesh(string scenePath, float half)
+    static void BakeNavMesh(string scenePath, Layout layout, float half)
     {
         var surface = Object.FindFirstObjectByType<NavMeshSurface>();
-        surface.collectObjects = CollectObjects.Volume;
-        // The surface ignores its transform's scale, so these are plain world units
-        surface.center = new Vector3(0, 1, -5) - surface.transform.position;
-        surface.size = new Vector3(half * 2 + 2, 4f, half * 2 + 12);
-        surface.BuildNavMesh();
-
-        if (!UnityEngine.AI.NavMesh.SamplePosition(new Vector3(0, 0, -half - 7f), out _, 1f, -1))
-            Debug.LogError("[MallBuilder] NavMesh does not reach the spawn point");
+        surface.RemoveData();
+        surface.navMeshData = BakeStreets(surface, layout, half);
+        surface.AddData();
+        CheckRoutes(layout, half);
 
         string dir = scenePath.Replace(".unity", "");
         if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Path.GetDirectoryName(dir).Replace('\\', '/'), Path.GetFileName(dir));

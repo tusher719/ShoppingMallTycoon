@@ -8,7 +8,7 @@ public class RushHourManager : MonoBehaviour
 {
     [SerializeField] private float firstDelay = 30f;    // counted from the first shop
     [SerializeField] private float interval = 45f;
-    [SerializeField] private float duration = 15f;
+    [SerializeField] private float duration = 20f;
     [SerializeField] private float speedMultiplier = 1.6f;
 
     public static bool IsActive { get; private set; }

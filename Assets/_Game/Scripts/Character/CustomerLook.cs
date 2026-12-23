@@ -33,7 +33,7 @@ public class CustomerLook : MonoBehaviour
 
     void Update()
     {
-        float speed = _agent.velocity.magnitude;
+        float speed = _agent.enabled ? _agent.velocity.magnitude : 3f;  // no agent while getting into a car
         _phase += Time.deltaTime * (speed > 0.2f ? speed * 3f : 2f);
         float swing = speed > 0.2f ? Mathf.Sin(_phase) * 32f : 0f;
         legL.localRotation = Quaternion.Euler(swing, 0f, 0f);

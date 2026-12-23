@@ -56,8 +56,8 @@
   - Upgrade(), CanUpgrade(), GetUpgradeCost(), GetCurrentMultiplier()
   - Unique ShopID + DisplayName ("Grocery Shop #1")
   - ⚠️ `public ShopData Data => shopData;` — always use property
-- `BuildUI`: BuildPanel + max 9 shops (GridManager 3×3)
-- `GridManager`: 3×3, tileSize 5, origin (-5, 0, 0)
+- `BuildUI`: BuildPanel + LevelData.maxShops
+- `GridManager`: plots beside the streets, placed by `Editor/MallBuilder.Streets.cs`
 - Shops spawn in `--- Mall ---` parent
 
 ## ✅ Phase 5 — Customer System ✅ DONE
@@ -69,6 +69,9 @@
   - Events: OnCustomerServed, OnCustomerWaiting, OnCustomerLeft, OnPaid, OnEmote
 - `ShopController.Built` lists built shops; `TryReserve(out slot)` / `Release()` manage capacity
 - `CustomerSpawner`: keeps `LevelData.maxCustomers` people in the mall (+50% in rush hour)
+- Shops stand along streets (main road, plaza, side streets); customers walk on the streets only
+- `CustomerSpawner`: visitors arrive on foot, by car, by limo (VIP) or by bus (rush hour) and leave on foot or by car
+- `StreetNetwork`, `RideManager`, `RideCar`: street points and traffic at the gate
 - `RushHourManager`, `TipUI` (tap coins, combo x5), `EmoteUI`
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
@@ -87,7 +90,7 @@
 
 ## ✅ Phase 7 (partial) — Steps 37–39 DONE
 
-- `GridManager`: 3×3 grid shop placement
+- `GridManager`: plots along the streets
 - Shop upgrade: 3-tier system via ScriptableObject
 - `ShopClickHandler`: Physics.RaycastAll on ShopBody
 - `UpgradeUI`: DisplayName, tier, Cost: -$X, Income: $X→$Y/5s

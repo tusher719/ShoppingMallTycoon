@@ -168,12 +168,12 @@
 ## 🐛 Known Issues
 
 - Step 15 (animation clips) skipped — real model আসলে করবো
-- APK V0.1.6 showed no 3D models (shaders stripped). V0.1.7 (Levels 1–3) has the fix, not confirmed on a phone yet
+- APK V0.1.6 showed no 3D models (shaders stripped). V0.1.7 (Levels 1–3) fixed it, confirmed on a Pixel 7 Pro
 - Shop state and coins are not saved inside a level (Step 56)
 
 ## 💡 Decisions Made
 
-- Grid tile: 5×5 units, 3×3 grid, origin (-5, 0, 0)
+- Shop plots stand along streets and are spread over the mall; the player swipes to see them all
 - Shop spawn: GridManager.TryGetNextTile(), parent: --- Mall ---
 - Mall size: Level 1 56×56, Level 2 68×68, Level 3 80×80, 10-unit entrance gap South (X -5 to +5)
 - Visitors per level: 10 / 18 / 26 / 34 / 42
@@ -229,6 +229,8 @@
 | TipUI.cs / EmoteUI.cs    | ✅     |
 | RushHourUI / ConfettiUI  | ✅     |
 | CarMover.cs              | ✅     |
+| StreetNetwork.cs         | ✅     |
+| RideManager.cs / RideCar | ✅     |
 | FXManager.cs             | ⬜     |
 | SaveManager.cs           | ⬜     |
 | SafeAreaHandler.cs       | ✅     |

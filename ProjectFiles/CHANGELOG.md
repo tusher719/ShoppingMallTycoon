@@ -194,6 +194,17 @@
 
 **Lessons:** Always build with `MallTycoon > Build Android APK`. The Editor does not strip shaders, so it cannot show this bug.
 
+### Streets, spread-out shops and dynamic visitors ✅
+
+- **Streets:** main road from the gate, plaza with fountain or statue, side streets linked by an outer road
+- **Shops:** plots are spread along the streets instead of a 3-column grid. The camera moves to a new shop that is off screen
+- **Customers walk on the streets only:** the NavMesh covers streets, entrance and sidewalk
+- **Arriving:** on foot along the sidewalk, 1–3 people per car, VIPs by limo, rush hour visitors by bus
+- **Leaving:** left or right along the sidewalk, or by car from one of two stops (walks home after 15s without a ride)
+- Lawns, trees, flower beds, benches and street lamps fill the space between the streets
+- APK V0.1.9 contains Levels 1–3 with the new streets. Round meshes are left out of static batching, which had grown V0.1.8 to 43 MB
+- Rush hour lasts 20s (was 15s), tip coins stay 10s (was 7s), walking speed 4 (was 3.5)
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_

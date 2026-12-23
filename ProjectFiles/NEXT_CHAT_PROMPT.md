@@ -35,8 +35,8 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
   - Unique ShopID + DisplayName ("Grocery Shop #1")
   - OnShopUpgraded event
   - ⚠️ ShopController: `public ShopData Data => shopData;` — always use property
-- BuildUI.cs — max 9 shops (GridManager 3×3), "Max" button when full
-- GridManager.cs — 3×3 grid, tileSize 5, origin (-5,0,0), shops in --- Mall --- parent
+- BuildUI.cs — LevelData.maxShops, "Max" button when full
+- GridManager.cs — plots beside the streets (Editor/MallBuilder.Streets.cs), shops in --- Mall --- parent
 
 ### Phase 5 — Customer System ✅
 
@@ -47,6 +47,9 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
   - Events: OnCustomerServed, OnCustomerWaiting, OnCustomerLeft, OnPaid, OnEmote
 - `ShopController.Built` lists built shops; `TryReserve(out slot)` / `Release()` manage capacity
 - `CustomerSpawner`: keeps `LevelData.maxCustomers` people in the mall (+50% in rush hour)
+- Shops stand along streets (main road, plaza, side streets); customers walk on the streets only
+- `CustomerSpawner`: visitors arrive on foot, by car, by limo (VIP) or by bus (rush hour) and leave on foot or by car
+- `StreetNetwork`, `RideManager`, `RideCar`: street points and traffic at the gate
 - `RushHourManager`, `TipUI` (tap coins, combo x5), `EmoteUI`
 
 ### Phase 6 — Objectives & Level ✅
@@ -60,7 +63,7 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ### Phase 7 (Steps 37–39) ✅
 
-- GridManager: 3×3 grid shop placement
+- GridManager: plots along the streets
 - ShopController: 3-tier upgrade via ScriptableObject tiers
 - ShopClickHandler: Physics.RaycastAll on ShopBody (Orthographic camera fix)
 - UpgradeUI: DisplayName, tier, Cost: -$X, Income: $X→$Y/5s

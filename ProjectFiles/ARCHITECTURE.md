@@ -182,8 +182,8 @@ public string DisplayName { get; private set; }
 
 ```csharp
 GridManager.Instance.TryGetNextTile(out Vector3 worldPos);
-// Grid: 3×3, tileSize 5, origin (-5, 0, 0)
-// Max shops = columns × rows = 9
+// Returns the next free plot beside a street; plots come from MallBuilder.Streets.cs
+// Max shops = number of plots = LevelData.maxShops
 ```
 
 ### 17. Shop Click Detection
@@ -277,14 +277,17 @@ public int CurrentTier => _currentTier;
 BuildPanel — Bottom Center, #1A1A2E
 BtnBuild   — #4A90D9, grey+disabled when coins < baseCost, "Max" when grid full
 TxtBtnLabel — updates dynamically
-Max Shops: 9 (GridManager 3×3)
+Max Shops: LevelData.maxShops (one plot each)
 Shops spawn in --- Mall --- parent via GridManager.TryGetNextTile()
 ```
 
 ## 🧍 CustomerController ✅
 
 ```csharp
-// States: Strolling → Walking → Shopping → Paying → Strolling again (1–3 visits) or Leaving
+// States: Strolling → Walking → Shopping → Paying → Strolling again (1–3 visits) or home
+// Way home: Leaving (walks along the sidewalk) or ToRide → WaitingForRide → Boarding (car, taxi, bus)
+// The NavMesh covers streets, entrance and sidewalk only, so nobody leaves the road
+// Active = everyone in the scene; VisitorCount = without the ones on their way home
 // Shop choice: random built shop where TryReserve(out slot) succeeds; Release() frees the place
 // OnCustomerWaiting fires when a customer gives up after 35s without a free shop
 // VIP: x5 payment, crown
@@ -298,15 +301,27 @@ public static event Action<Transform, Emote> OnEmote;            // EmoteUI
 ## 👥 CustomerSpawner ✅
 
 ```csharp
-// Keeps LevelData.maxCustomers + BonusCustomers people in the mall, from the first second
-// spawnInterval comes from LevelData; the opening fill uses 0.35s
+// Keeps LevelData.maxCustomers + BonusCustomers visitors
+// 60% are inside when the level starts; the rest walks in from the sidewalk or gets out of a car
+// VIPs come by limo, rush hour visitors by bus. One arrival every LevelData.spawnInterval
 // Customers pick their own shop, so there is no target to assign
+```
+
+## 🛣️ Streets and rides ✅
+
+```csharp
+// StreetNetwork: street points to stroll to, both sidewalk ends, gate line
+// RideManager: near lane, two stops. BringVisitors(count, vip, bus, onPassenger); FindOpenRide(bay)
+// RideCar: Driving → Dropping → Boarding → Departed; keeps distance to the car ahead
+// CarMover: far lane, traffic that only passes by
+// Layout per level (side streets, plots, cafe, playground): LayoutFor() in Editor/MallBuilder.Streets.cs
+// Rebuild checks that every plot and both sidewalk ends can be reached ("Routes checked, problems: 0")
 ```
 
 ## ⏰ RushHourManager ✅
 
 ```csharp
-// First rush 30s after the first shop, 15s long, 45s break
+// First rush 30s after the first shop, 20s long, 45s break
 // Sets CustomerController.SpeedMultiplier and CustomerSpawner.BonusCustomers
 public static bool IsActive;
 public static event Action<float> OnRushStart;  public static event Action OnRushEnd;
@@ -342,9 +357,9 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ## 🗺️ GridManager ✅
 
 ```csharp
-// 3×3 grid, tileSize 5, origin (-5, 0, 0)
-// TryGetNextTile(out Vector3 worldPos) — row-major order
-// MaxShops = 9
+// Hands out the plots along the streets, nearest to the main road first
+// TryGetNextTile(out Vector3 worldPos)
+// Plots are placed by MallBuilder.Streets.cs (LayoutFor): L1 6, L2 9, L3 12 = LevelData.maxShops
 ```
 
 ## 🖥️ MissionUI ✅

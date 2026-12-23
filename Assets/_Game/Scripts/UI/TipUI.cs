@@ -15,7 +15,7 @@ public class TipUI : MonoBehaviour
     [Header("Balance")]
     [SerializeField, Range(0f, 1f)] private float tipChance = 0.35f;
     [SerializeField] private float tipShare = 0.5f;     // part of the payment
-    [SerializeField] private float lifetime = 7f;
+    [SerializeField] private float lifetime = 10f;
     [SerializeField] private float comboWindow = 2.5f;
     [SerializeField] private int maxCombo = 5;
     [SerializeField] private int maxCoins = 12;

@@ -42,7 +42,7 @@ public static partial class MallBuilder
         Mat("Mat_Floor_02", "#F3E3F2", .35f, "tile_floor", new Vector2(10, 10));
         Mat("Mat_Floor_03", "#DDF1EE", .35f, "tile_floor", new Vector2(14, 14)); Mat("Mat_Trim_03", "#12A594"); Mat("Mat_Accent_Shoes", "#F07F1E");
         Mat("Mat_Wall", "#F7F2EA"); Mat("Mat_Trim_01", "#3B82F0"); Mat("Mat_Trim_02", "#D9559B");
-        Mat("Mat_Grass", "#8CCB6A", 0f); Mat("Mat_Path", "#D9CDBB"); Mat("Mat_Road", "#5B6278");
+        Mat("Mat_Grass", "#8CCB6A", 0f); Mat("Mat_Lawn", "#9AD67A", 0f); Mat("Mat_Street", "#8A93AD", .1f); Mat("Mat_Path", "#D9CDBB"); Mat("Mat_Road", "#5B6278");
         Mat("Mat_Pad", "#CFE0FA"); Mat("Mat_PadEdge", "#8FB4F2");
         Mat("Mat_Leaf", "#4FAE5B", 0f); Mat("Mat_LeafLight", "#74C96A", 0f); Mat("Mat_Wood", "#A9754A"); Mat("Mat_Pot", "#F2F4FA");
         Mat("Mat_ShopWall", "#FBF7F0"); Mat("Mat_Glass", "#9ED8FF", .8f, null, null, .25f); Mat("Mat_Dark", "#39415E");
@@ -230,7 +230,7 @@ public static partial class MallBuilder
         // The capsule pivot is one unit above the feet, so the agent has to carry it at that height
         var agent = root.GetComponent<UnityEngine.AI.NavMeshAgent>();
         agent.baseOffset = mr != null ? 1f : 0f;
-        agent.stoppingDistance = .4f; agent.angularSpeed = 400f; agent.acceleration = 16f;
+        agent.speed = 4f; agent.stoppingDistance = .4f; agent.angularSpeed = 400f; agent.acceleration = 16f;
 
         var look = root.GetComponent<CustomerLook>();
         if (look == null) look = root.AddComponent<CustomerLook>();
@@ -264,13 +264,14 @@ public static partial class MallBuilder
             if (spawners.Length > 1 && s.name == "SpawnPoint") Object.DestroyImmediate(s);
 
         var grid = Object.FindFirstObjectByType<GridManager>();
-        const float tileX = 5f, rowZ = 8f;
-        int rows = Mathf.CeilToInt(level.maxShops / 3f);
-        var origin = new Vector3(-5f, 0f, 0f);
-        Set(grid, "columns", 3); Set(grid, "rows", rows); Set(grid, "tileSize", tileX); Set(grid, "rowSpacing", rowZ); Set(grid, "gridOrigin", origin);
-
         float half = level.maxShops > 9 ? 40f : level.maxShops > 6 ? 34f : 28f;
-        BuildWorld(GameObject.Find("--- Environment ---").transform, level, index, half, rows, origin, tileX, rowZ);
+        Layout layout = LayoutFor(index, half);
+        if (layout.Plots.Length != level.maxShops) Debug.LogError($"[MallBuilder] Level {index + 1}: {layout.Plots.Length} plots for {level.maxShops} shops");
+        Set(grid, "plots", layout.Plots);
+        Transform env = GameObject.Find("--- Environment ---").transform;
+        BuildWorld(env, layout, index, half);
+        BuildRides(env, half, -half - 15f, trim);
+        BuildStreetNetwork(env, layout, half);
 
         // Light and camera
         var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.type == LightType.Directional);
@@ -286,13 +287,13 @@ public static partial class MallBuilder
         Set(cam, "panSpeed", 1f); Set(cam, "panZMin", -half - 26f); Set(cam, "panZMax", half - 30f); Set(cam, "panXMin", -half + 6f); Set(cam, "panXMax", half - 6f);
         Set(cam, "zoomMin", 8f); Set(cam, "zoomMax", index < 2 ? 34f : 38f);
         var vc = Object.FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(v => v.name == "VC_Gameplay");
-        vc.transform.position = new Vector3(0, 20, index == 0 ? -22f : index == 1 ? -17f : -14f);
+        vc.transform.position = new Vector3(0, 20, -21f);
         var lens = vc.Lens; lens.OrthographicSize = index < 2 ? 18f : 19.5f; lens.FarClipPlane = 200f;
         lens.NearClipPlane = -60f;  // zoomed out, the lower screen edge starts below the ground
         vc.Lens = lens;
 
         BuildManagers(GameObject.Find("--- Managers ---").transform);
-        BakeNavMesh(path, half);
+        BakeNavMesh(path, layout, half);
         BuildGameUI();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

@@ -36,8 +36,24 @@ public class CameraInputHandler : MonoBehaviour
     private bool _isPanning;
     private bool _isCentering; // centering চলাকালীন pan block করবো
 
-    void OnEnable() => EnhancedTouchSupport.Enable();
-    void OnDisable() => EnhancedTouchSupport.Disable();
+    void OnEnable()
+    {
+        EnhancedTouchSupport.Enable();
+        ShopController.OnShopBuilt += ShowNewShop;
+    }
+
+    void OnDisable()
+    {
+        EnhancedTouchSupport.Disable();
+        ShopController.OnShopBuilt -= ShowNewShop;
+    }
+
+    // Shops are spread over the mall, so a new one can be off screen
+    private void ShowNewShop(ShopController shop)
+    {
+        Vector3 v = GetComponent<Camera>().WorldToViewportPoint(shop.transform.position);
+        if (v.x < 0.15f || v.x > 0.85f || v.y < 0.3f || v.y > 0.8f) CenterOnTarget(shop.transform.position, 0.7f);
+    }
 
     void Start()
     {
