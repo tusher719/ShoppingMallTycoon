@@ -82,6 +82,7 @@ public class TipUI : MonoBehaviour
         _comboTimer = comboWindow;
         float total = value * _combo;
         EconomyManager.Instance.AddMoney(total);
+        Haptics.Tap(12);
         AudioManager.Instance?.PlaySFX("sfx_coin", 1f + (_combo - 1) * 0.12f);
 
         txtCombo.text = _combo > 1 ? $"Combo x{_combo}   +${total:F0}" : $"Tip +${total:F0}";

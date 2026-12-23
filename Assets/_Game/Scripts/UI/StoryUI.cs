@@ -28,6 +28,8 @@ public class StoryUI : MonoBehaviour
     [SerializeField] private Color dotOn = Color.white, dotOff = Color.grey;
     [SerializeField] private Page[] pages;
 
+    public bool IsOpen => panel.activeSelf;
+
     private int _page;
     private bool _typing;
     private Action _onDone;

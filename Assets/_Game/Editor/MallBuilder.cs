@@ -57,6 +57,14 @@ public static partial class MallBuilder
     static void ImportArt()
     {
         AssetDatabase.Refresh();
+        var bgm = (AudioImporter)AssetImporter.GetAtPath(G + "Audio/bgm_mall.wav");
+        if (bgm.defaultSampleSettings.loadType != AudioClipLoadType.Streaming)
+        {
+            var s = bgm.defaultSampleSettings;
+            s.loadType = AudioClipLoadType.Streaming; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = .45f;
+            bgm.defaultSampleSettings = s;
+            bgm.SaveAndReimport();
+        }
         var logo = (TextureImporter)AssetImporter.GetAtPath(G + "Art/ShoppingMallTycoon.png");
         if (logo.textureType != TextureImporterType.Sprite || logo.spriteImportMode != SpriteImportMode.Single)
         {

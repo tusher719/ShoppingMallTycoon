@@ -69,6 +69,8 @@
 - `CustomerSpawner`: visitors arrive on foot, by car, by limo (VIP) or by bus (rush hour) and leave on foot or by car
 - `StreetNetwork`, `RideManager`, `RideCar`: street points and traffic at the gate
 - `RushHourManager`, `TipUI` (tap coins, combo x5), `EmoteUI`
+- Visitors wish for a shop type (Level 2+); `AdvisorUI` names the biggest problem
+- `ReturnUI`: away income and daily gift; `SettingsUI`: music, sound, vibration
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
 
@@ -103,7 +105,7 @@
 
 ## Pending (Phase 7B+)
 
-- BGM, FXManager, FX prefabs
+- FXManager, FX prefabs
 - ResetManager
 
 ---

@@ -46,6 +46,8 @@ public class TutorialManager : MonoBehaviour
     private float _shownFor;
     private UpgradeUI _sheet;
 
+    public bool IsRunning => story.IsOpen || tutorialPanel.activeSelf;
+
     void Awake()
     {
         if (Instance == null) Instance = this;

@@ -219,12 +219,23 @@
 - **Level save:** an unfinished level continues after closing the app
 - An automated player needs about 9–10 minutes per level (555s / 575s / 547s) and gets 3 stars. APK V0.1.10
 
+### Smart mall: wishes, advisor, rewards, music ✅
+
+- **Wishes (Level 2+):** a bubble shows which shop type a visitor wants. The right shop earns 15% more; a wrong one costs 15 rating points
+- **Advisor:** one tip above the build bar names the biggest problem (missing shop type, crowded shop, weak shop, full gate). Tapping it opens the right upgrade sheet
+- **Away income:** 0.6% of the normal sales rate for up to 2 hours, x2 for 10 gems. Kept small on purpose, so levels do not finish by themselves
+- **Daily gift:** 7 days of gems (3 to 15). A missed day does not reset the row
+- **Settings window:** music, sound and vibration switches replace the single Sound button
+- **Music:** original loop `bgm_mall.wav`, faster in rush hour
+- **Vibration** on Android for tips, builds, upgrades and missions
+- Automated runs: 563s / 533s (with 90 min away income) / 524s, 3 stars each. APK V0.1.12 (V0.1.11 lacks the vibration permission)
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_
 
-- AudioManager with SFX ✅
-- BGM, FXManager, FX prefabs — pending
+- AudioManager with SFX and BGM ✅
+- FXManager, FX prefabs — pending
 
 ## [0.8.0] — Phase 8: Save & Polish _(not started)_
 

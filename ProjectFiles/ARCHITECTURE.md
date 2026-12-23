@@ -137,6 +137,9 @@ public static event Action<float> OnSatisfactionChanged;
 "save_char_gender"   → string ("male"/"female")
 "save_char_age"      → string ("young"/"adult"/"senior")
 "save_onboarded"     → int (0/1)
+"save_daily_date"    → int (yyyyMMdd), "save_daily_day" → int
+"save_tip_wish"      → int (0/1), wish bubbles explained
+"set_vibration"      → int (0/1)
 "save_guide_done"    → int (0/1), story and guide seen
 "vol_bgm"            → float (0.0-1.0)
 "vol_sfx"            → float (0.0-1.0)
@@ -373,6 +376,16 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ```csharp
 // Opens on ShopClickHandler (shop or gate). Left/right arrows: all shops, then the gate
 // Gem button jumps to the next milestone level
+```
+
+## 💡 AdvisorUI, ReturnUI, SettingsUI ✅
+
+```csharp
+// Built by Editor/MallBuilder.Smart.cs
+// AdvisorUI: Decide() picks one problem by priority; 8s minimum, 15s pause between tips
+// ReturnUI: away income from RunData.savedAt and salesPerMinute, then the daily gift. Waits for the guide
+// CustomerController.OnWish(visitor, icon), OnWishMissed(type)
+// Haptics.Tap(ms): short Android vibration
 ```
 
 ## 📖 StoryUI + TutorialManager ✅

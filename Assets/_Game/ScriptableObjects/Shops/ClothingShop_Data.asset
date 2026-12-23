@@ -31,4 +31,4 @@ MonoBehaviour:
   milestoneIncomeBonus: 1.25
   upgradeCostFactor: 0.6
   upgradeCostGrowth: 1.3
-  balanceVersion: 5
+  balanceVersion: 6

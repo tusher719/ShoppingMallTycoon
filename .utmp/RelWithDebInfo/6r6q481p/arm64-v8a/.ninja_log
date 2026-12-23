@@ -1,19 +1,19 @@
 # ninja log v5
-36	2864	8197247484071124	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	ae3ade2ba4ec9e31
-24	2707	8197247482500387	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	acf21a30d7c396ff
-26	2754	8197247482985550	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	de311bf6c63d1006
-30	2733	8197247482660390	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	6902fbff649fe9e
-13	2719	8197247482410393	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	47fa819f00d11a28
-32	2703	8197247482410393	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	1c066de5809e233a
-34	3140	8197247486853209	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e211728fc7d284b
-3277	3404	8197247489528314	D:/Unity Game/ShoppingMallTycoon/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6r6q481p/obj/arm64-v8a/libgame.so	2181c5f0d2148faf
-28	3277	8197247488203213	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	4fa42799ef98af07
-41	2460	8197277546799652	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	1c066de5809e233a
-35	2463	8197277546769656	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	47fa819f00d11a28
-19	2468	8197277546899651	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	acf21a30d7c396ff
-37	2477	8197277546999651	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	6902fbff649fe9e
-34	2549	8197277547706505	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	de311bf6c63d1006
-44	2670	8197277548931912	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	ae3ade2ba4ec9e31
-39	2900	8197277551222131	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e211728fc7d284b
-31	3092	8197277553127559	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	4fa42799ef98af07
-3092	3224	8197277554507752	D:/Unity Game/ShoppingMallTycoon/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6r6q481p/obj/arm64-v8a/libgame.so	2181c5f0d2148faf
+49	2347	8197291134104753	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	ae3ade2ba4ec9e31
+23	2297	8197291133267974	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	acf21a30d7c396ff
+18	2299	8197291133613723	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	de311bf6c63d1006
+44	2286	8197291133473068	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	6902fbff649fe9e
+25	2279	8197291133247986	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	47fa819f00d11a28
+46	2275	8197291133307971	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	1c066de5809e233a
+27	2602	8197291136606224	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e211728fc7d284b
+2753	2890	8197291139544670	D:/Unity Game/ShoppingMallTycoon/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6r6q481p/obj/arm64-v8a/libgame.so	2181c5f0d2148faf
+21	2753	8197291138128795	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	4fa42799ef98af07
+26	2224	8197293119247342	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	1c066de5809e233a
+20	2227	8197293119307676	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	acf21a30d7c396ff
+24	2229	8197293119227395	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	47fa819f00d11a28
+56	2234	8197293119418241	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	6902fbff649fe9e
+22	2251	8197293119588456	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	de311bf6c63d1006
+59	2373	8197293120805649	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	ae3ade2ba4ec9e31
+28	2652	8197293123456044	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e211728fc7d284b
+16	2795	8197293125019128	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	4fa42799ef98af07
+2795	2929	8197293126406676	D:/Unity Game/ShoppingMallTycoon/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6r6q481p/obj/arm64-v8a/libgame.so	2181c5f0d2148faf

@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public static partial class MallBuilder
 {
     /// Raise this to write the balance values below into existing assets once. Later Inspector changes are kept.
-    const int BALANCE = 5;
+    const int BALANCE = 6;
 
     // ── Balance ──────────────────────────────────────────────
 
@@ -43,7 +43,7 @@ public static partial class MallBuilder
                 };
                 break;
             case 2:
-                d.startingCoins = 300; d.maxCustomers = 36; d.spawnInterval = 2.5f; d.gateUpgradeCost = 150; d.ticketPrice = 6; d.servedPerExpectation = 16;
+                d.startingCoins = 300; d.maxCustomers = 36; d.spawnInterval = 2.5f; d.gateUpgradeCost = 150; d.ticketPrice = 6; d.servedPerExpectation = 14;
                 d.missions = new[]
                 {
                     M(MissionType.BuildShops, 2, 150), M(MissionType.ShopLevel, 5, 200), M(MissionType.ServeCustomers, 40, 300),
@@ -54,7 +54,7 @@ public static partial class MallBuilder
                 };
                 break;
             case 3:
-                d.startingCoins = 600; d.maxCustomers = 44; d.spawnInterval = 2f; d.gateUpgradeCost = 300; d.ticketPrice = 10; d.servedPerExpectation = 20;
+                d.startingCoins = 600; d.maxCustomers = 44; d.spawnInterval = 2f; d.gateUpgradeCost = 300; d.ticketPrice = 10; d.servedPerExpectation = 18;
                 d.missions = new[]
                 {
                     M(MissionType.BuildShops, 3, 300), M(MissionType.ShopLevel, 5, 500, 0, 2), M(MissionType.ServeCustomers, 60, 600),

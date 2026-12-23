@@ -97,5 +97,5 @@ MonoBehaviour:
   gateStartCapacity: 6
   gateUpgradeCost: 150
   ticketPrice: 6
-  servedPerExpectation: 16
-  balanceVersion: 5
+  servedPerExpectation: 14
+  balanceVersion: 6

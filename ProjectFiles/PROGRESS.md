@@ -117,6 +117,7 @@
 | 43E | Level 3 + Shoe Shop              | ✅     | `level03: add Shoe Street and Shoe Shop`                                 |
 | 43F | Shop levels, gate, mission chain | ✅     | `gameplay: add shop levels, gate and missions`                           |
 | 43G | Story, guide, level save         | ✅     | `ui: add story, guide and level save`                                    |
+| 43H | Wishes, advisor, away income, daily gift | ✅ | `gameplay: add wishes, advisor and return rewards`                   |
 
 ---
 
@@ -125,7 +126,7 @@
 | #   | Task                       | Status | Commit                                   |
 | --- | -------------------------- | ------ | ---------------------------------------- |
 | 44  | AudioManager.cs (SFX)      | ✅     | `audio: add AudioManager`                |
-| 45  | BGM clips + level theme    | ⬜     | `audio: add BGM clips and level theme`   |
+| 45  | BGM clips + level theme    | ✅     | `audio: add BGM clips and level theme`   |
 | 46  | SFX clips                  | ✅     | `audio: wire SFX clips`                  |
 | 47  | FXManager.cs (object pool) | ⬜     | `fx: add FXManager with object pool`     |
 | 48  | FX_CoinEarn                | ⬜     | `fx: add coin earn particle effect`      |

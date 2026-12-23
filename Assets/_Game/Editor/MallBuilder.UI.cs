@@ -80,7 +80,9 @@ public static partial class MallBuilder
 
         var emotes = Fill(Node(cv, "Emotes", C, 0, 0, 0, 0));
         var em = emotes.gameObject.AddComponent<EmoteUI>();
-        Set(em, "template", Img(emotes, "Template", "emote_happy", Color.white, C, 0, 0, 84, 84));
+        var bubble = Img(emotes, "Template", "emote_happy", Color.white, C, 0, 0, 84, 84);
+        Img(bubble.transform, "Wish", "shop_grocery", Color.white, C, 0, 7, 46, 46);
+        Set(em, "template", bubble); Set(em, "wish", Spr("emote_wish"));
         Set(em, "happy", Spr("emote_happy")); Set(em, "angry", Spr("emote_angry")); Set(em, "vip", Spr("emote_vip")); Set(em, "waiting", Spr("emote_wait"));
         var tips = Fill(Node(cv, "Tips", C, 0, 0, 0, 0));   // below the HUD, so buttons always win the tap
 
@@ -90,9 +92,12 @@ public static partial class MallBuilder
         BuildRushBanner(safe);
         BuildBuildBar(safe);
         BuildUpgradeSheet(safe);
+        BuildAdvisor(safe);
 
         BuildMissionWindow(cv, safe, btnMission, badge, summary, coinIcon);
         BuildGemWindow(cv, safe, btnGems);
+        BuildSettings(cv, safe.Find("HUD/BtnSettings").GetComponent<Button>());
+        BuildReturn(cv);
         var complete = BuildLevelComplete(cv);
         var map = BuildLevelMap(cv, btnMap);  // drawn above Level Complete, which can open it
         Set(complete, "levelMap", map);
@@ -144,11 +149,8 @@ public static partial class MallBuilder
         }
         btnMission = Side("BtnMissions", "ic_mission", "Missions", -156);
         btnMap = Side("BtnMap", "ic_map", "Levels", -344);
-        var sound = Side("BtnSound", "ic_sound", "Sound", -532);
+        Side("BtnSettings", "ic_settings", "Settings", -532);
         Side("BtnHelp", "ic_help", "Guide", -720);
-        var st = sound.gameObject.AddComponent<SoundToggleUI>();
-        Set(st, "button", sound); Set(st, "icon", sound.transform.Find("Icon").GetComponent<Image>());
-        Set(st, "soundOn", Spr("ic_sound")); Set(st, "soundOff", Spr("ic_mute"));
         summary = btnMission.transform.Find("Tag/Label").GetComponent<TextMeshProUGUI>();
         var red = Img(btnMission.transform, "Badge", "circle", Hex("#EE4458"), TR, 6, 6, 50, 50);
         Txt(red.transform, "Mark", "!", 36, Color.white, C, 0, 0, 40, 46);

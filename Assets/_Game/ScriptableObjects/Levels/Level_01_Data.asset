@@ -92,4 +92,4 @@ MonoBehaviour:
   gateUpgradeCost: 80
   ticketPrice: 3
   servedPerExpectation: 14
-  balanceVersion: 5
+  balanceVersion: 6

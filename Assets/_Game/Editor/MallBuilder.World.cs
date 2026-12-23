@@ -308,7 +308,11 @@ public static partial class MallBuilder
         src.playOnAwake = false;
         var am = audio.AddComponent<AudioManager>();
         Set(am, "source", src);
-        Set(am, "clips", Directory.GetFiles(G + "Audio", "*.wav").Select(p => AssetDatabase.LoadAssetAtPath<AudioClip>(p.Replace('\\', '/'))).ToArray());
+        Set(am, "clips", Directory.GetFiles(G + "Audio", "sfx_*.wav").Select(p => AssetDatabase.LoadAssetAtPath<AudioClip>(p.Replace('\\', '/'))).ToArray());
+        var bgm = audio.AddComponent<AudioSource>();
+        bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(G + "Audio/bgm_mall.wav");
+        bgm.playOnAwake = false; bgm.loop = true; bgm.volume = .32f;
+        Set(am, "music", bgm);
         Fresh(parent, "RunSave").gameObject.AddComponent<RunSave>();
         Fresh(parent, "RushHourManager").gameObject.AddComponent<RushHourManager>();
     }

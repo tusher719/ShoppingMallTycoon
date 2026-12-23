@@ -14,14 +14,17 @@ public class RunSave : MonoBehaviour
     {
         public float coins, earned, happiness;
         public int served, mission, gate = 1;
+        public long savedAt;            // unix seconds, for the income while away
+        public float salesPerMinute;
         public List<ShopEntry> shops = new();
     }
 
     public static RunData Loaded { get; private set; }     // null on a fresh start
     public static bool Restoring { get; private set; }
+    public static float SalesPerMinute { get; private set; }   // smoothed, without tips and rewards
 
     private static RunSave _instance;
-    private float _timer;
+    private float _timer, _sold;
     private bool _finished, _ready;
 
     private static string Key => $"save_run_{LevelManager.Instance.CurrentLevelIndex}";
@@ -31,10 +34,12 @@ public class RunSave : MonoBehaviour
         _instance = this;
         string json = PlayerPrefs.GetString(Key, "");
         Loaded = json == "" ? null : JsonUtility.FromJson<RunData>(json);
+        SalesPerMinute = Loaded?.salesPerMinute ?? 0f;
     }
 
-    void OnEnable() => LevelManager.OnLevelComplete += Finish;
-    void OnDisable() => LevelManager.OnLevelComplete -= Finish;
+    void OnEnable() { LevelManager.OnLevelComplete += Finish; ShopController.OnSale += CountSale; }
+    void OnDisable() { LevelManager.OnLevelComplete -= Finish; ShopController.OnSale -= CountSale; }
+    private void CountSale(ShopController shop, float amount) => _sold += amount;
 
     void Start()
     {
@@ -54,9 +59,10 @@ public class RunSave : MonoBehaviour
 
     void Update()
     {
-        _timer += Time.unscaledDeltaTime;
+        _timer += Time.deltaTime;
         if (_timer < 5f) return;
-        _timer = 0f;
+        SalesPerMinute = Mathf.Lerp(SalesPerMinute, _sold * 60f / _timer, 0.1f);
+        _timer = _sold = 0f;
         Save();
     }
 
@@ -81,7 +87,8 @@ public class RunSave : MonoBehaviour
         var data = new RunData
         {
             coins = EconomyManager.Instance.CurrentCoins, earned = goals.MoneyEarned, served = goals.CustomersServed,
-            mission = goals.Index, happiness = SatisfactionManager.Instance.Satisfaction, gate = GateController.Instance.Level
+            mission = goals.Index, happiness = SatisfactionManager.Instance.Satisfaction, gate = GateController.Instance.Level,
+            savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), salesPerMinute = SalesPerMinute
         };
         foreach (var s in ShopController.Built)
             data.shops.Add(new ShopEntry { type = Array.IndexOf(LevelManager.Instance.Data.shops, s.Data), level = s.Level });

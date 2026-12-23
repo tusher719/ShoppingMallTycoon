@@ -49,6 +49,7 @@ public class ShopController : MonoBehaviour, IUpgradeTarget
 
     // ── Counters and waiting chairs ──────────────────────────
 
+    public int Waiting => _queue.Count;
     public int Counters => ShopData.Counters(Level) + _extraCounters;
     public void AddTemporaryCustomerSlots(int count) => _extraCounters += count;
     public void RemoveTemporaryCustomerSlots(int count) => _extraCounters = Mathf.Max(0, _extraCounters - count);

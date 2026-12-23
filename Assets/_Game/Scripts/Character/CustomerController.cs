@@ -31,6 +31,8 @@ public class CustomerController : CharacterBase
     public static event Action OnCustomerLeft;
     public static event Action<CustomerController, float> OnPaid;
     public static event Action<Transform, Emote> OnEmote;
+    public static event Action<Transform, Sprite> OnWish;   // icon of the shop type a visitor looks for
+    public static event Action<ShopData> OnWishMissed;      // that type does not exist in the mall yet
 
     public bool IsVip { get; private set; }
 
@@ -41,6 +43,7 @@ public class CustomerController : CharacterBase
     private float _waited;                              // since the last purchase
     private bool _paused, _counted, _hasTicket;
     private CustomerLook _look;
+    private ShopData _wish;                             // null when the level has only one type
 
     public void Begin(bool vip, bool fromCar, bool hasTicket = false)
     {
@@ -53,6 +56,17 @@ public class CustomerController : CharacterBase
         Initialize();
         if (vip) OnEmote?.Invoke(transform, Emote.Vip);
         if (fromCar) StartCoroutine(StepOut());
+        if (hasTicket) MakeWish();
+    }
+
+    /// Most visitors want a type the mall has; some ask for one that is still missing.
+    private void MakeWish()
+    {
+        ShopData[] types = LevelManager.Instance.Data.shops;
+        if (types.Length < 2 || ShopController.Built.Count == 0) return;
+        _wish = Random.value < 0.75f ? ShopController.Built[Random.Range(0, ShopController.Built.Count)].Data : types[Random.Range(0, types.Length)];
+        OnWish?.Invoke(transform, _wish.shopIcon);
+        if (ShopController.CountOf(_wish) == 0) OnWishMissed?.Invoke(_wish);
     }
 
     private IEnumerator StepOut()
@@ -91,6 +105,7 @@ public class CustomerController : CharacterBase
         {
             _hasTicket = true;
             GateController.Instance.SellTicket(this);
+            MakeWish();
         }
         switch (_state)
         {
@@ -168,8 +183,18 @@ public class CustomerController : CharacterBase
 
     private bool TryPickShop()
     {
-        // Random order, so visitors spread over all shops
         var shops = ShopController.Built;
+        if (_wish != null && ShopController.CountOf(_wish) > 0)
+        {
+            if (TryPickFrom(shops.FindAll(s => s.Data == _wish))) return true;
+            if (_patienceLeft > patience - 10f) return false;   // keeps looking for a while, then takes any shop
+        }
+        return TryPickFrom(shops);
+    }
+
+    private bool TryPickFrom(List<ShopController> shops)
+    {
+        // Random order, so visitors spread over all shops
         int start = shops.Count > 0 ? Random.Range(0, shops.Count) : 0;
         for (int i = 0; i < shops.Count; i++)
         {
@@ -310,7 +335,11 @@ public class CustomerController : CharacterBase
         float score = 100f - Mathf.Min(45f, _waited * 2.2f) - Mathf.Min(40f, missing * 4f);
         _waited = 0f;
 
-        float income = _shop.Sell(IsVip ? vipMultiplier : 1f);
+        // The right shop earns more, the wrong one is a small disappointment
+        bool gotWish = _wish != null && _shop.Data == _wish;
+        if (_wish != null && !gotWish) score = Mathf.Max(0f, score - 15f);
+
+        float income = _shop.Sell((IsVip ? vipMultiplier : 1f) * (gotWish ? 1.15f : 1f));
         ReleaseShop();
         OnPaid?.Invoke(this, income);
         OnCustomerServed?.Invoke();
@@ -320,7 +349,7 @@ public class CustomerController : CharacterBase
         else if (score < 50f) OnEmote?.Invoke(transform, Emote.Angry);
 
         _patienceLeft = patience;
-        if (--_visitsLeft > 0) StrollSomewhere();
+        if (--_visitsLeft > 0) { MakeWish(); StrollSomewhere(); }
         else Leave();
     }
 

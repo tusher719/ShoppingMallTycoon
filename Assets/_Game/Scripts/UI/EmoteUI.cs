@@ -12,15 +12,33 @@ public class EmoteUI : MonoBehaviour
     [SerializeField] private Sprite angry;
     [SerializeField] private Sprite vip;
     [SerializeField] private Sprite waiting;
+    [SerializeField] private Sprite wish;       // empty bubble, the shop icon goes inside
     private readonly Stack<Image> _pool = new();
 
     void Awake() => template.gameObject.SetActive(false);
-    void OnEnable() => CustomerController.OnEmote += Show;
-    void OnDisable() => CustomerController.OnEmote -= Show;
+    void OnEnable() { CustomerController.OnEmote += Show; CustomerController.OnWish += ShowWish; }
+    void OnDisable() { CustomerController.OnEmote -= Show; CustomerController.OnWish -= ShowWish; }
+
+    // The template's only child shows the wished shop
+    private Image Take(Sprite inside)
+    {
+        Image img = _pool.Count > 0 ? _pool.Pop() : Instantiate(template, transform);
+        var icon = img.transform.GetChild(0).GetComponent<Image>();
+        icon.sprite = inside;
+        icon.gameObject.SetActive(inside != null);
+        return img;
+    }
+
+    private void ShowWish(Transform target, Sprite shopIcon)
+    {
+        Image img = Take(shopIcon);
+        img.sprite = wish;
+        StartCoroutine(Follow(img, target, 2.6f));
+    }
 
     private void Show(Transform target, CustomerController.Emote emote)
     {
-        Image img = _pool.Count > 0 ? _pool.Pop() : Instantiate(template, transform);
+        Image img = Take(null);
         img.sprite = emote switch
         {
             CustomerController.Emote.Angry => angry,
