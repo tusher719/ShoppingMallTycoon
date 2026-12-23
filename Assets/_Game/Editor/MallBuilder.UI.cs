@@ -219,68 +219,82 @@ public static partial class MallBuilder
     {
         var root = Fill(Node(safe, "UpgradePanel", C, 0, 0, 0, 0));
         var ui = root.gameObject.AddComponent<UpgradeUI>();
-        var sheet = Dock(Img(root, "Sheet", "panel", Color.white, B, 0, 0, 0, 0, true), 0, 20, 20, 20, 800);
+        var sheet = Dock(Img(root, "Sheet", "panel", Color.white, B, 0, 0, 0, 0, true), 0, 20, 20, 20, 700);
         sheet.gameObject.AddComponent<UIPop>();
         Set(sheet.GetComponent<UIPop>(), "from", 0.92f);
         var s = sheet.transform;
 
         Button Arrow(string n, Vector2 anchor, float x, float flip)
         {
-            var b = Btn(s, n, "circle_btn", anchor, x, -84, 112, 112);
-            Img(b.transform, "Icon", "ic_next", Color.white, C, 0, 3, 62, 62).transform.localScale = new Vector3(flip, 1, 1);
+            var b = Btn(s, n, "circle_btn", anchor, x, -66, 96, 96);
+            Img(b.transform, "Icon", "ic_next", Color.white, C, 0, 3, 54, 54).transform.localScale = new Vector3(flip, 1, 1);
             return b;
         }
         Set(ui, "btnPrevious", Arrow("BtnPrevious", TL, 24, -1)); Set(ui, "btnNext", Arrow("BtnNext", TR, -24, 1));
 
-        var tile = Img(s, "IconBack", "panel", Light, TL, 156, -40, 172, 172);
-        Set(ui, "imgIcon", Img(tile.transform, "Icon", "shop_grocery", Color.white, C, 0, 0, 134, 134));
-        Set(ui, "txtName", Txt(s, "ShopName", "Fresh Basket", 48, Navy, TL, 350, -36, 520, 62, AL));
-        Set(ui, "txtLevel", Txt(s, "Level", "Level 1 / 20", 34, Blue, TL, 350, -96, 520, 44, AL));
-        Set(ui, "milestoneBar", Bar(s, "Milestone", Hex("#D3DCF2"), Gold, TL, 350, -146, 520, 28));
-        Set(ui, "txtMilestone", Txt(s, "MilestoneHint", "Lv 5: Garden front", 28, Muted, TL, 350, -178, 520, 40, AL, false));
+        var tile = Img(s, "IconBack", "panel", Light, TL, 144, -38, 152, 152);
+        Set(ui, "imgIcon", Img(tile.transform, "Icon", "shop_grocery", Color.white, C, 0, 0, 120, 120));
+        Set(ui, "txtName", Txt(s, "ShopName", "Fresh Basket", 46, Navy, TL, 318, -34, 560, 58, AL));
+        Set(ui, "txtLevel", Txt(s, "Level", "Level 1 / 20", 32, Blue, TL, 318, -90, 560, 40, AL));
+        Set(ui, "milestoneBar", Bar(s, "Milestone", Hex("#D3DCF2"), Gold, TL, 318, -136, 560, 14));
+        Set(ui, "txtMilestone", Txt(s, "MilestoneHint", "Lv 5: Garden front", 28, Muted, TL, 318, -156, 560, 38, AL, false));
 
-        var close = Btn(s, "BtnClose", "btn_red", TR, 10, 18, 108, 108);
-        Img(close.transform, "Icon", "ic_close", Color.white, C, 0, 6, 54, 54);
+        // The close button sits on the top edge of the sheet, clear of the arrow below it
+        var close = Btn(s, "BtnClose", "btn_red", TR, 10, 46, 92, 92);
+        Img(close.transform, "Icon", "ic_close", Color.white, C, 0, 5, 46, 46);
         Set(ui, "btnClose", close);
 
-        // Four small stat boxes; the green line is what the next level changes
-        var labels = new TextMeshProUGUI[4]; var values = new TextMeshProUGUI[4]; var gains = new TextMeshProUGUI[4];
-        for (int i = 0; i < 4; i++)
+        // Price and time as bars: blue is this level, green is what the next level adds
+        var labels = new TextMeshProUGUI[4]; var values = new TextMeshProUGUI[4];
+        var nowBars = new UIProgressBar[2]; var nextBars = new UIProgressBar[2]; var counts = new Image[2];
+        for (int i = 0; i < 2; i++)
         {
-            var box = Img(s, "Stat" + i, "panel", Light, C, 0, 0, 0, 0).rectTransform;
-            box.anchorMin = new Vector2(i * .25f, 1); box.anchorMax = new Vector2((i + 1) * .25f, 1); box.pivot = new Vector2(.5f, 1);
-            box.offsetMin = new Vector2(i == 0 ? 32 : 11, -408); box.offsetMax = new Vector2(i == 3 ? -32 : -11, -240);
-            labels[i] = Txt(box, "Caption", "Per customer", 26, Muted, T, 0, -12, 210, 36, TextAlignmentOptions.Center);
-            values[i] = Txt(box, "Value", "$20", 46, Navy, T, 0, -50, 210, 58, TextAlignmentOptions.Center);
-            gains[i] = Txt(box, "Gain", "+$4", 32, Green, T, 0, -112, 210, 42, TextAlignmentOptions.Center);
+            var line = Dock(Node(s, "Stat" + i, T, 0, 0, 0, 0), 1, 48, 48, -204 - i * 72, 64);
+            labels[i] = Txt(line, "Caption", "Per customer", 30, Navy, TL, 0, 0, 480, 42, AL, false);
+            values[i] = Txt(line, "Value", "$20 +$4", 38, Navy, TR, 0, 0, 460, 46, TextAlignmentOptions.Right);
+            nextBars[i] = Bar(line, "NextBar", Hex("#E3E8F5"), Hex("#3CCB78"), BL, 0, 0, 944, 14);
+            nowBars[i] = Bar(line, "NowBar", Color.clear, Blue, BL, 0, 0, 944, 14);
         }
-        Set(ui, "txtStatLabels", labels); Set(ui, "txtStatValues", values); Set(ui, "txtStatGains", gains);
+        // People at once and room, side by side
+        for (int i = 0; i < 2; i++)
+        {
+            var half = Node(s, "Count" + i, TL, 48 + i * 504, -353, 440, 46);
+            counts[i] = Img(half, "Icon", "ic_people", Blue, L, 0, 0, 38, 38);
+            labels[i + 2] = Txt(half, "Caption", "At once", 30, Navy, L, 52, 0, 230, 42, AL, false);
+            values[i + 2] = Txt(half, "Value", "1 +1", 38, Navy, R, 0, 0, 170, 46, TextAlignmentOptions.Right);
+        }
+        Img(s, "CountLine", null, Hex("#D3DCF2"), T, 0, -357, 3, 38);
+        Set(ui, "txtStatLabels", labels); Set(ui, "txtStatValues", values);
+        Set(ui, "nowBars", nowBars); Set(ui, "nextBars", nextBars); Set(ui, "imgCounts", counts);
+        Set(ui, "spritesShop", new[] { Spr("ic_people"), Spr("ic_chair") });
+        Set(ui, "spritesGate", new[] { Spr("ic_gate"), Spr("ic_people") });
 
         // Income: measured on the left, possible on the right
-        var strip = Dock(Img(s, "IncomeStrip", "panel", Hex("#E4F7EC"), T, 0, 0, 0, 0), 1, 32, 32, -428, 168);
-        void Side(string n, string caption, float left, string minute, string hour)
+        var income = Dock(Img(s, "IncomeStrip", "panel", Hex("#E4F7EC"), T, 0, 0, 0, 0), 1, 32, 32, -412, 134).transform;
+        Img(income, "Line", null, Hex("#BFE5CF"), C, 0, 0, 3, 92);
+        void Side(string n, string caption, int index, string minute, string hour)
         {
-            var half = Fill(Node(strip.transform, n, C, 0, 0, 0, 0));
-            half.anchorMin = new Vector2(left, 0); half.anchorMax = new Vector2(left + .5f, 1);
-            Txt(half, "Caption", caption, 28, Muted, T, 0, -12, 430, 38, TextAlignmentOptions.Center);
-            Set(ui, minute, Txt(half, "Minute", "$0/min", 42, Navy, T, 0, -52, 440, 54, TextAlignmentOptions.Center));
-            Set(ui, hour, Txt(half, "Hour", "$0/hr", 32, Muted, T, 0, -110, 430, 42, TextAlignmentOptions.Center));
+            var col = Fill(Node(income, n, C, 0, 0, 0, 0));
+            col.anchorMin = new Vector2(index * 0.5f, 0); col.anchorMax = new Vector2(index * 0.5f + 0.5f, 1);
+            Txt(col, "Caption", caption, 26, Muted, T, 0, -10, 440, 34, TextAlignmentOptions.Center);
+            Set(ui, minute, Txt(col, "Minute", "$0/min", 40, Navy, T, 0, -43, 450, 48, TextAlignmentOptions.Center));
+            Set(ui, hour, Txt(col, "Hour", "$0/hr", 28, Muted, T, 0, -90, 440, 36, TextAlignmentOptions.Center));
         }
         Side("Now", "Earning now", 0, "txtNowMinute", "txtNowHour");
-        Side("Most", "When always busy", .5f, "txtMaxMinute", "txtMaxHour");
-        Img(strip.transform, "Line", null, Hex("#BFE5CF"), C, 0, 0, 3, 120);
+        Side("Most", "When always busy", 1, "txtMaxMinute", "txtMaxHour");
 
-        var row = Dock(Node(s, "Buttons", B, 0, 0, 0, 0), 0, 36, 36, 36, 144);
+        var row = Dock(Node(s, "Buttons", B, 0, 0, 0, 0), 0, 32, 32, 28, 112);
         var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         h.spacing = 20; h.childControlWidth = h.childControlHeight = h.childForceExpandHeight = true; h.childForceExpandWidth = false;
-        var up = TextBtn(row, "BtnUpgrade", "btn_green", "Upgrade  $150", 48, C, 0, 0, 0, 0, out var upTxt);
+        var up = TextBtn(row, "BtnUpgrade", "btn_green", "Upgrade  $150", 42, C, 0, 0, 0, 0, out var upTxt);
         up.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
         var inst = Btn(row, "BtnInstantUpgrade", "btn_purple", C, 0, 0, 0, 0);
-        inst.gameObject.AddComponent<LayoutElement>().preferredWidth = 300;
-        Img(inst.transform, "Bolt", "ic_bolt", Color.white, L, 34, 26, 54, 54);
-        Img(inst.transform, "Gem", "gem", Color.white, L, 104, 26, 56, 56);
-        var instTxt = Txt(inst.transform, "Cost", "20", 46, Color.white, L, 176, 26, 90, 60, AL);
-        Set(ui, "txtInstantLevel", Txt(inst.transform, "Caption", "Jump to Lv 5", 28, Color.white, C, 0, -28, 260, 40));
+        inst.gameObject.AddComponent<LayoutElement>().preferredWidth = 270;
+        FitSlice(up.GetComponent<Image>(), 112); FitSlice(inst.GetComponent<Image>(), 112);
+        Img(inst.transform, "Bolt", "ic_bolt", Color.white, L, 40, 20, 42, 42);
+        Img(inst.transform, "Gem", "gem", Color.white, L, 96, 20, 44, 44);
+        var instTxt = Txt(inst.transform, "Cost", "20", 38, Color.white, L, 152, 20, 80, 48, AL);
+        Set(ui, "txtInstantLevel", Txt(inst.transform, "Caption", "Jump to Lv 5", 24, Color.white, C, 0, -22, 236, 34));
         Set(ui, "btnUpgrade", up); Set(ui, "btnUpgradeImage", up.GetComponent<Image>()); Set(ui, "txtBtnUpgrade", upTxt);
         Set(ui, "btnInstantUpgrade", inst); Set(ui, "btnInstantImage", inst.GetComponent<Image>()); Set(ui, "txtInstantCost", instTxt);
         Set(ui, "spriteUpgrade", Spr("btn_green")); Set(ui, "spriteInstant", Spr("btn_purple")); Set(ui, "spriteDisabled", Spr("btn_grey"));

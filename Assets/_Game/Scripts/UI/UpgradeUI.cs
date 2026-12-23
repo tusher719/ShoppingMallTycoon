@@ -22,10 +22,14 @@ public class UpgradeUI : MonoBehaviour
     [SerializeField] private UIProgressBar milestoneBar;
     [SerializeField] private TextMeshProUGUI txtMilestone;
 
-    [Header("Four stats: name, value, change with the next level")]
+    [Header("Four stats: name, value with the change of the next level")]
     [SerializeField] private TextMeshProUGUI[] txtStatLabels;
     [SerializeField] private TextMeshProUGUI[] txtStatValues;
-    [SerializeField] private TextMeshProUGUI[] txtStatGains;
+    [SerializeField] private UIProgressBar[] nowBars;   // price and time: this level
+    [SerializeField] private UIProgressBar[] nextBars;  // the same with the next level, behind nowBars
+    [SerializeField] private Image[] imgCounts;         // people at once and room
+    [SerializeField] private Sprite[] spritesShop;
+    [SerializeField] private Sprite[] spritesGate;
 
     [Header("Income")]
     [SerializeField] private TextMeshProUGUI txtNowMinute;
@@ -46,6 +50,7 @@ public class UpgradeUI : MonoBehaviour
     [SerializeField] private Sprite spriteDisabled;
 
     private const string NEXT_COLOR = "#1FA85B";
+    private const float MIN_GAIN = 0.02f;   // keeps the green part of a bar visible
     private IUpgradeTarget _target;
     private CameraInputHandler _camera;
     private float _timer;
@@ -131,9 +136,20 @@ public class UpgradeUI : MonoBehaviour
         for (int i = 0; i < now.Length; i++)
         {
             txtStatLabels[i].text = now[i].label;
-            txtStatValues[i].text = now[i].Text;
-            txtStatGains[i].text = now[i].GainTo(next[i]);
+            string change = now[i].GainTo(next[i]);
+            txtStatValues[i].text = change == "" ? now[i].Text : $"{now[i].Text} <size=78%><color={NEXT_COLOR}>{change}</color></size>";
         }
+
+        // A full bar is the highest level
+        Stat[] best = _target.StatsAt(_target.MaxLevel);
+        for (int i = 0; i < nowBars.Length; i++)
+        {
+            float share = now[i].ShareOf(best[i]);
+            nowBars[i].Set(share, instant);
+            nextBars[i].Set(canUpgrade ? Mathf.Max(next[i].ShareOf(best[i]), share + MIN_GAIN) : share, instant);
+        }
+        for (int i = 0; i < imgCounts.Length; i++) imgCounts[i].sprite = (_target is GateController ? spritesGate : spritesShop)[i];
+
         float most = _target.MaxPerMinuteAt(level);
         string gain = canUpgrade ? $" <color={NEXT_COLOR}>+${UIAnim.Money(_target.MaxPerMinuteAt(level + 1) - most)}</color>" : "";
         txtMaxMinute.text = $"${UIAnim.Money(most)}/min{gain}";

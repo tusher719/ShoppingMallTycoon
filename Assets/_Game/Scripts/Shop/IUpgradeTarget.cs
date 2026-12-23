@@ -32,6 +32,9 @@ public readonly struct Stat
 
     public string Text => Format(value);
 
+    /// 0-1, how close this is to the best value. A shorter time is better.
+    public float ShareOf(Stat best) => _kind == Kind.Seconds ? best.value / value : value / best.value;
+
     /// What the next level changes, like "+$4" or "-0.2s". Empty when nothing changes.
     public string GainTo(Stat next)
     {
