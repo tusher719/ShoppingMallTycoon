@@ -40,22 +40,18 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ### Phase 5 — Customer System ✅
 
-- NavMesh baked on Level_01 (Floor, Humanoid)
-- CustomerController: Spawned→Walking→Shopping→Paying→Leaving
-  - shoppingDuration: 5s, payingDuration: 2s
-  - Payment: baseIncome _ tierMultiplier _ levelMultiplier
-  - OnCustomerServed, OnCustomerWaiting, OnCustomerLeft events
-  - Exit: MoveTo(0,0,-18) then Destroy
-- CustomerSpawner: event-driven via ShopController.OnShopBuilt
-  - Random shop selection from \_builtShops list
-  - spawnInterval: 8s, maxCustomers: 5, SpawnPoint: (0,0,-15)
-  - Notifies HUDManager.OnCustomerSpawned()
-  - ⚠️ Target Shop Inspector-এ assign করা যাবে না
-- Windows ✅ Android ✅
+- Each level scene has its own baked NavMesh (`Scenes/Level_XX/NavMesh-Floor.asset`); built shops carve it
+- `CustomerController`: Strolling → Walking → Shopping → Paying → (stroll again or) Leaving
+  - Visits 1–3 shops; shoppingDuration 4s, payingDuration 1s; gives up after 35s without a free shop (-2 happiness)
+  - Payment: baseIncome × tier multiplier × level multiplier (VIP ×5)
+  - Events: OnCustomerServed, OnCustomerWaiting, OnCustomerLeft, OnPaid, OnEmote
+- `ShopController.Built` lists built shops; `TryReserve(out slot)` / `Release()` manage capacity
+- `CustomerSpawner`: keeps `LevelData.maxCustomers` people in the mall (+50% in rush hour)
+- `RushHourManager`, `TipUI` (tap coins, combo x5), `EmoteUI`
 
 ### Phase 6 — Objectives & Level ✅
 
-- LevelObjectiveManager: shops(3), customers(20), money($500)
+- LevelObjectiveManager: targets from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000)
 - SatisfactionManager: base 70, +1.5/served, -2/waiting, high 80, low 30
 - LevelManager: star calc (≥80%→3★, ≥50%→2★, else 1★)
   - GetIncomeMultiplier(): Mathf.Pow(1.2f, currentLevelIndex) — wired to CustomerController
@@ -73,7 +69,7 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop). Steps 40–42, the UI redesign and Level 2 are done (see CHANGELOG).
+**→ Step 43: Cinematic on shop unlock**, then Level 3 (Shoe Shop). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour and SFX are done (see CHANGELOG).
 
 ## Phase 7 Remaining Plan
 
@@ -98,6 +94,5 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ## 🗒️ Pending (Phase 7B+)
 
-- AudioManager, FXManager, FX prefabs
-- SafeAreaHandler, SaveManager, ResetManager
-- Canvas Scaler: currently Constant Pixel Size — fix in Phase 8
+- BGM, FXManager, FX prefabs
+- SaveManager, ResetManager

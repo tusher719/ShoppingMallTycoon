@@ -284,34 +284,39 @@ Shops spawn in --- Mall --- parent via GridManager.TryGetNextTile()
 ## 🧍 CustomerController ✅
 
 ```csharp
-// States: Spawned → Walking → Shopping → Paying → Leaving
-// shoppingDuration: 5s, payingDuration: 2s
-// Payment: baseIncome * tierMultiplier * levelMultiplier
-// OnCustomerWaiting fires on shop arrival
-// OnCustomerLeft fires before Destroy
-// Exit target: (0, 0, -18) then Destroy
-public ShopController targetShop;
-public static event Action OnCustomerServed;
-public static event Action OnCustomerWaiting;
-public static event Action OnCustomerLeft;
+// States: Strolling → Walking → Shopping → Paying → Strolling again (1–3 visits) or Leaving
+// Shop choice: random built shop where TryReserve(out slot) succeeds; Release() frees the place
+// OnCustomerWaiting fires when a customer gives up after 35s without a free shop
+// VIP: x5 payment, crown
+public static readonly List<CustomerController> Active;
+public static float SpeedMultiplier;   // set by RushHourManager
+public static event Action OnCustomerServed, OnCustomerWaiting, OnCustomerLeft;
+public static event Action<CustomerController, float> OnPaid;    // TipUI
+public static event Action<Transform, Emote> OnEmote;            // EmoteUI
 ```
 
 ## 👥 CustomerSpawner ✅
 
 ```csharp
-// Event-driven: ShopController.OnShopBuilt → adds to _builtShops list
-// Random shop selection from _builtShops on each spawn
-// spawnInterval: 8s, maxCustomers: 5
-// SpawnPoint position: (0, 0, -15)
-// Notifies HUDManager.OnCustomerSpawned()
-// ⚠️ Never assign Target Shop in Inspector
+// Keeps LevelData.maxCustomers + BonusCustomers people in the mall, from the first second
+// spawnInterval comes from LevelData; the opening fill uses 0.35s
+// Customers pick their own shop, so there is no target to assign
+```
+
+## ⏰ RushHourManager ✅
+
+```csharp
+// First rush 30s after the first shop, 15s long, 45s break
+// Sets CustomerController.SpeedMultiplier and CustomerSpawner.BonusCustomers
+public static bool IsActive;
+public static event Action<float> OnRushStart;  public static event Action OnRushEnd;
 ```
 
 ## 🎯 LevelObjectiveManager ✅
 
 ```csharp
 // Tracks: shopsBuilt, customersServed, moneyEarned
-// Targets (Inspector): 3 shops, 20 customers, $500 earned
+// Targets come from LevelData
 // Events: OnShopsProgress, OnCustomersProgress, OnMoneyProgress, OnAllObjectivesComplete
 // Listens: ShopController.OnShopBuilt, CustomerController.OnCustomerServed, EconomyManager.OnMoneyAdded
 ```
@@ -414,16 +419,16 @@ New level: add LevelData → add to catalog → duplicate a level scene → set 
 ```
 CharacterBase (abstract)
 ├── CustomerController ✅
-│   ├── States: Spawned→Walking→Shopping→Paying→Leaving
+│   ├── States: Strolling→Walking→Shopping→Paying→Leaving
 │   └── AnimatorOverrideController (per customer type)
 └── StaffController (Phase 2+, not MVP)
 ```
 
-## 🔊 Audio Architecture (Phase 7B — pending)
+## 🔊 Audio Architecture (SFX done, BGM pending)
 
 ```
-AudioManager (DontDestroyOnLoad)
-├── BGM AudioSource → PlayBGM(), StopBGM(), FadeBGM()
+AudioManager (one per level scene)
+├── BGM AudioSource → PlayBGM(), StopBGM(), FadeBGM()  — pending
 └── SFX AudioSource → PlaySFX(string key) → PlayOneShot()
 ```
 

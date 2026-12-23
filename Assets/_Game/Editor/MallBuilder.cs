@@ -189,16 +189,21 @@ public static partial class MallBuilder
         var catalog = Asset<LevelCatalog>(G + "ScriptableObjects/Levels/LevelCatalog.asset");
         catalog.levels = new[]
         {
-            Level(1, "Tiny Mall", false, d => { d.shops = new[] { grocery }; }),
+            Level(1, "Tiny Mall", false, d =>
+            {
+                d.shops = new[] { grocery };
+                d.maxShops = 6; d.targetShopsBuilt = 5; d.targetCustomersServed = 60; d.targetMoneyEarned = 8000f;
+                d.spawnInterval = 2f; d.maxCustomers = 10;
+            }),
             Level(2, "Fashion Corner", false, d =>
             {
                 d.shops = new[] { grocery, clothing };
-                d.maxShops = 6; d.targetShopsBuilt = 6; d.targetCustomersServed = 50; d.targetMoneyEarned = 12000f;
-                d.spawnInterval = 3.5f; d.maxCustomers = 20;
+                d.maxShops = 9; d.targetShopsBuilt = 8; d.targetCustomersServed = 140; d.targetMoneyEarned = 40000f;
+                d.spawnInterval = 1.5f; d.maxCustomers = 18;
             }),
-            Level(3, "Shoe Street", true, null),
-            Level(4, "Coffee Court", true, null),
-            Level(5, "Food Plaza", true, null),
+            Level(3, "Shoe Street", true, d => d.maxCustomers = 26),
+            Level(4, "Coffee Court", true, d => d.maxCustomers = 34),
+            Level(5, "Food Plaza", true, d => d.maxCustomers = 42),
         };
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();

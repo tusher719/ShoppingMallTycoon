@@ -24,6 +24,7 @@ public class LevelManager : MonoBehaviour
         if (Instance == null) Instance = this;
         else { Destroy(gameObject); return; }
         ShopController.ResetCounter();
+        Time.timeScale = 1f;
     }
 
     void OnEnable()

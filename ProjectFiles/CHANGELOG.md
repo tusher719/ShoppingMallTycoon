@@ -162,11 +162,25 @@
 
 **Fixes:** duplicate CustomerSpawner on SpawnPoint; customers counted out twice; 3 stars was unreachable (waiting penalty now only when a shop is over capacity); instant gem upgrade counted as earned money; "+2 Customers" boost had no effect; customer payment ignored shop tier; UI taps reached shops behind them; replay lowered saved progress; tutorial reset on every start; gems now saved (`save_gems`, `save_gem_<level>_<id>`)
 
+### Bigger mall + livelier gameplay ✅
+
+- **Mall:** Level 1 is 56×56 and Level 2 is 68×68 (was 40×40). Fountain plaza, cafe, playground, kiosks, parking, street with moving cars (`CarMover`) and a city around it (`Editor/MallBuilder.Decor.cs`)
+- **Camera:** wider default view, zoom out to 34, intro that starts on the whole mall and moves in
+- **Customers:** `LevelData.maxCustomers` people are always in the mall: 10 / 18 / 26 / 34 / 42 for levels 1–5. They stroll, pick a shop with free room, line up at the door and visit 1–3 shops
+- **Tips:** paying customers can drop a coin (`TipUI`). Quick taps build a combo up to x5
+- **VIP customers:** wear a crown, pay x5, at least one in every 15 visitors
+- **Rush hour:** first at 30s after the first shop, then with a 45s break. For 15s: +50% visitors, x1.6 speed, guaranteed tips (`RushHourManager`)
+- **Feedback:** emote bubbles, walk cycle, confetti on level complete, 6 sound effects, mute button (`vol_sfx`)
+- **Balance:** L1: 6 plots, 5 shops, 60 customers, $8000. L2: 9 plots, 8 shops, 140 customers, $40000
+
+**Fixes:** customers stopped 1.5 units away from the shop; one NavMesh was shared by both levels, now each level has its own; shops carve the NavMesh, so customers walk around them
+
 ---
 
-## [0.7B.0] — Phase 7B: Audio & FX _(not started)_
+## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_
 
-- AudioManager, FXManager, FX prefabs
+- AudioManager with SFX ✅
+- BGM, FXManager, FX prefabs — pending
 
 ## [0.8.0] — Phase 8: Save & Polish _(not started)_
 

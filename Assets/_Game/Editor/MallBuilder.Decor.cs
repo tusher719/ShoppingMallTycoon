@@ -1,0 +1,283 @@
+// Assets/_Game/Editor/MallBuilder.Decor.cs
+using System.IO;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEngine;
+
+public static partial class MallBuilder
+{
+    /// Mall shell, plaza and street. "half" is half the side length of the square floor.
+    static void BuildWorld(Transform env, LevelData level, int index, float half, int rows, Vector3 origin, float tileX, float rowZ)
+    {
+        string trim = $"Mat_Trim_0{index + 1}";
+        const float gate = 5f;                       // half width of the entrance
+        float wallLen = half - gate, wallMid = gate + wallLen / 2f;
+
+        void Place(string n, float x, float y, float z, float sx, float sy, float sz, string mat)
+        {
+            var t = env.Find(n);
+            t.localPosition = new Vector3(x, y, z); t.localScale = new Vector3(sx, sy, sz);
+            t.GetComponent<Renderer>().sharedMaterial = Mat(mat);
+        }
+        Place("Floor", 0, 0, 0, half / 5f, 1, half / 5f, $"Mat_Floor_0{index + 1}");
+        Place("Wall_North", 0, 1.5f, half, half * 2, 3, 1, "Mat_Wall");
+        Place("Wall_West", -half, 1.5f, 0, 1, 3, half * 2, "Mat_Wall");
+        Place("Wall_East", half, 1.5f, 0, 1, 3, half * 2, "Mat_Wall");
+        Place("Wall_South_Left", -wallMid, 1.5f, -half, wallLen, 3, 1, "Mat_Wall");
+        Place("Wall_South_Right", wallMid, 1.5f, -half, wallLen, 3, 1, "Mat_Wall");
+        env.Find("SpawnPoint").localPosition = new Vector3(0, 0, -half - 7f);
+
+        var d = Fresh(env, "Decor");
+        var ground = Group(d, "Ground");
+        float roadZ = -half - 15f;
+        Box(ground, "Grass", "Mat_Grass", 0, -.3f, 0, 220, .4f, 220);
+        Box(ground, "Path", "Mat_Path", 0, -.05f, -half - 5.5f, 10, .1f, 10);
+        Box(ground, "Sidewalk", "Mat_Path", 0, -.06f, roadZ + 5.6f, 220, .1f, 2.2f);
+        Box(ground, "Road", "Mat_Road", 0, -.08f, roadZ, 220, .1f, 9);
+        for (int i = -14; i <= 14; i++) Box(ground, "RoadLine", "Mat_White", i * 6, -.02f, roadZ, 2.6f, .02f, .3f);
+        for (int i = -4; i <= 4; i++) Box(ground, "Zebra", "Mat_White", i * 1.1f, -.02f, roadZ, .6f, .025f, 7.5f);
+
+        var trims = Group(d, "Trim");
+        Box(trims, "N", trim, 0, 3.1f, half, half * 2 + 1, .3f, 1.3f);
+        Box(trims, "W", trim, -half, 3.1f, 0, 1.3f, .3f, half * 2 + 1);
+        Box(trims, "E", trim, half, 3.1f, 0, 1.3f, .3f, half * 2 + 1);
+        Box(trims, "SL", trim, -wallMid, 3.1f, -half, wallLen + .6f, .3f, 1.3f);
+        Box(trims, "SR", trim, wallMid, 3.1f, -half, wallLen + .6f, .3f, 1.3f);
+
+        var g = Group(d, "Gate");
+        Box(g, "L", trim, -gate - .4f, 2.6f, -half, 1.2f, 5.2f, 1.6f);
+        Box(g, "R", trim, gate + .4f, 2.6f, -half, 1.2f, 5.2f, 1.6f);
+        Box(g, "Top", trim, 0, 5.7f, -half, 12f, 1.8f, 1.6f);
+        Box(g, "Gold", "Mat_Yellow", 0, 6.7f, -half, 12.4f, .22f, 1.9f);
+        Sign(g, "MALL", new Vector3(0, 5.7f, -half - .85f), 16f, Color.white, 0f, new Vector2(11, 2));
+        float carpetZ = (-half - 14f) / 2f, carpetLen = half - 14f;
+        Box(g, "CarpetEdge", "Mat_Yellow", 0, .02f, carpetZ, 3f, .03f, carpetLen + .4f);
+        Box(g, "Carpet", trim, 0, .03f, carpetZ, 2.6f, .03f, carpetLen);
+
+        var pads = Group(d, "BuildPads");
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < 3 && r * 3 + c < level.maxShops; c++)
+            {
+                Vector3 p = origin + new Vector3(c * tileX, 0, r * rowZ);
+                Box(pads, "Edge", "Mat_PadEdge", p.x, .015f, p.z, 4.6f, .03f, 4.6f);
+                Box(pads, "Pad", "Mat_Pad", p.x, .025f, p.z, 4.2f, .04f, 4.2f);
+                Box(pads, "PlusA", "Mat_White", p.x, .05f, p.z, 1.3f, .03f, .32f);
+                Box(pads, "PlusB", "Mat_White", p.x, .05f, p.z, .32f, .03f, 1.3f);
+            }
+
+        Fountain(d, 0, -10.5f, trim);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Planter(d, s * 4.6f, -7.6f); Planter(d, s * 4.6f, -13.4f);
+            Bench(d, s * 6.6f, -10.5f);
+            Lamp(d, s * 9.2f, -6f); Lamp(d, s * 9.2f, 10f); Lamp(d, s * 6f, -half + 4f);
+            Planter(d, s * 3.6f, -half + 2.6f);
+            for (float z = -half + 6f; z < half - 3f; z += 9f) Planter(d, s * (half - 2f), z);
+        }
+
+        // West wing: cafe seating. East wing: playground.
+        float wing = half * .62f;
+        Kiosk(d, -wing, 5f, "COFFEE", "Mat_Wood");
+        for (int i = 0; i < 4; i++) CafeTable(d, -wing - 2.6f + (i % 2) * 5.2f, -1.5f - (i / 2) * 4.6f, i % 2 == 0 ? "Mat_FruitRed" : "Mat_Yellow");
+        Playground(d, wing, -2f);
+        Kiosk(d, wing, 9f, "ICE CREAM", "Mat_Accent_Clothing");
+        Kiosk(d, -wing, -half + 7f, "INFO", trim);
+        for (int i = 0; i < 3; i++) Balloons(d, wing - 5f + i * 5f, -half + 7f);
+
+        // Parking on both sides of the entrance path
+        foreach (int s in new[] { -1, 1 })
+        {
+            var lot = Group(d, "Parking");
+            Box(lot, "Asphalt", "Mat_Asphalt", s * 19f, -.05f, -half - 5.5f, 22, .1f, 7.5f);
+            for (int i = 0; i <= 6; i++) Box(lot, "Line", "Mat_White", s * (9.5f + i * 3.2f), .01f, -half - 5.2f, .15f, .02f, 5f);
+            string[] paint = { "Mat_CarRed", "Mat_CarBlue", "Mat_White", "Mat_CarYellow" };
+            for (int i = 0; i < 6; i++)
+                if ((i + (s > 0 ? 1 : 0)) % 3 != 2)
+                    Car(lot, paint[(i + (s > 0 ? 2 : 0)) % 4], new Vector3(s * (11.1f + i * 3.2f), 0, -half - 5.2f), 90);
+        }
+
+        // City around the mall
+        string[] walls = { "Mat_BldA", "Mat_BldB", "Mat_BldC", "Mat_BldD" };
+        for (int i = 0; i < 9; i++) Building(d, -52 + i * 13, half + 15f, 9f, 7f + (i * 5 % 4) * 2.2f, walls[i % 4]);
+        foreach (int s in new[] { -1, 1 })
+            for (int i = 0; i < 5; i++) Building(d, s * (half + 16f), -half + 6f + i * 14f, 9f, 6f + (i * 3 % 4) * 2f, walls[(i + (s > 0 ? 2 : 0)) % 4]);
+        foreach (int s in new[] { -1, 1 })
+            for (float z = -half; z <= half; z += 7f) Tree(d, s * (half + 5f + (Mathf.RoundToInt(z) % 2) * 1.5f), z, 1.05f);
+        for (float x = -half; x <= half; x += 7.5f) Tree(d, x, half + 5f, 1.15f);
+        for (int i = -6; i <= 6; i++) if (i != 0) Tree(d, i * 8f, roadZ - 7.5f, 1f);
+
+        foreach (var r in d.GetComponentsInChildren<Transform>()) r.gameObject.isStatic = true;
+
+        // Moving traffic (not static)
+        var traffic = Group(d, "Traffic");
+        string[] tc = { "Mat_CarYellow", "Mat_CarBlue", "Mat_CarRed", "Mat_White" };
+        for (int i = 0; i < 4; i++)
+        {
+            bool right = i % 2 == 0;
+            var car = Car(traffic, tc[i], new Vector3(-45 + i * 26, 0, roadZ + (right ? -2.2f : 2.2f)), right ? 0 : 180);
+            Set(car.gameObject.AddComponent<CarMover>(), "speed", right ? 8f + i : -7f - i);
+        }
+    }
+
+    static Transform Group(Transform p, string n)
+    {
+        var t = new GameObject(n).transform;
+        t.SetParent(p, false);
+        return t;
+    }
+
+    static GameObject Cyl(Transform p, string n, string mat, float x, float y, float z, float dia, float h)
+        => Prim(p, PrimitiveType.Cylinder, n, mat, new Vector3(x, y, z), new Vector3(dia, h / 2f, dia));
+    static GameObject Ball(Transform p, string n, string mat, float x, float y, float z, float s)
+        => Prim(p, PrimitiveType.Sphere, n, mat, new Vector3(x, y, z), Vector3.one * s);
+
+    static void Tree(Transform p, float x, float z, float s)
+    {
+        var t = Group(p, "Tree"); t.localPosition = new Vector3(x, 0, z); t.localScale = Vector3.one * s;
+        Cyl(t, "Trunk", "Mat_Wood", 0, .8f, 0, .4f, 1.6f);
+        Prim(t, PrimitiveType.Sphere, "Leaf", "Mat_Leaf", new Vector3(0, 2.4f, 0), new Vector3(2.4f, 2.2f, 2.4f));
+        Ball(t, "LeafTop", "Mat_LeafLight", .5f, 3.1f, -.3f, 1.5f);
+    }
+
+    static void Planter(Transform p, float x, float z)
+    {
+        var t = Group(p, "Planter"); t.localPosition = new Vector3(x, 0, z);
+        Box(t, "Pot", "Mat_Pot", 0, .4f, 0, 1.3f, .8f, 1.3f);
+        Ball(t, "Bush", "Mat_Leaf", 0, 1.2f, 0, 1.4f);
+        Ball(t, "Flower", "Mat_FruitRed", -.35f, 1.7f, -.35f, .3f);
+        Ball(t, "Flower", "Mat_Yellow", .35f, 1.75f, -.3f, .3f);
+        Ball(t, "Flower", "Mat_White", 0, 1.9f, .1f, .28f);
+    }
+
+    static void Bench(Transform p, float x, float z)
+    {
+        var t = Group(p, "Bench"); t.localPosition = new Vector3(x, 0, z);
+        Box(t, "Seat", "Mat_Wood", 0, .55f, 0, 2.4f, .14f, .8f);
+        Box(t, "Back", "Mat_Wood", 0, 1.05f, .38f, 2.4f, .6f, .12f);
+        Box(t, "LegL", "Mat_Dark", -.95f, .26f, 0, .14f, .5f, .7f);
+        Box(t, "LegR", "Mat_Dark", .95f, .26f, 0, .14f, .5f, .7f);
+    }
+
+    static void Lamp(Transform p, float x, float z)
+    {
+        var t = Group(p, "Lamp"); t.localPosition = new Vector3(x, 0, z);
+        Cyl(t, "Foot", "Mat_Dark", 0, .1f, 0, .6f, .2f);
+        Cyl(t, "Pole", "Mat_Dark", 0, 1.7f, 0, .14f, 3.2f);
+        Ball(t, "Globe", "Mat_Lamp", 0, 3.5f, 0, .7f);
+    }
+
+    static void Fountain(Transform p, float x, float z, string trim)
+    {
+        var t = Group(p, "Fountain"); t.localPosition = new Vector3(x, 0, z);
+        var mod = t.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;  // nobody walks on top
+        Cyl(t, "Rim", "Mat_Stone", 0, .35f, 0, 5f, .7f);
+        Cyl(t, "Water", "Mat_Water", 0, .68f, 0, 4.4f, .1f);
+        Cyl(t, "Column", "Mat_Stone", 0, 1f, 0, .7f, 1.4f);
+        Cyl(t, "Bowl", trim, 0, 1.75f, 0, 2.1f, .25f);
+        Cyl(t, "BowlWater", "Mat_Water", 0, 1.88f, 0, 1.8f, .06f);
+        Ball(t, "Top", "Mat_Yellow", 0, 2.2f, 0, .6f);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.PI / 4f;
+            Ball(t, "Drop", "Mat_Water", Mathf.Cos(a) * 1.45f, 1.25f, Mathf.Sin(a) * 1.45f, .28f);
+        }
+    }
+
+    static void Kiosk(Transform p, float x, float z, string label, string mat)
+    {
+        var t = Group(p, "Kiosk " + label); t.localPosition = new Vector3(x, 0, z);
+        var mod = t.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;  // nobody walks on top
+        Box(t, "Counter", mat, 0, .6f, -.9f, 4f, 1.2f, .7f);
+        Box(t, "Top", "Mat_White", 0, 1.24f, -.95f, 4.2f, .1f, .9f);
+        Box(t, "Back", "Mat_ShopWall", 0, 1.3f, 1f, 4f, 2.6f, .3f);
+        Box(t, "PostL", "Mat_Dark", -1.9f, 1.3f, -.9f, .12f, 2.6f, .12f);
+        Box(t, "PostR", "Mat_Dark", 1.9f, 1.3f, -.9f, .12f, 2.6f, .12f);
+        for (int i = 0; i < 6; i++) Box(t, "Roof", i % 2 == 0 ? mat : "Mat_White", -1.8f + i * .72f, 2.7f, 0, .72f, .14f, 2.9f);
+        Box(t, "Board", mat, 0, 3.15f, -1.2f, 3.6f, .8f, .14f, 20f);
+        Sign(t, label, new Vector3(0, 3.18f, -1.3f), 5f, Color.white, 20f, new Vector2(3.4f, .8f));
+    }
+
+    static void CafeTable(Transform p, float x, float z, string mat)
+    {
+        var t = Group(p, "CafeTable"); t.localPosition = new Vector3(x, 0, z);
+        Cyl(t, "Table", "Mat_White", 0, .8f, 0, 1.5f, .1f);
+        Cyl(t, "Pole", "Mat_Dark", 0, 1.3f, 0, .12f, 2.6f);
+        Cyl(t, "Umbrella", mat, 0, 2.6f, 0, 3f, .14f);
+        Cyl(t, "UmbrellaTop", "Mat_White", 0, 2.72f, 0, 1.5f, .14f);
+        foreach (int s in new[] { -1, 1 }) Cyl(t, "Stool", "Mat_Wood", s * 1.25f, .3f, 0, .65f, .6f);
+    }
+
+    static void Playground(Transform p, float x, float z)
+    {
+        var t = Group(p, "Playground"); t.localPosition = new Vector3(x, 0, z);
+        Box(t, "Mat", "Mat_Play", 0, .03f, 0, 11f, .05f, 11f);
+        Box(t, "Tower", "Mat_CarBlue", -2.5f, 1.2f, 2.5f, 2f, 2.4f, 2f);
+        Box(t, "TowerRoof", "Mat_Yellow", -2.5f, 2.6f, 2.5f, 2.6f, .3f, 2.6f);
+        Box(t, "Slide", "Mat_CarRed", -2.5f, 1.05f, -.2f, 1.1f, .15f, 4.2f, -30f);
+        Cyl(t, "BallPit", "Mat_CarBlue", 2.6f, .3f, 2.4f, 4f, .6f);
+        string[] c = { "Mat_FruitRed", "Mat_Yellow", "Mat_Accent_Grocery", "Mat_Accent_Clothing" };
+        for (int i = 0; i < 12; i++)
+        {
+            float a = i * 2.4f, r = .35f + .11f * i;
+            Ball(t, "Ball", c[i % 4], 2.6f + Mathf.Cos(a) * r, .7f, 2.4f + Mathf.Sin(a) * r, .55f);
+        }
+        for (int i = 0; i < 3; i++) Box(t, "Block", c[i], 1f + i * 1.5f, .5f, -3f, 1f, 1f, 1f);
+        Box(t, "BlockTop", c[3], 1.75f, 1.5f, -3f, 1f, 1f, 1f);
+    }
+
+    static void Balloons(Transform p, float x, float z)
+    {
+        var t = Group(p, "Balloons"); t.localPosition = new Vector3(x, 0, z);
+        Box(t, "Weight", "Mat_Dark", 0, .15f, 0, .4f, .3f, .4f);
+        Cyl(t, "String", "Mat_White", 0, 1.3f, 0, .04f, 2.2f);
+        Ball(t, "A", "Mat_FruitRed", 0, 2.9f, 0, .95f);
+        Ball(t, "B", "Mat_Yellow", -.6f, 2.5f, .1f, .85f);
+        Ball(t, "C", "Mat_CarBlue", .6f, 2.45f, -.1f, .85f);
+    }
+
+    static Transform Car(Transform p, string paint, Vector3 pos, float yaw)
+    {
+        var t = Group(p, "Car"); t.localPosition = pos; t.localEulerAngles = new Vector3(0, yaw, 0);
+        Box(t, "Body", paint, 0, .65f, 0, 3.8f, .7f, 1.8f);
+        Box(t, "Cabin", "Mat_Glass", -.2f, 1.25f, 0, 2f, .6f, 1.55f);
+        Box(t, "Roof", paint, -.2f, 1.6f, 0, 1.9f, .12f, 1.6f);
+        foreach (int sx in new[] { -1, 1 })
+        {
+            foreach (int sz in new[] { -1, 1 })
+                Prim(t, PrimitiveType.Cylinder, "Wheel", "Mat_Dark", new Vector3(sx * 1.2f, .35f, sz * .85f), new Vector3(.7f, .12f, .7f), new Vector3(90, 0, 0));
+        }
+        Box(t, "Lights", "Mat_Lamp", 1.92f, .7f, 0, .06f, .22f, 1.5f);
+        return t;
+    }
+
+    static void Building(Transform p, float x, float z, float w, float h, string mat)
+    {
+        var t = Group(p, "Building"); t.localPosition = new Vector3(x, 0, z);
+        Box(t, "Body", mat, 0, h / 2f, 0, w, h, w * .8f);
+        Box(t, "Cap", "Mat_White", 0, h + .15f, 0, w + .5f, .3f, w * .8f + .5f);
+        Box(t, "RoofUnit", "Mat_Roof", w * .2f, h + .8f, 0, 2f, 1.1f, 2f);
+        for (float y = 1.8f; y < h - 1f; y += 2.2f)
+            for (int i = -1; i <= 1; i++)
+                Box(t, "Window", "Mat_Glass", i * w * .3f, y, -w * .4f - .03f, w * .18f, 1.2f, .06f);
+    }
+
+    static void BakeNavMesh(string scenePath, float half)
+    {
+        var surface = Object.FindFirstObjectByType<NavMeshSurface>();
+        surface.collectObjects = CollectObjects.Volume;
+        // The surface ignores its transform's scale, so these are plain world units
+        surface.center = new Vector3(0, 1, -5) - surface.transform.position;
+        surface.size = new Vector3(half * 2 + 2, 4f, half * 2 + 12);
+        surface.BuildNavMesh();
+
+        if (!UnityEngine.AI.NavMesh.SamplePosition(new Vector3(0, 0, -half - 7f), out _, 1f, -1))
+            Debug.LogError("[MallBuilder] NavMesh does not reach the spawn point");
+
+        string dir = scenePath.Replace(".unity", "");
+        if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Path.GetDirectoryName(dir).Replace('\\', '/'), Path.GetFileName(dir));
+        string file = dir + "/NavMesh-Floor.asset";
+        AssetDatabase.DeleteAsset(file);
+        AssetDatabase.CreateAsset(surface.navMeshData, file);
+        EditorUtility.SetDirty(surface);
+    }
+}

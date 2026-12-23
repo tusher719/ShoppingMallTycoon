@@ -48,6 +48,10 @@ public static partial class MallBuilder
         Mat("Mat_Roof", "#C3CEE6"); Mat("Mat_White", "#FFFFFF");
         Mat("Mat_Accent_Grocery", "#2FA866"); Mat("Mat_Accent_Clothing", "#E2488F");
         Mat("Mat_FruitRed", "#F0524F"); Mat("Mat_FruitOrange", "#FFA52E"); Mat("Mat_Yellow", "#FFCB3D");
+        Mat("Mat_Water", "#4FC3F7", .9f, null, null, .15f); Mat("Mat_Stone", "#DDE2EE"); Mat("Mat_Asphalt", "#6A7188");
+        Mat("Mat_BldA", "#F2A65A"); Mat("Mat_BldB", "#6FA8DC"); Mat("Mat_BldC", "#B58BD9"); Mat("Mat_BldD", "#EF8E8E");
+        Mat("Mat_CarRed", "#E5484D", .6f); Mat("Mat_CarBlue", "#3E7BFA", .6f); Mat("Mat_CarYellow", "#FFC531", .6f);
+        Mat("Mat_Play", "#7ED6A5"); Mat("Mat_Lamp", "#FFF3B0", .2f, null, null, .8f);
         Mat("Mat_Skin", "#F2C49B", 0f); Mat("Mat_Hair", "#4A2F22", 0f); Mat("Mat_Shirt", "#4A90D9", 0f); Mat("Mat_Pants", "#3A4468", 0f);
     }
 
@@ -97,6 +101,11 @@ public static partial class MallBuilder
         }
         var signCol = root.transform.Cast<Transform>().First(t => t.name.StartsWith("ShopSign")).GetComponent<Collider>();
         if (signCol != null) signCol.enabled = false;
+
+        // Carves the NavMesh so customers walk around shops, not through them
+        var ob = root.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+        if (ob == null) ob = root.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+        ob.center = new Vector3(0, 1, 0); ob.size = new Vector3(4.2f, 2, 4.2f); ob.carving = true;
 
         var m = Fresh(root.transform, "Model");
         string acc = grocery ? "Mat_Accent_Grocery" : "Mat_Accent_Clothing";
@@ -158,21 +167,44 @@ public static partial class MallBuilder
         var m = Fresh(root.transform, "Model");
         // Model is authored with feet at y=0; the capsule pivot sits one unit up
         m.localPosition = new Vector3(0, mr != null ? -1f : 0f, 0);
-        var legL = Prim(m, PrimitiveType.Capsule, "LegL", "Mat_Pants", new Vector3(-.16f, .35f, 0), new Vector3(.24f, .35f, .26f));
-        Prim(m, PrimitiveType.Capsule, "LegR", "Mat_Pants", new Vector3(.16f, .35f, 0), new Vector3(.24f, .35f, .26f));
+        // Limbs hang from a joint object, so the walk cycle swings them from the hip and shoulder
+        Transform Limb(string n, string mat, float x, float y, float len, Vector3 scale, float rz)
+        {
+            var j = Group(m, n); j.localPosition = new Vector3(x, y, 0); j.localEulerAngles = new Vector3(0, 0, rz);
+            Prim(j, PrimitiveType.Capsule, "Mesh", mat, new Vector3(0, -len, 0), scale);
+            return j;
+        }
+        var legL = Limb("LegL", "Mat_Pants", -.16f, .7f, .35f, new Vector3(.24f, .35f, .26f), 0);
+        var legR = Limb("LegR", "Mat_Pants", .16f, .7f, .35f, new Vector3(.24f, .35f, .26f), 0);
         var body = Prim(m, PrimitiveType.Capsule, "Body", "Mat_Shirt", new Vector3(0, .98f, 0), new Vector3(.62f, .46f, .46f));
-        var armL = Prim(m, PrimitiveType.Capsule, "ArmL", "Mat_Shirt", new Vector3(-.38f, 1f, 0), new Vector3(.17f, .33f, .2f), new Vector3(0, 0, -12));
-        var armR = Prim(m, PrimitiveType.Capsule, "ArmR", "Mat_Shirt", new Vector3(.38f, 1f, 0), new Vector3(.17f, .33f, .2f), new Vector3(0, 0, 12));
+        var armL = Limb("ArmL", "Mat_Shirt", -.31f, 1.3f, .3f, new Vector3(.17f, .33f, .2f), -12);
+        var armR = Limb("ArmR", "Mat_Shirt", .31f, 1.3f, .3f, new Vector3(.17f, .33f, .2f), 12);
         var head = Prim(m, PrimitiveType.Sphere, "Head", "Mat_Skin", new Vector3(0, 1.66f, 0), Vector3.one * .56f);
         var hair = Prim(m, PrimitiveType.Sphere, "Hair", "Mat_Hair", new Vector3(0, 1.76f, -.05f), new Vector3(.6f, .48f, .6f));
-        Prim(m, PrimitiveType.Cube, "Bag", "Mat_Yellow", new Vector3(.5f, .58f, .05f), new Vector3(.12f, .34f, .3f));
+        Prim(armR, PrimitiveType.Cube, "Bag", "Mat_Yellow", new Vector3(.03f, -.75f, 0), new Vector3(.12f, .34f, .3f));
+
+        var crown = Group(m, "Crown"); crown.localPosition = new Vector3(0, 2.02f, 0);
+        Cyl(crown, "Band", "Mat_Yellow", 0, 0, 0, .5f, .16f);
+        for (int i = 0; i < 5; i++)
+        {
+            float a = i * Mathf.PI * .4f;
+            Box(crown, "Spike", "Mat_Yellow", Mathf.Cos(a) * .2f, .15f, Mathf.Sin(a) * .2f, .1f, .2f, .1f);
+        }
+        crown.gameObject.SetActive(false);
+        Set(root.GetComponent<CustomerController>(), "crown", crown.gameObject);
+
+        // The capsule pivot is one unit above the feet, so the agent has to carry it at that height
+        var agent = root.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        agent.baseOffset = mr != null ? 1f : 0f;
+        agent.stoppingDistance = .4f; agent.angularSpeed = 400f; agent.acceleration = 16f;
 
         var look = root.GetComponent<CustomerLook>();
         if (look == null) look = root.AddComponent<CustomerLook>();
         Renderer Rn(GameObject g) => g.GetComponent<Renderer>();
-        Set(look, "shirt", new[] { Rn(body), Rn(armL), Rn(armR) });
+        Set(look, "shirt", new[] { Rn(body), Rn(armL.GetChild(0).gameObject), Rn(armR.GetChild(0).gameObject) });
         Set(look, "skin", new[] { Rn(head) });
         Set(look, "hair", new[] { Rn(hair) });
+        Set(look, "model", m); Set(look, "legL", legL); Set(look, "legR", legR); Set(look, "armL", armL); Set(look, "armR", armR);
         Set(look, "shirtColors", new[] { Hex("#4A90D9"), Hex("#F0524F"), Hex("#2FB56B"), Hex("#FFB02E"), Hex("#8B5CF6"), Hex("#EC5FA3") });
         Set(look, "skinColors", new[] { Hex("#F6CFA8"), Hex("#DDA678"), Hex("#A8714A"), Hex("#6F4A33") });
         Set(look, "hairColors", new[] { Hex("#2B1D16"), Hex("#5A3825"), Hex("#C08A3E"), Hex("#3A3A46") });
@@ -203,70 +235,8 @@ public static partial class MallBuilder
         var origin = new Vector3(-5f, 0f, 0f);
         Set(grid, "columns", 3); Set(grid, "rows", rows); Set(grid, "tileSize", tileX); Set(grid, "rowSpacing", rowZ); Set(grid, "gridOrigin", origin);
 
-        // Surfaces
-        var env = GameObject.Find("--- Environment ---").transform;
-        env.Find("Floor").GetComponent<Renderer>().sharedMaterial = Mat($"Mat_Floor_0{index + 1}");
-        foreach (Transform t in env)
-            if (t.name.StartsWith("Wall_")) t.GetComponent<Renderer>().sharedMaterial = Mat("Mat_Wall");
-
-        var d = Fresh(env, "Decor");
-        Box(d, "Grass", "Mat_Grass", 0, -.3f, 0, 160, .4f, 160);
-        Box(d, "Path", "Mat_Path", 0, -.08f, -27, 8, .1f, 14);
-        Box(d, "Road", "Mat_Road", 0, -.07f, -38, 160, .1f, 9);
-        for (int i = -8; i <= 8; i++) Box(d, "RoadLine", "Mat_White", i * 6, -.01f, -38, 2.6f, .02f, .3f);
-        Box(d, "TrimN", trim, 0, 3.1f, 20, 41, .3f, 1.3f);
-        Box(d, "TrimW", trim, -20, 3.1f, 0, 1.3f, .3f, 41);
-        Box(d, "TrimE", trim, 20, 3.1f, 0, 1.3f, .3f, 41);
-        Box(d, "TrimSL", trim, -12, 3.1f, -20, 16.6f, .3f, 1.3f);
-        Box(d, "TrimSR", trim, 12, 3.1f, -20, 16.6f, .3f, 1.3f);
-
-        // Entrance gate
-        Box(d, "GateL", trim, -4.4f, 2.4f, -20, 1f, 4.8f, 1.4f);
-        Box(d, "GateR", trim, 4.4f, 2.4f, -20, 1f, 4.8f, 1.4f);
-        Box(d, "GateTop", trim, 0, 5.2f, -20, 9.8f, 1.6f, 1.4f);
-        Sign(d, "MALL", new Vector3(0, 5.2f, -20.75f), 14f, Color.white, 0f, new Vector2(9, 2));
-        Box(d, "CarpetEdge", "Mat_Yellow", 0, .02f, -14.5f, 2.9f, .03f, 9.4f);
-        Box(d, "Carpet", trim, 0, .03f, -14.5f, 2.5f, .03f, 9f);
-
-        // A pad marks every slot where a shop can be built
-        for (int r = 0; r < rows; r++)
-            for (int c = 0; c < 3 && r * 3 + c < level.maxShops; c++)
-            {
-                Vector3 p = origin + new Vector3(c * tileX, 0, r * rowZ);
-                Box(d, "PadEdge", "Mat_PadEdge", p.x, .015f, p.z, 4.6f, .03f, 4.6f);
-                Box(d, "Pad", "Mat_Pad", p.x, .025f, p.z, 4.2f, .04f, 4.2f);
-                Box(d, "PlusA", "Mat_White", p.x, .05f, p.z, 1.3f, .03f, .32f);
-                Box(d, "PlusB", "Mat_White", p.x, .05f, p.z, .32f, .03f, 1.3f);
-            }
-
-        void Tree(float x, float z, float s)
-        {
-            Prim(d, PrimitiveType.Cylinder, "Trunk", "Mat_Wood", new Vector3(x, .8f * s, z), new Vector3(.4f, .8f, .4f) * s);
-            Prim(d, PrimitiveType.Sphere, "Leaf", "Mat_Leaf", new Vector3(x, 2.4f * s, z), new Vector3(2.4f, 2.2f, 2.4f) * s);
-            Prim(d, PrimitiveType.Sphere, "Leaf", "Mat_LeafLight", new Vector3(x + .5f * s, 3.1f * s, z - .3f * s), Vector3.one * 1.5f * s);
-        }
-        void Planter(float x, float z)
-        {
-            Box(d, "Pot", "Mat_Pot", x, .4f, z, 1.3f, .8f, 1.3f);
-            Prim(d, PrimitiveType.Sphere, "Bush", "Mat_Leaf", new Vector3(x, 1.2f, z), Vector3.one * 1.4f);
-            Prim(d, PrimitiveType.Sphere, "Bush", "Mat_LeafLight", new Vector3(x + .25f, 1.6f, z - .2f), Vector3.one * .8f);
-        }
-        void Bench(float x, float z)
-        {
-            Box(d, "Seat", "Mat_Wood", x, .55f, z, 2.4f, .14f, .8f);
-            Box(d, "Back", "Mat_Wood", x, 1.05f, z + .38f, 2.4f, .6f, .12f);
-            Box(d, "Leg", "Mat_Dark", x - .95f, .26f, z, .14f, .5f, .7f);
-            Box(d, "Leg", "Mat_Dark", x + .95f, .26f, z, .14f, .5f, .7f);
-        }
-        foreach (int s in new[] { -1, 1 })
-        {
-            for (int i = 0; i < 5; i++) Tree(s * (24f + (i % 2) * 2.5f), -16f + i * 9f, 1f + (i % 3) * .15f);
-            Tree(s * 8f, -26f, 1.1f); Tree(s * 14f, -28f, .95f);
-            Planter(s * 3.4f, -17.2f); Planter(s * 8.6f, -7f); Planter(s * 8.6f, 4f); Planter(s * 17.5f, 17f);
-            Bench(s * 5.6f, -8.5f); Bench(s * 11.5f, -14f);
-        }
-        for (int i = -2; i <= 2; i++) Tree(i * 9f, 25f, 1.15f);
-        foreach (var r in d.GetComponentsInChildren<Transform>()) r.gameObject.isStatic = true;
+        float half = level.maxShops > 6 ? 34f : 28f;
+        BuildWorld(GameObject.Find("--- Environment ---").transform, level, index, half, rows, origin, tileX, rowZ);
 
         // Light and camera
         var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.type == LightType.Directional);
@@ -279,14 +249,29 @@ public static partial class MallBuilder
         var camera = cam.GetComponent<Camera>();
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = Hex("#8CCB6A");
-        Set(cam, "panSpeed", 1f); Set(cam, "panZMin", -34f); Set(cam, "panZMax", 0f); Set(cam, "panXMin", -12f); Set(cam, "panXMax", 12f);
-        Set(cam, "zoomMin", 8f); Set(cam, "zoomMax", 22f);
+        Set(cam, "panSpeed", 1f); Set(cam, "panZMin", -half - 26f); Set(cam, "panZMax", half - 30f); Set(cam, "panXMin", -half + 6f); Set(cam, "panXMax", half - 6f);
+        Set(cam, "zoomMin", 8f); Set(cam, "zoomMax", 34f);
         var vc = Object.FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(v => v.name == "VC_Gameplay");
-        vc.transform.position = new Vector3(0, 20, index == 0 ? -24.5f : -17f);
-        var lens = vc.Lens; lens.OrthographicSize = 14.5f; lens.FarClipPlane = 200f; vc.Lens = lens;
+        vc.transform.position = new Vector3(0, 20, index == 0 ? -22f : -17f);
+        var lens = vc.Lens; lens.OrthographicSize = 18f; lens.FarClipPlane = 200f;
+        lens.NearClipPlane = -60f;  // zoomed out, the lower screen edge starts below the ground
+        vc.Lens = lens;
 
+        BuildManagers(GameObject.Find("--- Managers ---").transform);
+        BakeNavMesh(path, half);
         BuildGameUI();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    static void BuildManagers(Transform parent)
+    {
+        var audio = Fresh(parent, "AudioManager").gameObject;
+        var src = audio.AddComponent<AudioSource>();
+        src.playOnAwake = false;
+        var am = audio.AddComponent<AudioManager>();
+        Set(am, "source", src);
+        Set(am, "clips", Directory.GetFiles(G + "Audio", "*.wav").Select(p => AssetDatabase.LoadAssetAtPath<AudioClip>(p.Replace('\\', '/'))).ToArray());
+        Fresh(parent, "RushHourManager").gameObject.AddComponent<RushHourManager>();
     }
 }

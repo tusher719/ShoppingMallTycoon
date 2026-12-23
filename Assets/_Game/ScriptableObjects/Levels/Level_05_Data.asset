@@ -23,4 +23,4 @@ MonoBehaviour:
   targetCustomersServed: 20
   targetMoneyEarned: 500
   spawnInterval: 5
-  maxCustomers: 12
+  maxCustomers: 42

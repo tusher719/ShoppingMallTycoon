@@ -20,9 +20,9 @@ MonoBehaviour:
   shops:
   - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
   - {fileID: 11400000, guid: f2e2fba367ba202419f03df09d91f7c9, type: 2}
-  maxShops: 6
-  targetShopsBuilt: 6
-  targetCustomersServed: 50
-  targetMoneyEarned: 12000
-  spawnInterval: 3.5
-  maxCustomers: 20
+  maxShops: 9
+  targetShopsBuilt: 8
+  targetCustomersServed: 140
+  targetMoneyEarned: 40000
+  spawnInterval: 1.5
+  maxCustomers: 18

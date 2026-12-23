@@ -1,7 +1,8 @@
 // Assets/_Game/Scripts/Character/CustomerLook.cs
 using UnityEngine;
+using UnityEngine.AI;
 
-/// Gives each spawned customer random clothes, skin and hair colors.
+/// Random clothes, skin and hair colors, plus a simple walk cycle.
 public class CustomerLook : MonoBehaviour
 {
     [SerializeField] private Renderer[] shirt;
@@ -11,13 +12,36 @@ public class CustomerLook : MonoBehaviour
     [SerializeField] private Color[] skinColors;
     [SerializeField] private Color[] hairColors;
 
+    [Header("Walk Cycle")]
+    [SerializeField] private Transform model;
+    [SerializeField] private Transform legL, legR, armL, armR;
+
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+    private NavMeshAgent _agent;
+    private Vector3 _modelPos;
+    private float _phase;
 
     void Start()
     {
+        _agent = GetComponent<NavMeshAgent>();
+        _modelPos = model.localPosition;
+        _phase = Random.value * 10f;
         Paint(shirt, shirtColors);
         Paint(skin, skinColors);
         Paint(hair, hairColors);
+    }
+
+    void Update()
+    {
+        float speed = _agent.velocity.magnitude;
+        _phase += Time.deltaTime * (speed > 0.2f ? speed * 3f : 2f);
+        float swing = speed > 0.2f ? Mathf.Sin(_phase) * 32f : 0f;
+        legL.localRotation = Quaternion.Euler(swing, 0f, 0f);
+        legR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
+        armL.localRotation = Quaternion.Euler(-swing, 0f, -12f);
+        armR.localRotation = Quaternion.Euler(swing, 0f, 12f);
+        float bob = speed > 0.2f ? Mathf.Abs(Mathf.Sin(_phase)) * 0.12f : Mathf.Sin(_phase) * 0.02f;
+        model.localPosition = _modelPos + Vector3.up * bob;
     }
 
     private static void Paint(Renderer[] targets, Color[] colors)

@@ -25,6 +25,13 @@ public class CameraInputHandler : MonoBehaviour
     [Header("Target")]
     [SerializeField] private CinemachineCamera vc_Gameplay;
 
+    [Header("Level Intro")]
+    [Tooltip("Starts zoomed out to show the whole mall, then moves in")]
+    [SerializeField] private float introDuration = 2.2f;
+
+    private float _introTime, _gameplaySize;
+    private bool _introActive;
+
     private Vector2 _lastPanPos;
     private bool _isPanning;
     private bool _isCentering; // centering চলাকালীন pan block করবো
@@ -32,8 +39,23 @@ public class CameraInputHandler : MonoBehaviour
     void OnEnable() => EnhancedTouchSupport.Enable();
     void OnDisable() => EnhancedTouchSupport.Disable();
 
+    void Start()
+    {
+        if (vc_Gameplay == null || introDuration <= 0f) return;
+        _gameplaySize = vc_Gameplay.Lens.OrthographicSize;
+        _introActive = true;
+        SetZoom(zoomMax);
+    }
+
     void Update()
     {
+        if (_introActive)
+        {
+            _introTime += Mathf.Min(Time.deltaTime, 0.05f) / introDuration;  // a slow first frame must not skip it
+            SetZoom(Mathf.SmoothStep(zoomMax, _gameplaySize, _introTime));
+            if (_introTime >= 1f) _introActive = false;
+        }
+
         if (_isCentering) return; // smooth center চলাকালীন input নেবে না
 #if UNITY_EDITOR || UNITY_STANDALONE
         HandleMouseInput();
@@ -121,8 +143,14 @@ public class CameraInputHandler : MonoBehaviour
     void Zoom(float delta)
     {
         if (vc_Gameplay == null) return;
+        _introActive = false;  // the player took over
+        SetZoom(Mathf.Clamp(vc_Gameplay.Lens.OrthographicSize + delta, zoomMin, zoomMax));
+    }
+
+    void SetZoom(float size)
+    {
         var lens = vc_Gameplay.Lens;
-        lens.OrthographicSize = Mathf.Clamp(lens.OrthographicSize + delta, zoomMin, zoomMax);
+        lens.OrthographicSize = size;
         vc_Gameplay.Lens = lens;
     }
 

@@ -78,8 +78,16 @@ public static partial class MallBuilder
         label.fontSharedMaterial = OutlineMaterial();
         Set(popups.gameObject.AddComponent<IncomePopupUI>(), "template", label);
 
+        var emotes = Fill(Node(cv, "Emotes", C, 0, 0, 0, 0));
+        var em = emotes.gameObject.AddComponent<EmoteUI>();
+        Set(em, "template", Img(emotes, "Template", "emote_happy", Color.white, C, 0, 0, 84, 84));
+        Set(em, "happy", Spr("emote_happy")); Set(em, "angry", Spr("emote_angry")); Set(em, "vip", Spr("emote_vip"));
+        var tips = Fill(Node(cv, "Tips", C, 0, 0, 0, 0));   // below the HUD, so buttons always win the tap
+
         var safe = SafeArea(cv);
         var coinIcon = BuildHUD(safe, out Button btnMission, out GameObject badge, out var summary, out Button btnMap, out Button btnGems);
+        BuildTips(tips, safe, coinIcon);
+        BuildRushBanner(safe);
         var buildBar = BuildBuildBar(safe);
         BuildUpgradeSheet(safe);
 
@@ -136,11 +144,42 @@ public static partial class MallBuilder
         }
         btnMission = Side("BtnMissions", "ic_mission", "Missions", -156);
         btnMap = Side("BtnMap", "ic_map", "Levels", -344);
+        var sound = Side("BtnSound", "ic_sound", "Sound", -532);
+        var st = sound.gameObject.AddComponent<SoundToggleUI>();
+        Set(st, "button", sound); Set(st, "icon", sound.transform.Find("Icon").GetComponent<Image>());
+        Set(st, "soundOn", Spr("ic_sound")); Set(st, "soundOff", Spr("ic_mute"));
         summary = btnMission.transform.Find("Tag/Label").GetComponent<TextMeshProUGUI>();
         var red = Img(btnMission.transform, "Badge", "circle", Hex("#EE4458"), TR, 6, 6, 50, 50);
         Txt(red.transform, "Mark", "!", 36, Color.white, C, 0, 0, 40, 46);
         badge = red.gameObject;
         return coin.rectTransform;
+    }
+
+    static void BuildTips(RectTransform layer, Transform safe, RectTransform coinTarget)
+    {
+        var ui = layer.gameObject.AddComponent<TipUI>();
+        // The tap area is larger than the coin, which is easy to miss on a phone
+        var coin = Btn(layer, "CoinTemplate", null, C, 0, 0, 150, 150);
+        coin.GetComponent<Image>().color = Color.clear;
+        coin.gameObject.AddComponent<CanvasGroup>();
+        Img(coin.transform, "Glow", "circle", new Color(1f, .93f, .55f, .55f), C, 0, 0, 112, 112);
+        Img(coin.transform, "Coin", null, Color.white, C, 0, 0, 96, 96).sprite = AssetDatabase.LoadAssetAtPath<Sprite>(G + "Art/CoinFly.png");
+
+        var combo = Img(safe, "Combo", "hud_pill", Color.white, T, 0, -352, 480, 96);
+        combo.gameObject.AddComponent<UIPop>();
+        var txt = Fill(Txt(combo.transform, "Text", "Combo x2", 44, Hex("#FFE27A"), C, 0, 0, 0, 0), 24, 6, 24, 6);
+        Set(ui, "coinTemplate", coin); Set(ui, "coinTarget", coinTarget); Set(ui, "comboBox", combo.gameObject); Set(ui, "txtCombo", txt);
+    }
+
+    static void BuildRushBanner(Transform safe)
+    {
+        var ui = Fill(Node(safe, "RushHour", C, 0, 0, 0, 0)).gameObject.AddComponent<RushHourUI>();
+        var b = Img(ui.transform, "Banner", "btn_red", Color.white, T, -40, -222, 600, 118);
+        b.gameObject.AddComponent<UIPop>();
+        Img(b.transform, "Icon", "ic_bolt", Gold, L, 30, 8, 66, 66);
+        Txt(b.transform, "Label", "RUSH HOUR!  Tap the tips", 36, Color.white, L, 110, 18, 460, 50, AL);
+        var bar = Bar(b.transform, "Time", new Color(0, 0, 0, .3f), Gold, L, 110, -20, 450, 20);
+        Set(ui, "banner", b.gameObject); Set(ui, "timeBar", bar);
     }
 
     static RectTransform BuildBuildBar(Transform safe)
@@ -278,7 +317,7 @@ public static partial class MallBuilder
         var extra = Row("ExtraCustomers", "ic_people", Blue, "+2 Customers", "Per shop, 60 seconds", -368, out var extraTxt);
         Txt(card, "Hint", "Earn gems from milestones and stars", 30, Muted, B, 0, 34, 860, 46, TextAlignmentOptions.Center, false);
 
-        var toast = Img(safe, "GemPopup", "hud_pill", Color.white, T, 0, -240, 400, 110);
+        var toast = Img(safe, "GemPopup", "hud_pill", Color.white, T, 0, -470, 400, 110);
         toast.gameObject.AddComponent<UIPop>();
         Img(toast.transform, "Gem", "gem", Color.white, L, 34, 0, 76, 76);
         var toastTxt = Txt(toast.transform, "Amount", "+5 Gems", 46, Color.white, L, 126, 0, 250, 64, AL);
@@ -297,6 +336,8 @@ public static partial class MallBuilder
         var ui = root.gameObject.AddComponent<LevelCompleteUI>();
         var dim = Fill(Img(root, "Window", null, Hex("#0A1030", .82f), C, 0, 0, 0, 0, true));
         var rays = Img(dim.transform, "Rays", "rays", new Color(1, 1, 1, .75f), C, 0, 420, 1500, 1500);
+        var confetti = Fill(Node(dim.transform, "Confetti", C, 0, 0, 0, 0)).gameObject.AddComponent<ConfettiUI>();
+        Set(confetti, "colors", new[] { Gold, Blue, Hex("#FF5C7A"), Hex("#35D07F"), Hex("#A98BFF") });
         var card = Img(dim.transform, "Card", "panel", Color.white, C, 0, -60, 920, 1120, true);
         card.gameObject.AddComponent<UIPop>();
         var c = card.transform;

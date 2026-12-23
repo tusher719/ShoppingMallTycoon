@@ -62,22 +62,18 @@
 
 ## ✅ Phase 5 — Customer System ✅ DONE
 
-- NavMesh baked on Level_01 (Floor, Humanoid)
-- `CustomerController`: Spawned→Walking→Shopping→Paying→Leaving
-  - shoppingDuration: 5s, payingDuration: 2s
-  - Payment: baseIncome _ tierMultiplier _ levelMultiplier
-  - OnCustomerServed, OnCustomerWaiting, OnCustomerLeft events
-  - Exit: MoveTo(0,0,-18) then Destroy
-- `CustomerSpawner`: event-driven via `ShopController.OnShopBuilt`
-  - Random shop selection from \_builtShops list
-  - spawnInterval: 8s, maxCustomers: 5, SpawnPoint: (0,0,-15)
-  - Notifies HUDManager.OnCustomerSpawned()
-  - ⚠️ Never assign Target Shop in Inspector
-- Windows ✅ Android ✅
+- Each level scene has its own baked NavMesh (`Scenes/Level_XX/NavMesh-Floor.asset`); built shops carve it
+- `CustomerController`: Strolling → Walking → Shopping → Paying → (stroll again or) Leaving
+  - Visits 1–3 shops; shoppingDuration 4s, payingDuration 1s; gives up after 35s without a free shop (-2 happiness)
+  - Payment: baseIncome × tier multiplier × level multiplier (VIP ×5)
+  - Events: OnCustomerServed, OnCustomerWaiting, OnCustomerLeft, OnPaid, OnEmote
+- `ShopController.Built` lists built shops; `TryReserve(out slot)` / `Release()` manage capacity
+- `CustomerSpawner`: keeps `LevelData.maxCustomers` people in the mall (+50% in rush hour)
+- `RushHourManager`, `TipUI` (tap coins, combo x5), `EmoteUI`
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
 
-- `LevelObjectiveManager`: tracks shops(3), customers(20), money($500)
+- `LevelObjectiveManager`: targets come from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000)
   - Events: OnShopsProgress, OnCustomersProgress, OnMoneyProgress, OnAllObjectivesComplete
 - `SatisfactionManager`: base 70, high 80, low 30
   - +1.5 per served, -2 per waiting
@@ -111,8 +107,8 @@
 
 ## Pending (Phase 7B+)
 
-- AudioManager, FXManager, FX prefabs
-- SafeAreaHandler, SaveManager, ResetManager
+- BGM, FXManager, FX prefabs
+- SaveManager, ResetManager
 - Dynamic shop cost: `baseCost * Mathf.Pow(1.5f, shopsBuilt)`
 
 ---
@@ -179,10 +175,10 @@ vol_bgm, vol_sfx
 | LoadingManager.cs        | ✅     |
 | TutorialManager.cs       | ✅     |
 | UIManager.cs             | ⬜     |
-| AudioManager.cs          | ⬜     |
+| AudioManager.cs          | ✅ SFX |
 | FXManager.cs             | ⬜     |
 | SaveManager.cs           | ⬜     |
-| SafeAreaHandler.cs       | ⬜     |
+| SafeAreaHandler.cs       | ✅     |
 | GameManager.cs           | ⬜     |
 | ResetManager.cs          | ⬜     |
 
@@ -215,7 +211,7 @@ Assets/_Game/
 
 ## 🚫 Not in MVP
 
-Staff, Multiple floors, IAP/Ads, Cloud save, Daily rewards, VIP customers, Decoration
+Staff, Multiple floors, IAP/Ads, Cloud save, Daily rewards, Decoration
 
 ## ⚠️ Key Rules
 
@@ -224,6 +220,7 @@ Staff, Multiple floors, IAP/Ads, Cloud save, Daily rewards, VIP customers, Decor
 - Buttons: AddListener in script, not Inspector OnClick
 - `EnhancedTouchSupport.Enable()` in OnEnable
 - CustomerSpawner Target Shop — event-driven, never Inspector assign
+- `MallTycoon > Rebuild Everything` replaces Canvas, Decor and the NavMesh in every level; edit `Editor/MallBuilder*.cs`, not the scene
 - `ShopController.Data` property, never `.shopData` direct
 - Orthographic camera: use Physics.RaycastAll, not OnMouseDown
 - Main Camera needs PhysicsRaycaster for shop click

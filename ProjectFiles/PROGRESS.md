@@ -111,16 +111,19 @@
 | 41  | Mission panel (advanced)         | ✅     | `ui: add advanced mission panel`                                         |
 | 42  | Level complete panel + Level Map | ✅     | `ui: add level complete panel and level map`                             |
 | 43  | Cinematic on shop unlock         | ⬜     | `camera: trigger cinematic on shop unlock`                               |
+| 43B | Bigger mall environment          | ✅     | `world: expand mall and add city around it`                              |
+| 43C | Customer AI (stroll, queue, VIP) | ✅     | `customer: add strolling, shop slots and VIPs`                           |
+| 43D | Tips, combo, rush hour           | ✅     | `gameplay: add tips and rush hour`                                       |
 
 ---
 
-## Phase 7B — Audio & FX _(not started)_
+## Phase 7B — Audio & FX _(in progress)_
 
 | #   | Task                       | Status | Commit                                   |
 | --- | -------------------------- | ------ | ---------------------------------------- |
-| 44  | AudioManager.cs            | ⬜     | `audio: add AudioManager`                |
+| 44  | AudioManager.cs (SFX)      | ✅     | `audio: add AudioManager`                |
 | 45  | BGM clips + level theme    | ⬜     | `audio: add BGM clips and level theme`   |
-| 46  | SFX clips                  | ⬜     | `audio: wire SFX clips`                  |
+| 46  | SFX clips                  | ✅     | `audio: wire SFX clips`                  |
 | 47  | FXManager.cs (object pool) | ⬜     | `fx: add FXManager with object pool`     |
 | 48  | FX_CoinEarn                | ⬜     | `fx: add coin earn particle effect`      |
 | 49  | FX_ShopUnlock              | ⬜     | `fx: add shop unlock particle effect`    |
@@ -163,7 +166,6 @@
 
 ## 🐛 Known Issues
 
-- SpawnPoint wall-এর কাছে — Phase 7-এ adjust করবো
 - Step 15 (animation clips) skipped — real model আসলে করবো
 - Android build of the new UI and Level 2 is not tested yet
 - Shop state and coins are not saved inside a level (Step 56)
@@ -172,7 +174,8 @@
 
 - Grid tile: 5×5 units, 3×3 grid, origin (-5, 0, 0)
 - Shop spawn: GridManager.TryGetNextTile(), parent: --- Mall ---
-- Mall Level 1: 40×40, 8-unit entrance gap South (X -4 to +4)
+- Mall size: Level 1 56×56, Level 2 68×68, 10-unit entrance gap South (X -5 to +5)
+- Visitors per level: 10 / 18 / 26 / 34 / 42
 - Camera: Isometric Ortho + Cinemachine 3.x + PhysicsRaycaster
 - Input: New Input System Package
 - No player control — management game only
@@ -180,7 +183,7 @@
 - Income multiplier: `Mathf.Pow(1.2f, levelIndex)` — wired
 - Income interval: 5s per shop
 - Dynamic shop cost: `baseCost * Mathf.Pow(1.5f, shopsBuilt)` — Phase 7 pending
-- CustomerSpawner: random shop selection from built list
+- Customers choose a random shop with free room; the spawner only keeps the mall filled
 - ShopController.Data property — never .shopData direct
 - Button disabled: grey (#666) + white text
 - Shop unique ID: static counter, DisplayName = "ShopName #ID"
@@ -220,7 +223,11 @@
 | LoadingManager.cs        | ✅     |
 | TutorialManager.cs       | ✅     |
 | UIManager.cs             | ⬜     |
-| AudioManager.cs          | ⬜     |
+| AudioManager.cs          | ✅ SFX |
+| RushHourManager.cs       | ✅     |
+| TipUI.cs / EmoteUI.cs    | ✅     |
+| RushHourUI / ConfettiUI  | ✅     |
+| CarMover.cs              | ✅     |
 | FXManager.cs             | ⬜     |
 | SaveManager.cs           | ⬜     |
 | SafeAreaHandler.cs       | ✅     |

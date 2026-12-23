@@ -2,6 +2,7 @@
 using UnityEngine;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 public class ShopController : MonoBehaviour
 {
@@ -16,7 +17,11 @@ public class ShopController : MonoBehaviour
     private static int _shopCounter = 0;
     public int ShopID { get; private set; }
     public string DisplayName { get; private set; }
-    public int CustomersInside { get; set; }
+    public int CustomersInside { get; private set; }   // includes customers on their way
+
+    /// Every built shop in the current level.
+    public static readonly List<ShopController> Built = new();
+    private int _nextSlot;
 
     /// Shop numbers restart at #1 in every level.
     public static void ResetCounter() => _shopCounter = 0;
@@ -30,7 +35,23 @@ public class ShopController : MonoBehaviour
     public static event Action<ShopController, float> OnIncomeGenerated;
 
     public float IncomeInterval => _incomeInterval;
-    public Vector3 CustomerPoint => transform.position + new Vector3(0f, 0f, -3.2f);  // in front of the door
+
+    public bool TryReserve(out int slot)
+    {
+        slot = 0;
+        if (!_isBuilt || CustomersInside >= GetMaxCustomers()) return false;
+        CustomersInside++;
+        slot = _nextSlot++ % 6;
+        return true;
+    }
+
+    public void Release() => CustomersInside = Mathf.Max(0, CustomersInside - 1);
+
+    /// Standing spots in front of the door: two rows of three.
+    public Vector3 GetSlotPoint(int slot) =>
+        transform.position + new Vector3((slot % 3 - 1) * 1.2f, 0f, -3.3f - slot / 3 * 0.9f);
+
+    void OnDestroy() => Built.Remove(this);
 
     void Awake()
     {
@@ -44,6 +65,7 @@ public class ShopController : MonoBehaviour
         _isBuilt = true;
         DisplayName = $"{shopData.shopName} #{ShopID}";
         gameObject.name = DisplayName;
+        Built.Add(this);
         StartCoroutine(PopIn());
         OnShopBuilt?.Invoke(this);
         // Debug.Log($"[ShopController] Built: {DisplayName}");

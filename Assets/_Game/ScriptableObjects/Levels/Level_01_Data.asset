@@ -19,9 +19,9 @@ MonoBehaviour:
   startingCoins: 500
   shops:
   - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
-  maxShops: 3
-  targetShopsBuilt: 3
-  targetCustomersServed: 20
-  targetMoneyEarned: 500
-  spawnInterval: 5
-  maxCustomers: 12
+  maxShops: 6
+  targetShopsBuilt: 5
+  targetCustomersServed: 60
+  targetMoneyEarned: 8000
+  spawnInterval: 2
+  maxCustomers: 10
