@@ -271,6 +271,7 @@
 - **HUD:** four side buttons (Missions, My Shops, Map, Settings); the guide moved to Settings > How to play. The income line and My Shops share one number (`ShopListUI.TotalPerMinute`), without tips and mission rewards
 - **Guide:** new My Shops step; the message box makes room for its arrow
 - **Level 6 "Tech City"** is on the map as "Coming soon" (`map_city` is 1080x3330 now, `map_mall_6`). It has no scene yet. Level Complete on Level 5 names it
+- Automated runs: Level 1 581s, Level 3 526s, both 3 stars
 
 ---
 
