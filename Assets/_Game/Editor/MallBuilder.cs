@@ -72,7 +72,7 @@ public static partial class MallBuilder
             ti.mipmapEnabled = texture || n.StartsWith("ic_") || n.StartsWith("shop_") || n.StartsWith("star") || n == "gem";
             ti.wrapMode = texture ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             ti.alphaIsTransparency = !texture;
-            ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            ti.textureCompression = TextureImporterCompression.Compressed;
             if (!texture)
             {
                 ti.spriteImportMode = SpriteImportMode.Single;

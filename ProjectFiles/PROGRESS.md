@@ -168,7 +168,7 @@
 ## 🐛 Known Issues
 
 - Step 15 (animation clips) skipped — real model আসলে করবো
-- APK V0.1.6 (Levels 1–2) is built but not tested on a phone yet; Level 3 is not in an APK yet
+- APK V0.1.6 showed no 3D models (shaders stripped). V0.1.7 (Levels 1–3) has the fix, not confirmed on a phone yet
 - Shop state and coins are not saved inside a level (Step 56)
 
 ## 💡 Decisions Made

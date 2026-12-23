@@ -184,6 +184,16 @@
 - Game runs at 60 FPS on Android
 - APK V0.1.6 contains Levels 1–2 only
 
+### APK 0.1.7: invisible models fixed, smaller build ✅
+
+- **Bug:** V0.1.6 showed only UI and a green background on the phone. The build started while Windows was the active platform, so URP stripped every `URP/Lit` color shader (96 variants to 0)
+- **Fix:** `AndroidBuild.cs` switches to Android first, then builds. `LitShaderGuard` deletes the APK and logs an error if all Lit variants are stripped again
+- **Size:** 49 MB to 32 MB. Default render pipeline is `Mobile_RPAsset`, PC quality is excluded on Android, Mobile renderer uses Forward without post-processing data, IL2CPP optimizes for size, managed stripping is Medium, UI textures use normal compression, TMP examples folder renamed to `Resources_NotInBuild`
+- Post-processing needs `postProcessData` on `Mobile_Renderer` again before it can work
+- APK V0.1.7 contains Levels 1–3
+
+**Lessons:** Always build with `MallTycoon > Build Android APK`. The Editor does not strip shaders, so it cannot show this bug.
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_
