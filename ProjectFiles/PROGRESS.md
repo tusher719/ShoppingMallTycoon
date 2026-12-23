@@ -119,6 +119,7 @@
 | 43G | Story, guide, level save         | ✅     | `ui: add story, guide and level save`                                    |
 | 43H | Wishes, advisor, away income, daily gift | ✅ | `gameplay: add wishes, advisor and return rewards`                   |
 | 43I | Service rings, gate line, income/hr, two missions | ✅ | `feat: add service progress rings, gate line, income per hour and two missions` |
+| 43J | City map with a mall per level | ✅ | `ui: replace level list with scrolling city map` |
 
 ---
 

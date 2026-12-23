@@ -63,7 +63,7 @@ public class LevelCompleteUI : MonoBehaviour
         txtSatisfaction.text = $"{SatisfactionManager.Instance.Satisfaction:F0}%";
         txtMoneyEarned.text = $"${UIAnim.Money(LevelObjectiveManager.Instance.MoneyEarned)}";
         txtGemReward.text = $"+{GemManager.Instance.LastLevelReward}";
-        txtNext.text = NextLevel() != null ? "Next Level" : "Level Map";
+        txtNext.text = NextLevel() != null ? "Next Level" : "City Map";
         foreach (var s in stars) s.sprite = starOff;
         panel.SetActive(true);
 

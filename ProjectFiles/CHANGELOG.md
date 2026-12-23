@@ -241,6 +241,7 @@
 - Automated runs: Level 1 575s, Level 2 575s (before the gate check went from 3.5 s to 6 s), Level 3 571s, 3 stars each. APK V0.1.13
 - **Compact upgrade sheet (V0.1.14):** 642 px high instead of 800. The four stats and the income share one strip style, thin milestone bar, close button centered on the top edge, smaller arrows and buttons
 - **Stat bar upgrade sheet (V0.1.15):** 700 px high. Price and time are bars: blue is this level, green is what the next level adds, a full bar is the highest level (at least 2% green so it stays visible). People at once and chairs (gate: lanes and visitor limit) share one line with icons. New icon `ic_chair`
+- **City map (V0.1.16):** the Levels list is now a scrolling city (`map_city`, 1080x2900) with one mall per level on a road. Pin on the running level, gold road dots to open levels, clouds over the locked part, star total. Tapping a mall fills the card: status, shop count and types, Play / Continue / Locked, Restart (asks once). After a finished level the map points at the next one. `LevelNode` replaces `LevelTile`; `RunSave.Peek(level)` reads any unfinished mall. Built in `MallBuilder.Map.cs`; a new level needs a spot in `LEVEL_SPOTS`, a `map_mall_N` picture and its place on the map picture
 
 ---
 

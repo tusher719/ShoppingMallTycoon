@@ -77,10 +77,11 @@ public static partial class MallBuilder
             string n = Path.GetFileNameWithoutExtension(path);
             bool texture = n == "tile_floor" || n == "stripes";
             ti.textureType = texture ? TextureImporterType.Default : TextureImporterType.Sprite;
-            ti.mipmapEnabled = texture || n.StartsWith("ic_") || n.StartsWith("shop_") || n.StartsWith("star") || n.StartsWith("story_") || n == "gem";
+            ti.mipmapEnabled = texture || n.StartsWith("ic_") || n.StartsWith("shop_") || n.StartsWith("star") || n.StartsWith("story_") || n.StartsWith("map_mall") || n == "gem";
             ti.wrapMode = texture ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             ti.alphaIsTransparency = !texture;
             ti.textureCompression = TextureImporterCompression.Compressed;
+            ti.maxTextureSize = n == "map_city" ? 4096 : 2048;
             if (!texture)
             {
                 ti.spriteImportMode = SpriteImportMode.Single;

@@ -28,13 +28,20 @@ public class RunSave : MonoBehaviour
     private float _timer, _sold;
     private bool _finished, _ready;
 
-    private static string Key => $"save_run_{LevelManager.Instance.CurrentLevelIndex}";
+    private static string Key => KeyOf(LevelManager.Instance.CurrentLevelIndex);
+    private static string KeyOf(int level) => $"save_run_{level}";
+
+    /// The unfinished mall of any level, or null.
+    public static RunData Peek(int level)
+    {
+        string json = PlayerPrefs.GetString(KeyOf(level), "");
+        return json == "" ? null : JsonUtility.FromJson<RunData>(json);
+    }
 
     void Awake()
     {
         _instance = this;
-        string json = PlayerPrefs.GetString(Key, "");
-        Loaded = json == "" ? null : JsonUtility.FromJson<RunData>(json);
+        Loaded = Peek(LevelManager.Instance.CurrentLevelIndex);
         SalesPerMinute = Loaded?.salesPerMinute ?? 0f;
     }
 

@@ -18,6 +18,7 @@ public class LevelManager : MonoBehaviour
     public static event Action<int> OnLevelComplete;  // passes star count
 
     private bool _levelComplete = false;
+    public bool IsComplete => _levelComplete;
 
     void Awake()
     {

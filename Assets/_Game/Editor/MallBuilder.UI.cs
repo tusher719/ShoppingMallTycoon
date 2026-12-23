@@ -149,7 +149,7 @@ public static partial class MallBuilder
             return b;
         }
         btnMission = Side("BtnMissions", "ic_mission", "Missions", -156);
-        btnMap = Side("BtnMap", "ic_map", "Levels", -344);
+        btnMap = Side("BtnMap", "ic_map", "Map", -344);
         Side("BtnSettings", "ic_settings", "Settings", -532);
         Side("BtnHelp", "ic_help", "Guide", -720);
         summary = btnMission.transform.Find("Tag/Label").GetComponent<TextMeshProUGUI>();
@@ -424,51 +424,11 @@ public static partial class MallBuilder
         Set(ui, "txtGemReward", Stat("Gems", "gem", Color.white, "Gem reward", 284));
 
         var next = TextBtn(c, "BtnNextLevel", "btn_green", "Next Level", 58, B, 0, 218, 800, 166, out var nextTxt);
-        var map = TextBtn(c, "BtnLevelMap", "btn_blue", "Levels", 42, B, -204, 56, 392, 138, out _);
+        var map = TextBtn(c, "BtnLevelMap", "btn_blue", "Map", 42, B, -204, 56, 392, 138, out _);
         var replay = TextBtn(c, "BtnReplay", "btn_gold", "Replay", 42, B, 204, 56, 392, 138, out _);
         Set(ui, "panel", dim.gameObject); Set(ui, "rays", rays.rectTransform); Set(ui, "stars", stars);
         Set(ui, "starOn", Spr("star")); Set(ui, "starOff", Spr("star_empty")); Set(ui, "txtSubtitle", sub);
         Set(ui, "btnNext", next); Set(ui, "txtNext", nextTxt); Set(ui, "btnMap", map); Set(ui, "btnReplay", replay);
-        return ui;
-    }
-
-    static LevelMapUI BuildLevelMap(Transform cv, Button open)
-    {
-        var root = Fill(Node(cv, "LevelMapPanel", C, 0, 0, 0, 0));
-        var ui = root.gameObject.AddComponent<LevelMapUI>();
-        var bg = Fill(Img(root, "Window", "bg_gradient", Color.white, C, 0, 0, 0, 0, true));
-        var safe = SafeArea(bg.transform);
-        Txt(safe, "Title", "Level Map", 72, Color.white, T, 0, -44, 700, 100);
-        Txt(safe, "Chapter", "Chapter 1", 36, Hex("#CFE0FF"), T, 0, -140, 700, 52, TextAlignmentOptions.Center, false);
-        var close = Btn(safe, "BtnClose", "btn_red", TR, -30, -40, 118, 118);
-        Img(close.transform, "Icon", "ic_close", Color.white, C, 0, 6, 58, 58);
-
-        var view = Fill(Img(safe, "ScrollView", null, new Color(1, 1, 1, 0), C, 0, 0, 0, 0, true), 40, 30, 40, 230);
-        view.gameObject.AddComponent<RectMask2D>();
-        var content = Dock(Node(view.transform, "Content", T, 0, 0, 0, 0), 1, 0, 0, 0, 0);
-        var v = content.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 26; v.childControlWidth = v.childForceExpandWidth = true; v.childControlHeight = v.childForceExpandHeight = false;
-        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        var sr = view.gameObject.AddComponent<ScrollRect>();
-        sr.content = content; sr.viewport = view.rectTransform; sr.horizontal = false;
-
-        var tile = Img(content, "TileTemplate", "panel", Color.white, C, 0, 0, 1000, 240);
-        var lt = tile.gameObject.AddComponent<LevelTile>();
-        var badge = Img(tile.transform, "Badge", "circle", Blue, L, 34, 0, 156, 156);
-        Set(lt, "badge", badge);
-        Set(lt, "txtNumber", Txt(badge.transform, "Number", "1", 78, Color.white, C, 0, 0, 120, 100));
-        Set(lt, "lockIcon", Img(badge.transform, "Lock", "ic_lock", Color.white, C, 0, 2, 82, 82).gameObject);
-        Set(lt, "txtName", Txt(tile.transform, "Name", "Tiny Mall", 46, Navy, L, 222, 38, 480, 64, AL));
-        Set(lt, "txtStatus", Txt(tile.transform, "Status", "Coming soon", 32, Muted, L, 222, -30, 600, 48, AL, false));
-        var stars = new Image[3];
-        for (int i = 0; i < 3; i++) stars[i] = Img(tile.transform, "Star" + (i + 1), "star_empty", Color.white, L, 218 + i * 78, -38, 74, 74);
-        Set(lt, "stars", stars); Set(lt, "starOn", Spr("star")); Set(lt, "starOff", Spr("star_empty"));
-        Set(lt, "btnPlay", TextBtn(tile.transform, "BtnPlay", "btn_green", "Play", 44, R, -34, 0, 248, 130, out var play));
-        Set(lt, "txtPlay", play); Set(lt, "group", tile.gameObject.AddComponent<CanvasGroup>());
-        Set(lt, "badgeOpen", Blue); Set(lt, "badgeLocked", Hex("#97A2C0"));
-
-        Set(ui, "panel", bg.gameObject); Set(ui, "btnOpen", open); Set(ui, "btnClose", close);
-        Set(ui, "content", content); Set(ui, "tileTemplate", lt);
         return ui;
     }
 }
