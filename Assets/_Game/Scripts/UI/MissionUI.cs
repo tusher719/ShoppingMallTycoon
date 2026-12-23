@@ -19,6 +19,7 @@ public class MissionUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtSummary;
     [SerializeField] private RectTransform content;
     [SerializeField] private MissionRow rowTemplate;
+    [SerializeField] private AwardsUI awards;
 
     [Header("Icons: shops, level, customers, money, gate, happiness")]
     [SerializeField] private Sprite[] icons;
@@ -64,6 +65,7 @@ public class MissionUI : MonoBehaviour
     private void Open()
     {
         window.SetActive(true);
+        awards.Show(false);
         Refresh();
         // Scroll the first running mission into view
         Canvas.ForceUpdateCanvases();
@@ -74,7 +76,7 @@ public class MissionUI : MonoBehaviour
 
     private void Refresh()
     {
-        claimBadge.SetActive(Goals.AnyClaim);
+        claimBadge.SetActive(Goals.AnyClaim || Awards.AnyClaim);
         txtSummary.text = $"{Goals.DoneCount}/{Goals.Missions.Length}";
         for (int slot = 0; slot < cards.Length; slot++)
         {

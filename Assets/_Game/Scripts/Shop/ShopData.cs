@@ -18,6 +18,8 @@ public class ShopData : ScriptableObject
 
     [Tooltip("Customers walk faster afterwards and visit one more shop")]
     public bool givesEnergy;
+    [Tooltip("Extra pay for every shop the customer visited before, 0.25 = +25% each")]
+    public float comboBonus;
 
     [Header("Balance")]
     public float baseCost;

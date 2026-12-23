@@ -69,11 +69,11 @@ Gender + Age selection, StoryUI + TutorialManager (story and guide)
 - ShopClickHandler: Physics.RaycastAll on ShopBody (Orthographic camera fix)
 - UpgradeUI: one sheet for shops and gate: 4 stats, income per min and hour, left/right arrows
 - HUDManager: TopBar left box — Coins, +X/min, Shops, Customers
-  - Income rate: real earnings of the last 30s
+  - Income rate: `ShopListUI.TotalPerMinute` (shops + gate, last minute)
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 5 (Food Plaza). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX, Level 3 (Shoe Street), Level 4 (Coffee Court), shop levels, gate, mission chain, story and guide are done (see CHANGELOG).
+**→ Step 43: Cinematic on shop unlock**, then Level 6 "Tech City" (Electronics; now a "coming soon" placeholder on the map: set comingSoon to false in `MallBuilder.BuildData` and add its scene, shop and balance). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX, Level 3 (Shoe Street), Level 4 (Coffee Court), Level 5 (Food Plaza), My Shops, City Awards, shop levels, gate, mission chain, story and guide are done (see CHANGELOG).
 
 ## Phase 7 Remaining Plan
 

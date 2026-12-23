@@ -75,6 +75,17 @@ public static partial class MallBuilder
                     M(MissionType.ShopLevel, 15, 20000, 10, 10), M(MissionType.ShopLevel, 20, 60000, 25, 10)
                 };
                 break;
+            case 5:
+                d.startingCoins = 2000; d.maxCustomers = 55; d.spawnInterval = 1.5f; d.gateUpgradeCost = 900; d.ticketPrice = 25; d.servedPerExpectation = 22;
+                d.missions = new[]
+                {
+                    M(MissionType.BuildShops, 5, 800), M(MissionType.ShopLevel, 5, 1200, 0, 3), M(MissionType.ServeCustomers, 100, 1500),
+                    M(MissionType.BuildShops, 7, 3500), M(MissionType.GateLevel, 5, 4000), M(MissionType.ShopLevel, 10, 7000, 5, 5),
+                    M(MissionType.BuildShops, 11, 10000), M(MissionType.Happiness, 87, 8000), M(MissionType.ServeCustomers, 800, 15000),
+                    M(MissionType.ShopLevel, 15, 18000, 10, 6), M(MissionType.GateLevel, 10, 20000), M(MissionType.BuildShops, 16, 25000),
+                    M(MissionType.ShopLevel, 15, 35000, 10, 12), M(MissionType.ShopLevel, 20, 100000, 30, 11)
+                };
+                break;
         }
     }
 
@@ -307,6 +318,6 @@ public static partial class MallBuilder
         Set(tm, "continueHint", hint.gameObject); Set(tm, "messageBox", box.rectTransform); Set(tm, "arrowRect", arrow.rectTransform); Set(tm, "messageText", msg);
         Set(tm, "btnHelp", Find("BtnHelp").GetComponent<Button>());
         Set(tm, "buildBar", Find("BuildPanel")); Set(tm, "upgradeButton", Find("BtnUpgrade")); Set(tm, "nextButton", Find("BtnNext"));
-        Set(tm, "missionBar", Find("MissionBar")); Set(tm, "happinessChip", Find("Satisfaction"));
+        Set(tm, "missionBar", Find("MissionBar")); Set(tm, "happinessChip", Find("Satisfaction")); Set(tm, "shopsButton", Find("BtnShops"));
     }
 }

@@ -43,6 +43,8 @@ public static partial class MallBuilder
         Mat("Mat_Floor_03", "#DDF1EE", .35f, "tile_floor", new Vector2(14, 14)); Mat("Mat_Trim_03", "#12A594"); Mat("Mat_Accent_Shoes", "#F07F1E");
         Mat("Mat_Floor_04", "#F6E6D2", .35f, "tile_floor", new Vector2(15, 15)); Mat("Mat_Trim_04", "#A9693F"); Mat("Mat_Accent_Coffee", "#8A5232");
         Mat("Mat_Coffee", "#5B3420", .7f); Mat("Mat_Cream", "#FFE9C9"); Mat("Mat_Bean", "#7A4526", .5f); Mat("Mat_Sack", "#D8B98A", 0f);
+        Mat("Mat_Floor_05", "#FBE1D6", .35f, "tile_floor", new Vector2(16, 16)); Mat("Mat_Trim_05", "#EE5A48"); Mat("Mat_Accent_Food", "#E4472F");
+        Mat("Mat_Bun", "#E9A24A", .3f); Mat("Mat_Patty", "#6B3A22"); Mat("Mat_Lettuce", "#5CC15A", 0f); Mat("Mat_Cheese", "#FFC62E");
         Mat("Mat_Wall", "#F7F2EA"); Mat("Mat_Trim_01", "#3B82F0"); Mat("Mat_Trim_02", "#D9559B");
         Mat("Mat_Grass", "#8CCB6A", 0f); Mat("Mat_Lawn", "#9AD67A", 0f); Mat("Mat_Street", "#8A93AD", .1f); Mat("Mat_Path", "#D9CDBB"); Mat("Mat_Road", "#5B6278");
         Mat("Mat_Pad", "#CFE0FA"); Mat("Mat_PadEdge", "#8FB4F2");
@@ -190,6 +192,55 @@ public static partial class MallBuilder
         CoffeeCup(m, "Mat_White", new Vector3(-1.15f, 2.5f, 1.05f), .42f, 200f);
     }
 
+    static void FoodDisplay(Transform m)
+    {
+        foreach (int s in new[] { -1, 1 })
+        {
+            Cyl(m, "Table", "Mat_White", s * 1.4f, .5f, -2.5f, .9f, .07f);
+            Cyl(m, "TableLeg", "Mat_Dark", s * 1.4f, .3f, -2.5f, .1f, .4f);
+        }
+        Burger(m, new Vector3(-1.4f, .54f, -2.5f), .3f);
+        Drink(m, new Vector3(1.5f, .54f, -2.42f), .3f);
+        Fries(m, new Vector3(1.22f, .54f, -2.6f), .3f);
+        Burger(m, new Vector3(-1.1f, 2.48f, 1.05f), .58f);
+    }
+
+    /// Burger, bottom at pos, about two units wide at scale 1.
+    static Transform Burger(Transform p, Vector3 pos, float scale)
+    {
+        var t = Group(p, "Burger"); t.localPosition = pos; t.localScale = Vector3.one * scale;
+        Cyl(t, "BunLow", "Mat_Bun", 0, .18f, 0, 1.95f, .36f);
+        Cyl(t, "Patty", "Mat_Patty", 0, .5f, 0, 2.1f, .3f);
+        Prim(t, PrimitiveType.Cube, "Cheese", "Mat_Cheese", new Vector3(0, .68f, 0), new Vector3(1.75f, .08f, 1.75f), new Vector3(0, 40, 0));
+        Cyl(t, "Tomato", "Mat_FruitRed", 0, .78f, 0, 1.95f, .14f);
+        Cyl(t, "Lettuce", "Mat_Lettuce", 0, .92f, 0, 2.2f, .14f);
+        Prim(t, PrimitiveType.Sphere, "BunTop", "Mat_Bun", new Vector3(0, 1.02f, 0), new Vector3(2.05f, 1.35f, 2.05f));
+        for (int i = 0; i < 9; i++)
+        {
+            // Sesame seeds on the round top
+            float a = i * 2.4f, r = .2f + (i % 3) * .22f;
+            Ball(t, "Seed", "Mat_Cream", Mathf.Cos(a) * r, 1.02f + .675f * Mathf.Sqrt(1f - r * r / 1.05f), Mathf.Sin(a) * r, .11f);
+        }
+        return t;
+    }
+
+    static void Drink(Transform p, Vector3 pos, float scale)
+    {
+        var t = Group(p, "Drink"); t.localPosition = pos; t.localScale = Vector3.one * scale;
+        Cyl(t, "Cup", "Mat_Accent_Food", 0, .7f, 0, .95f, 1.4f);
+        Cyl(t, "Band", "Mat_White", 0, .7f, 0, .98f, .4f);
+        Cyl(t, "Lid", "Mat_White", 0, 1.44f, 0, 1.05f, .12f);
+        Cyl(t, "Straw", "Mat_CarBlue", .15f, 1.8f, 0, .12f, .8f);
+    }
+
+    static void Fries(Transform p, Vector3 pos, float scale)
+    {
+        var t = Group(p, "Fries"); t.localPosition = pos; t.localScale = Vector3.one * scale;
+        Box(t, "Box", "Mat_Accent_Food", 0, .45f, 0, 1f, .9f, .6f);
+        Box(t, "Mark", "Mat_White", 0, .45f, -.31f, .4f, .4f, .03f);
+        for (int i = 0; i < 10; i++) Box(t, "Stick", "Mat_Yellow", -.38f + (i % 5) * .19f, 1.05f + (i * 7 % 4) * .1f, i < 5 ? -.14f : .14f, .13f, .8f, .13f);
+    }
+
     /// Cup on a saucer, bottom at pos, about two units wide at scale 1.
     static Transform CoffeeCup(Transform p, string color, Vector3 pos, float scale, float yaw)
     {
@@ -247,7 +298,15 @@ public static partial class MallBuilder
         var armR = Limb("ArmR", "Mat_Shirt", .31f, 1.3f, .3f, new Vector3(.17f, .33f, .2f), 12);
         var head = Prim(m, PrimitiveType.Sphere, "Head", "Mat_Skin", new Vector3(0, 1.66f, 0), Vector3.one * .56f);
         var hair = Prim(m, PrimitiveType.Sphere, "Hair", "Mat_Hair", new Vector3(0, 1.76f, -.05f), new Vector3(.6f, .48f, .6f));
-        Prim(armR, PrimitiveType.Cube, "Bag", "Mat_Yellow", new Vector3(.03f, -.75f, 0), new Vector3(.12f, .34f, .3f));
+        var bag = Prim(armR, PrimitiveType.Cube, "Bag", "Mat_Yellow", new Vector3(.03f, -.75f, 0), new Vector3(.12f, .34f, .3f));
+        Set(root.GetComponent<CustomerController>(), "bag", bag);
+        // Takes the place of the bag after a meal
+        var meal = Group(armR, "Meal"); meal.localPosition = new Vector3(.05f, -.74f, .06f);
+        Box(meal, "Box", "Mat_Accent_Food", 0, 0, 0, .3f, .24f, .34f);
+        Box(meal, "Stripe", "Mat_White", 0, 0, 0, .31f, .08f, .35f);
+        for (int i = 0; i < 4; i++) Box(meal, "Fries", "Mat_Yellow", -.09f + i * .06f, .17f + (i % 2) * .03f, .02f, .04f, .16f, .05f);
+        meal.gameObject.SetActive(false);
+        Set(root.GetComponent<CustomerController>(), "meal", meal.gameObject);
 
         // Shown after a visit to a coffee shop
         var cup = Group(armL, "Cup"); cup.localPosition = new Vector3(-.02f, -.68f, .12f);
@@ -304,7 +363,7 @@ public static partial class MallBuilder
             if (spawners.Length > 1 && s.name == "SpawnPoint") Object.DestroyImmediate(s);
 
         var grid = Object.FindFirstObjectByType<GridManager>();
-        float half = level.maxShops > 12 ? 44f : level.maxShops > 9 ? 40f : level.maxShops > 6 ? 34f : 28f;
+        float half = level.maxShops > 14 ? 48f : level.maxShops > 12 ? 44f : level.maxShops > 9 ? 40f : level.maxShops > 6 ? 34f : 28f;
         Layout layout = LayoutFor(index, half);
         if (layout.Plots.Length != level.maxShops) Debug.LogError($"[MallBuilder] Level {index + 1}: {layout.Plots.Length} plots for {level.maxShops} shops");
         Set(grid, "plots", layout.Plots);

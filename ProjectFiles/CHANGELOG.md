@@ -252,6 +252,26 @@
 - `LevelData` released from "coming soon" now gets its real balance
 - Automated run: 711s, 3 stars
 
+### Level 5 "Food Plaza" + APK 0.1.18 ✅
+
+- **Food Court:** cost $2000, $230 per visitor at level 1, red building with burgers, fries and drinks (`FoodCourt.prefab`, `shop_food.png`)
+- **Food combo (`ShopData.comboBonus`):** every shop a visitor bought from before the meal adds 25% to the food bill (+75% in practice: a visitor makes at most four purchases, coffee included). The meal box replaces the shopping bag. `CustomerController.OnFoodCombo`; the advisor explains it once (`save_tip_food`)
+- **Level 5:** 96×96 mall with six side streets and 16 plots, giant burger in the plaza, three food trucks, picnic lawn, juice bar. $2000 start, up to 55 visitors, 14 missions
+- **Build bar:** tighter cards for five shop types; the City Map card shows up to five shop icons
+- **Last level:** Level Complete says "All malls are open. The city is yours!"
+- Automated run: 736s, 3 stars
+
+### Smarter UI, My Shops, City Awards + APK 0.1.19 ✅
+
+- **My Shops (`ShopListUI`, `ShopListRow`):** every shop and the gate in one list with level, income, waiting visitors and a direct upgrade button. Sort: cheapest, lowest level, top earner, busiest. The header shows income, happiness and the stars the mall has right now. Tapping a row opens its card. Opens from the side button, the shop chip, the happiness chip, or the full build bar
+- **Build bar folds** to a strip by tapping its header, and by itself when every plot is taken
+- **Hold to upgrade (`UIHold`):** one step per tap, repeats while held (upgrade card and My Shops)
+- **Saving bar:** build and upgrade buttons that are too expensive show how much of the price is saved up
+- **City Awards (`Awards`, `AwardsUI`):** second tab of the missions window. Six goals over all malls, three steps each, paying 3, 6 and 12 gems
+- **HUD:** four side buttons (Missions, My Shops, Map, Settings); the guide moved to Settings > How to play. The income line and My Shops share one number (`ShopListUI.TotalPerMinute`), without tips and mission rewards
+- **Guide:** new My Shops step; the message box makes room for its arrow
+- **Level 6 "Tech City"** is on the map as "Coming soon" (`map_city` is 1080x3330 now, `map_mall_6`). It has no scene yet. Level Complete on Level 5 names it
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_

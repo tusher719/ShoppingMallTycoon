@@ -97,6 +97,7 @@ public static partial class MallBuilder
 
         BuildMissionWindow(cv, safe, btnMission, badge, summary, coinIcon);
         BuildGemWindow(cv, safe, btnGems);
+        BuildShopList(cv, safe);
         BuildSettings(cv, safe.Find("HUD/BtnSettings").GetComponent<Button>());
         BuildReturn(cv);
         var complete = BuildLevelComplete(cv);
@@ -132,7 +133,7 @@ public static partial class MallBuilder
 
         TextMeshProUGUI Chip(string n, string icon, Color c, float x)
         {
-            var chip = Img(hud, n, "hud_pill", new Color(1, 1, 1, .92f), TL, x, -140, 190, 66);
+            var chip = Btn(hud, n, "hud_pill", TL, x, -140, 190, 66);   // tapping a chip opens its details
             Img(chip.transform, "Icon", icon, c, L, 20, 0, 40, 40);
             return Txt(chip.transform, "Value", "0", 32, Color.white, L, 72, 0, 106, 44, AL);
         }
@@ -149,9 +150,9 @@ public static partial class MallBuilder
             return b;
         }
         btnMission = Side("BtnMissions", "ic_mission", "Missions", -156);
-        btnMap = Side("BtnMap", "ic_map", "Map", -344);
-        Side("BtnSettings", "ic_settings", "Settings", -532);
-        Side("BtnHelp", "ic_help", "Guide", -720);
+        Side("BtnShops", "ic_shop", "My Shops", -344);
+        btnMap = Side("BtnMap", "ic_map", "Map", -532);
+        Side("BtnSettings", "ic_settings", "Settings", -720);
         summary = btnMission.transform.Find("Tag/Label").GetComponent<TextMeshProUGUI>();
         var red = Img(btnMission.transform, "Badge", "circle", Hex("#EE4458"), TR, 6, 6, 50, 50);
         Txt(red.transform, "Mark", "!", 36, Color.white, C, 0, 0, 40, 46);
@@ -190,8 +191,14 @@ public static partial class MallBuilder
     {
         var bar = Dock(Img(safe, "BuildPanel", "panel", Color.white, B, 0, 0, 0, 0, true), 0, 20, 20, 20, 340);
         var ui = bar.gameObject.AddComponent<BuildUI>();
-        Txt(bar.transform, "Title", "Build a shop", 40, Navy, TL, 40, -20, 500, 56, AL);
-        var slots = Img(bar.transform, "Slots", "pill", Light, TR, -36, -20, 170, 56);
+        // The whole top strip folds the bar
+        var head = Dock(Btn(bar.transform, "BtnFold", null, T, 0, 0, 0, 0), 1, 0, 0, 0, 96);
+        head.GetComponent<Image>().color = Color.clear;
+        Set(ui, "btnHeader", head);
+        Set(ui, "txtTitle", Txt(bar.transform, "Title", "Build a shop", 40, Navy, TL, 40, -20, 640, 56, AL));
+        var fold = Img(bar.transform, "Fold", "circle", Light, TR, -30, -18, 60, 60);
+        Set(ui, "chevron", Img(fold.transform, "Icon", "ic_next", Blue, C, 0, 0, 34, 34).rectTransform);
+        var slots = Img(bar.transform, "Slots", "pill", Light, TR, -108, -20, 170, 56);
         Img(slots.transform, "Icon", "ic_shop", Blue, L, 20, 0, 36, 36);
         var txtSlots = Txt(slots.transform, "Value", "0/3", 30, Navy, L, 66, 0, 90, 44, AL);
 
@@ -208,6 +215,7 @@ public static partial class MallBuilder
         Set(sc, "txtIncome", Dock(Txt(info, "Income", "+$20 / 5s", 28, Green, T, 0, 0, 0, 0, AL), 1, 0, 0, -46, 38));
         var btn = TextBtn(info, "BtnBuild", "btn_green", "$100", 42, B, 0, 0, 0, 0, out var price);
         Dock(btn, 0, 0, 0, 0, 100);
+        Set(sc, "savedBar", Dock(Bar(btn.transform, "Saved", new Color(0, 0, 0, .22f), Gold, B, 0, 0, 0, 10), 0, 24, 24, 17, 10));
         Set(sc, "btnBuild", btn); Set(sc, "btnImage", btn.GetComponent<Image>()); Set(sc, "txtPrice", price);
         Set(sc, "spriteEnabled", Spr("btn_green")); Set(sc, "spriteDisabled", Spr("btn_grey"));
 
@@ -288,6 +296,8 @@ public static partial class MallBuilder
         h.spacing = 20; h.childControlWidth = h.childControlHeight = h.childForceExpandHeight = true; h.childForceExpandWidth = false;
         var up = TextBtn(row, "BtnUpgrade", "btn_green", "Upgrade  $150", 42, C, 0, 0, 0, 0, out var upTxt);
         up.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+        Set(ui, "holdUpgrade", up.gameObject.AddComponent<UIHold>());
+        Set(ui, "savedBar", Dock(Bar(up.transform, "Saved", new Color(0, 0, 0, .22f), Gold, B, 0, 0, 0, 12), 0, 60, 60, 18, 12));
         var inst = Btn(row, "BtnInstantUpgrade", "btn_purple", C, 0, 0, 0, 0);
         inst.gameObject.AddComponent<LayoutElement>().preferredWidth = 270;
         FitSlice(up.GetComponent<Image>(), 112); FitSlice(inst.GetComponent<Image>(), 112);
@@ -325,14 +335,8 @@ public static partial class MallBuilder
         Set(ui, "cards", cards);
 
         var card = Modal(root, "Window", "Missions", 1360, out var window, out var close);
-        var view = Fill(Img(card, "ScrollView", null, new Color(1, 1, 1, 0), C, 0, 0, 0, 0, true), 34, 40, 34, 110);
-        view.gameObject.AddComponent<RectMask2D>();
-        var content = Dock(Node(view.transform, "Content", T, 0, 0, 0, 0), 1, 0, 0, 0, 0);
-        var v = content.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 18; v.childControlWidth = v.childForceExpandWidth = true; v.childControlHeight = v.childForceExpandHeight = false;
-        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        var sr = view.gameObject.AddComponent<ScrollRect>();
-        sr.content = content; sr.viewport = view.rectTransform; sr.horizontal = false;
+        var content = ScrollList(card, "ScrollView", 220, out var view);
+        var awardContent = ScrollList(card, "AwardsView", 220, out var awardView);
 
         var row = Img(content, "RowTemplate", "panel", Light, C, 0, 0, 890, 180);
         var mr = row.gameObject.AddComponent<MissionRow>();
@@ -347,6 +351,20 @@ public static partial class MallBuilder
         Set(mr, "btnClaim", btn); Set(mr, "btnImage", btn.GetComponent<Image>()); Set(mr, "txtReward", txt); Set(mr, "doneMark", done.gameObject);
         Set(mr, "group", row.gameObject.AddComponent<CanvasGroup>());
         Set(mr, "spriteClaim", Spr("btn_gold")); Set(mr, "spriteLocked", Spr("btn_grey"));
+
+        // Tabs: missions of this level, awards of the whole city
+        root.gameObject.AddComponent<Awards>();
+        var aw = root.gameObject.AddComponent<AwardsUI>();
+        var tabLevel = TextBtn(card, "TabLevel", "btn_blue", "This Level", 38, T, -224, -104, 430, 100, out _);
+        var tabAwards = TextBtn(card, "TabAwards", "btn_grey", "City Awards", 38, T, 224, -104, 430, 100, out _);
+        Img(tabAwards.transform, "Icon", "ic_trophy", Color.white, L, 34, 4, 48, 48);
+        var dot = Img(tabAwards.transform, "Badge", "circle", Hex("#EE4458"), TR, 8, 10, 44, 44);
+        Txt(dot.transform, "Mark", "!", 32, Color.white, C, 0, 0, 36, 42);
+        Set(aw, "tabLevel", tabLevel); Set(aw, "tabAwards", tabAwards); Set(aw, "spriteOn", Spr("btn_blue")); Set(aw, "spriteOff", Spr("btn_grey"));
+        Set(aw, "viewLevel", view); Set(aw, "viewAwards", awardView); Set(aw, "badge", dot.gameObject);
+        Set(aw, "content", awardContent); Set(aw, "rowTemplate", mr);
+        Set(aw, "icons", new[] { Spr("ic_people"), Spr("ic_shop"), Spr("ic_up"), Spr("star"), Spr("ic_gift"), Spr("ic_trophy") });
+        Set(ui, "awards", aw);
 
         Set(ui, "content", content); Set(ui, "rowTemplate", mr);
         Set(ui, "icons", new[] { Spr("ic_shop"), Spr("ic_up"), Spr("ic_people"), Spr("ic_bolt"), Spr("ic_gate"), Spr("ic_smile") });

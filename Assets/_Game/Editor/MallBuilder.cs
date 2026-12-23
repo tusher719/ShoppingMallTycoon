@@ -45,8 +45,11 @@ public static partial class MallBuilder
         if (!File.Exists(G + "Scenes/Level_04.unity"))
             AssetDatabase.CopyAsset(G + "Scenes/Level_03.unity", G + "Scenes/Level_04.unity");
         BuildLevel(3, G + "Scenes/Level_04.unity");
+        if (!File.Exists(G + "Scenes/Level_05.unity"))
+            AssetDatabase.CopyAsset(G + "Scenes/Level_04.unity", G + "Scenes/Level_05.unity");
+        BuildLevel(4, G + "Scenes/Level_05.unity");
 
-        EditorBuildSettings.scenes = new[] { "LoadingScreen", "Onboarding", "Level_01", "Level_02", "Level_03", "Level_04" }
+        EditorBuildSettings.scenes = new[] { "LoadingScreen", "Onboarding", "Level_01", "Level_02", "Level_03", "Level_04", "Level_05" }
             .Select(s => new EditorBuildSettingsScene(G + $"Scenes/{s}.unity", true)).ToArray();
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
 
@@ -200,6 +203,17 @@ public static partial class MallBuilder
         coffee.shopPrefab = BuildShopPrefab(G + "Prefabs/CoffeeShop.prefab", coffee, "COFFEE", "Mat_Accent_Coffee", CoffeeDisplay);
         EditorUtility.SetDirty(coffee);
 
+        isNew = !File.Exists(G + "ScriptableObjects/Shops/FoodCourt_Data.asset");
+        var food = Asset<ShopData>(G + "ScriptableObjects/Shops/FoodCourt_Data.asset");
+        if (isNew) { food.shopName = "Food Court"; food.unlockLevel = 5; food.comboBonus = .25f; }
+        ShopBalance(food, 2000, 230, "Burger Barn", "Pizza Point", "Noodle Nook", "Taco Town", "Grill House", "Hot Dog Hub");
+        food.shopIcon = Spr("shop_food");
+        food.accentColor = Hex("#E4472F");
+        if (!File.Exists(G + "Prefabs/FoodCourt.prefab"))
+            AssetDatabase.CopyAsset(G + "Prefabs/GroceryShop.prefab", G + "Prefabs/FoodCourt.prefab");
+        food.shopPrefab = BuildShopPrefab(G + "Prefabs/FoodCourt.prefab", food, "FOOD", "Mat_Accent_Food", FoodDisplay);
+        EditorUtility.SetDirty(food);
+
         LevelData Level(int n, string name, bool soon, System.Action<LevelData> fill)
         {
             string p = G + $"ScriptableObjects/Levels/Level_{n:00}_Data.asset";
@@ -240,7 +254,12 @@ public static partial class MallBuilder
                 d.shops = new[] { grocery, clothing, shoes, coffee };
                 d.maxShops = 14;
             }),
-            Level(5, "Food Plaza", true, d => d.maxCustomers = 42),
+            Level(5, "Food Plaza", false, d =>
+            {
+                d.shops = new[] { grocery, clothing, shoes, coffee, food };
+                d.maxShops = 16;
+            }),
+            Level(6, "Tech City", true, d => d.maxCustomers = 60),
         };
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();

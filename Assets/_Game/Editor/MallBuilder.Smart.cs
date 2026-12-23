@@ -37,7 +37,7 @@ public static partial class MallBuilder
     {
         var root = Fill(Node(cv, "Settings", C, 0, 0, 0, 0));
         var ui = root.gameObject.AddComponent<SettingsUI>();
-        var card = Modal(root, "Window", "Settings", 740, out var window, out var close);
+        var card = Modal(root, "Window", "Settings", 930, out var window, out var close);
         Button Row(string icon, string label, float y)
         {
             var row = Dock(Img(card, label, "panel", Light, T, 0, 0, 0, 0), 1, 40, 40, y, 170);
@@ -47,6 +47,9 @@ public static partial class MallBuilder
             return TextBtn(row.transform, "Switch" + label, "btn_green", "On", 42, R, -28, 0, 210, 112, out _);
         }
         Set(ui, "switches", new Object[] { Row("ic_music", "Music", -130), Row("ic_sound", "Sound", -320), Row("ic_vibrate", "Vibration", -510) });
+        var help = Dock(TextBtn(card, "BtnHelp", "btn_blue", "How to play", 44, B, 0, 0, 0, 0, out _), 0, 40, 40, 44, 140);
+        Img(help.transform, "Icon", "ic_help", Color.white, L, 40, 5, 70, 70);
+        Set(ui, "btnHelp", help);
         Set(ui, "window", window); Set(ui, "btnOpen", open); Set(ui, "btnClose", close);
         Set(ui, "spriteOn", Spr("btn_green")); Set(ui, "spriteOff", Spr("btn_grey"));
         window.SetActive(false);

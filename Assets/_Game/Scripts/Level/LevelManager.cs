@@ -57,12 +57,13 @@ public class LevelManager : MonoBehaviour
 
     private int CalculateStars()
     {
-        float satisfaction = SatisfactionManager.Instance.Satisfaction;
-
-        if (satisfaction >= 80f) return 3;
-        if (satisfaction >= 50f) return 2;
-        return 1;
+        return StarsFor(SatisfactionManager.Instance.Satisfaction);
     }
+
+    public static int StarsFor(float happiness) => happiness >= HappinessFor(3) ? 3 : happiness >= HappinessFor(2) ? 2 : 1;
+
+    /// Happiness needed for a number of stars.
+    public static float HappinessFor(int stars) => stars switch { >= 3 => 80f, 2 => 50f, _ => 0f };
 
     public float GetIncomeMultiplier()
     {

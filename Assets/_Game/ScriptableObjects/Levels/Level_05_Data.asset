@@ -15,15 +15,90 @@ MonoBehaviour:
   levelNumber: 5
   levelName: Food Plaza
   sceneName: Level_05
-  comingSoon: 1
-  startingCoins: 500
-  shops: []
-  maxShops: 3
-  missions: []
-  spawnInterval: 5
-  maxCustomers: 42
+  comingSoon: 0
+  startingCoins: 2000
+  shops:
+  - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
+  - {fileID: 11400000, guid: f2e2fba367ba202419f03df09d91f7c9, type: 2}
+  - {fileID: 11400000, guid: 85a626c8e510e3b4fb9cfe935d1d7ffe, type: 2}
+  - {fileID: 11400000, guid: eed99dfee926fc04c93b3e3858bfafcc, type: 2}
+  - {fileID: 11400000, guid: 8bbce7b266881044fba39f7c6b01f94f, type: 2}
+  maxShops: 16
+  missions:
+  - type: 0
+    target: 5
+    shops: 1
+    rewardCoins: 800
+    rewardGems: 0
+  - type: 1
+    target: 5
+    shops: 3
+    rewardCoins: 1200
+    rewardGems: 0
+  - type: 2
+    target: 100
+    shops: 1
+    rewardCoins: 1500
+    rewardGems: 0
+  - type: 0
+    target: 7
+    shops: 1
+    rewardCoins: 3500
+    rewardGems: 0
+  - type: 4
+    target: 5
+    shops: 1
+    rewardCoins: 4000
+    rewardGems: 0
+  - type: 1
+    target: 10
+    shops: 5
+    rewardCoins: 7000
+    rewardGems: 5
+  - type: 0
+    target: 11
+    shops: 1
+    rewardCoins: 10000
+    rewardGems: 0
+  - type: 5
+    target: 87
+    shops: 1
+    rewardCoins: 8000
+    rewardGems: 0
+  - type: 2
+    target: 800
+    shops: 1
+    rewardCoins: 15000
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 6
+    rewardCoins: 18000
+    rewardGems: 10
+  - type: 4
+    target: 10
+    shops: 1
+    rewardCoins: 20000
+    rewardGems: 0
+  - type: 0
+    target: 16
+    shops: 1
+    rewardCoins: 25000
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 12
+    rewardCoins: 35000
+    rewardGems: 10
+  - type: 1
+    target: 20
+    shops: 11
+    rewardCoins: 100000
+    rewardGems: 30
+  spawnInterval: 1.5
+  maxCustomers: 55
   gateStartCapacity: 6
-  gateUpgradeCost: 80
-  ticketPrice: 3
-  servedPerExpectation: 20
+  gateUpgradeCost: 900
+  ticketPrice: 25
+  servedPerExpectation: 22
   balanceVersion: 6

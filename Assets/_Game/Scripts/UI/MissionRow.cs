@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// One mission in the missions window.
+/// One mission or award in the missions window.
 public class MissionRow : MonoBehaviour
 {
     [SerializeField] private Image icon;
@@ -21,11 +21,15 @@ public class MissionRow : MonoBehaviour
 
     private string _reward;
 
-    public void Setup(Mission mission, Sprite sprite, Action onClaim)
+    public void Setup(Mission mission, Sprite sprite, Action onClaim) =>
+        Setup(mission.Title, $"${UIAnim.Money(mission.rewardCoins)}" + (mission.rewardGems > 0 ? $"\n+{mission.rewardGems} gems" : ""), sprite, onClaim);
+
+    public void SetText(string title, string reward) { txtTitle.text = title; _reward = reward; }
+
+    public void Setup(string title, string reward, Sprite sprite, Action onClaim)
     {
         icon.sprite = sprite;
-        txtTitle.text = mission.Title;
-        _reward = $"${UIAnim.Money(mission.rewardCoins)}" + (mission.rewardGems > 0 ? $"\n+{mission.rewardGems} gems" : "");
+        SetText(title, reward);
         btnClaim.onClick.AddListener(() => onClaim());
     }
 

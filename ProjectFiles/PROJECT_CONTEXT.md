@@ -71,7 +71,8 @@
 - `StreetNetwork`, `RideManager`, `RideCar`: street points and traffic at the gate
 - `RushHourManager`, `TipUI` (tap coins, combo x5), `EmoteUI`
 - Visitors wish for a shop type (Level 2+); `AdvisorUI` names the biggest problem
-- `ReturnUI`: away income and daily gift; `SettingsUI`: music, sound, vibration
+- `ReturnUI`: away income and daily gift; `SettingsUI`: music, sound, vibration, how to play
+- `ShopListUI` (My Shops), `Awards` + `AwardsUI` (City Awards), `UIHold` (hold to upgrade)
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
 
@@ -97,7 +98,7 @@
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 5 (Food Plaza)
+**→ Step 43: Cinematic on shop unlock**, then Level 6 (Electronics)
 
 ## Phase 7 Remaining
 
@@ -147,6 +148,7 @@ Mini Grocery (L1) → Clothing (L2) → Shoe (L3) → Coffee (L4) → Food Court
 ```
 save_level, save_stars_X, save_run_X
 save_char_gender, save_char_age, save_onboarded, save_guide_done, save_gems, save_gem_<level>_<milestone>
+save_life_<award>, save_award_<award>
 vol_bgm, vol_sfx
 ```
 
@@ -209,6 +211,7 @@ Assets/_Game/
 3 - Level_02
 4 - Level_03
 5 - Level_04
+6 - Level_05
 ```
 
 ## 🚫 Not in MVP

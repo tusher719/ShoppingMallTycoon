@@ -15,7 +15,7 @@ public class AdvisorUI : MonoBehaviour
     [SerializeField] private float minimumTime = 8f;    // a tip stays readable at least this long
     [SerializeField] private float pause = 15f;         // quiet time between two tips
 
-    private const string KEY_WISH = "save_tip_wish", KEY_COFFEE = "save_tip_coffee";
+    private const string KEY_WISH = "save_tip_wish", KEY_COFFEE = "save_tip_coffee", KEY_FOOD = "save_tip_food";
 
     private readonly Dictionary<ShopController, float> _crowd = new();
     private readonly Dictionary<ShopData, float> _missed = new();
@@ -23,11 +23,11 @@ public class AdvisorUI : MonoBehaviour
     private IUpgradeTarget _target;
     private string _text;
     private float _timer, _shownFor;
-    private float _explainWish, _explainCoffee, _quiet, _gateLine;
+    private float _explainWish, _explainCoffee, _explainFood, _quiet, _gateLine;
 
     void Awake() => tip.onClick.AddListener(Open);
-    void OnEnable() { CustomerController.OnWishMissed += HandleMissed; CustomerController.OnWish += HandleWish; CustomerController.OnEnergized += HandleCoffee; }
-    void OnDisable() { CustomerController.OnWishMissed -= HandleMissed; CustomerController.OnWish -= HandleWish; CustomerController.OnEnergized -= HandleCoffee; }
+    void OnEnable() { CustomerController.OnWishMissed += HandleMissed; CustomerController.OnWish += HandleWish; CustomerController.OnEnergized += HandleCoffee; CustomerController.OnFoodCombo += HandleFood; }
+    void OnDisable() { CustomerController.OnWishMissed -= HandleMissed; CustomerController.OnWish -= HandleWish; CustomerController.OnEnergized -= HandleCoffee; CustomerController.OnFoodCombo -= HandleFood; }
 
     void Start()
     {
@@ -51,11 +51,19 @@ public class AdvisorUI : MonoBehaviour
         _explainCoffee = 25f;
     }
 
+    private void HandleFood(int combo)
+    {
+        if (PlayerPrefs.GetInt(KEY_FOOD, 0) == 1) return;
+        PlayerPrefs.SetInt(KEY_FOOD, 1);
+        _explainFood = 25f;
+    }
+
     void Update()
     {
         _shownFor += Time.deltaTime;
         _explainWish -= Time.deltaTime;
         _explainCoffee -= Time.deltaTime;
+        _explainFood -= Time.deltaTime;
         _timer -= Time.deltaTime;
         if (_timer <= 0f)
         {
@@ -75,6 +83,8 @@ public class AdvisorUI : MonoBehaviour
         }
         bool visible = _text != null && !_sheet.IsOpen && !TutorialManager.Instance.IsRunning;
         if (tip.gameObject.activeSelf != visible) tip.gameObject.SetActive(visible);
+        // Stays right above the build bar, folded or not
+        if (visible) ((RectTransform)tip.transform).anchoredPosition = new Vector2(0f, buildBar.anchoredPosition.y + buildBar.rect.height + 18f);
     }
 
     private void Measure()
@@ -96,6 +106,8 @@ public class AdvisorUI : MonoBehaviour
         if (_explainWish > 0f) { _text = "Bubbles show which shop a visitor wants. The right shop earns 15% more!"; return; }
 
         if (_explainCoffee > 0f) { _text = "Coffee gives energy: visitors walk faster and visit one more shop!"; return; }
+
+        if (_explainFood > 0f) { _text = "Food combo! Each shop visited before a meal adds 25% to the food bill."; return; }
 
         // 1. A type of shop that visitors ask for is missing
         bool hasPlot = ShopController.Built.Count < LevelManager.Instance.Data.maxShops;
@@ -141,7 +153,7 @@ public class AdvisorUI : MonoBehaviour
     private void Open()
     {
         if (_target != null) _sheet.OpenPanel(_target);
-        else StartCoroutine(Pulse());
+        else { buildBar.GetComponent<BuildUI>().SetFolded(false); StartCoroutine(Pulse()); }
     }
 
     private IEnumerator Pulse()

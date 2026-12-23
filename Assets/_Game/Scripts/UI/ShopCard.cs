@@ -17,6 +17,7 @@ public class ShopCard : MonoBehaviour
     [SerializeField] private Sprite spriteDisabled;
     [SerializeField] private RectTransform iconBack;
     [SerializeField] private RectTransform info;
+    [SerializeField] private UIProgressBar savedBar;    // how much of the price is saved up
 
     public ShopData Data { get; private set; }
 
@@ -42,20 +43,20 @@ public class ShopCard : MonoBehaviour
             text.rectTransform.offsetMin = new Vector2(98f, text.rectTransform.offsetMin.y);
     }
 
-    /// Four cards: the name gets the full width, icon and income share the row below it.
-    public void SetNarrow()
+    /// Four or five (tight) cards: the name gets the full width, icon and income share the row below it.
+    public void SetNarrow(bool tight)
     {
-        txtName.text = Data.shopName.Replace(" Shop", "");
+        txtName.text = Data.shopName.Replace(" Shop", "").Replace(" Court", "");
         txtName.alignment = TextAlignmentOptions.Center;
-        txtIncome.text = txtIncome.text.Replace(" / visitor", "\n<size=70%>per visitor</size>");
+        txtIncome.text = txtIncome.text.Replace(" / visitor", tight ? "\n<size=70%>per visit</size>" : "\n<size=70%>per visitor</size>");
         iconBack.anchorMin = iconBack.anchorMax = iconBack.pivot = new Vector2(0f, 1f);
-        iconBack.anchoredPosition = new Vector2(12f, -50f);
-        iconBack.sizeDelta = new Vector2(76f, 76f);
-        icon.rectTransform.sizeDelta = new Vector2(64f, 64f);
-        info.offsetMin = new Vector2(12f, 12f);
-        info.offsetMax = new Vector2(-12f, -6f);
+        iconBack.anchoredPosition = new Vector2(tight ? 8f : 12f, -50f);
+        iconBack.sizeDelta = tight ? new Vector2(70f, 70f) : new Vector2(76f, 76f);
+        icon.rectTransform.sizeDelta = tight ? new Vector2(58f, 58f) : new Vector2(64f, 64f);
+        info.offsetMin = new Vector2(tight ? 8f : 12f, 12f);
+        info.offsetMax = new Vector2(tight ? -8f : -12f, -6f);
         var income = txtIncome.rectTransform;
-        income.offsetMin = new Vector2(84f, income.offsetMin.y);
+        income.offsetMin = new Vector2(tight ? 76f : 84f, income.offsetMin.y);
         income.sizeDelta = new Vector2(income.sizeDelta.x, 76f);
         ((RectTransform)btnBuild.transform).sizeDelta = new Vector2(((RectTransform)btnBuild.transform).sizeDelta.x, 84f);
     }
@@ -65,6 +66,8 @@ public class ShopCard : MonoBehaviour
         bool can = !full && coins >= price;
         btnBuild.interactable = can;
         btnImage.sprite = can ? spriteEnabled : spriteDisabled;
+        savedBar.gameObject.SetActive(!can && !full);
+        savedBar.Set(coins / price, true);
         txtPrice.text = full ? "Full" : $"${UIAnim.Money(price)}";
     }
 }

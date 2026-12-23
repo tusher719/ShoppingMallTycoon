@@ -39,6 +39,8 @@ public class UpgradeUI : MonoBehaviour
 
     [Header("Buttons")]
     [SerializeField] private Button btnUpgrade;
+    [SerializeField] private UIHold holdUpgrade;        // keeps upgrading while pressed
+    [SerializeField] private UIProgressBar savedBar;    // how much of the price is saved up
     [SerializeField] private Image btnUpgradeImage;
     [SerializeField] private TextMeshProUGUI txtBtnUpgrade;
     [SerializeField] private Button btnInstantUpgrade;
@@ -61,7 +63,7 @@ public class UpgradeUI : MonoBehaviour
     void Start()
     {
         _camera = FindFirstObjectByType<CameraInputHandler>();
-        btnUpgrade.onClick.AddListener(() => _target?.Upgrade());
+        holdUpgrade.OnAct += () => _target?.Upgrade();
         btnInstantUpgrade.onClick.AddListener(() => GemManager.Instance.UseInstantUpgrade(_target));
         btnClose.onClick.AddListener(ClosePanel);
         btnPrevious.onClick.AddListener(() => Step(-1));
@@ -159,6 +161,8 @@ public class UpgradeUI : MonoBehaviour
         float cost = _target.UpgradeCost;
         bool canAfford = canUpgrade && EconomyManager.Instance.CurrentCoins >= cost;
         btnUpgrade.interactable = canAfford;
+        savedBar.gameObject.SetActive(canUpgrade && !canAfford);
+        savedBar.Set(EconomyManager.Instance.CurrentCoins / cost, true);
         btnUpgradeImage.sprite = canAfford ? spriteUpgrade : spriteDisabled;
         txtBtnUpgrade.text = canUpgrade ? $"Upgrade  ${UIAnim.Money(cost)}" : "Max Level";
 

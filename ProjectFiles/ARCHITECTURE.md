@@ -140,8 +140,11 @@ public static event Action<float> OnSatisfactionChanged;
 "save_daily_date"    → int (yyyyMMdd), "save_daily_day" → int
 "save_tip_wish"      → int (0/1), wish bubbles explained
 "save_tip_coffee"    → int (0/1), coffee energy explained
+"save_tip_food"      → int (0/1), food combo explained
 "set_vibration"      → int (0/1)
 "save_guide_done"    → int (0/1), story and guide seen
+"save_life_X"        → int, City Awards counter (served, shops, upgrades, vips, tips)
+"save_award_X"       → int, claimed steps of that award (also "stars")
 "vol_bgm"            → float (0.0-1.0)
 "vol_sfx"            → float (0.0-1.0)
 ```
@@ -403,7 +406,17 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 
 ```csharp
 // First start: 4-page story (game paused), then a guide that waits for the real action of each step
-// The Guide button on the HUD replays both
+// Settings > How to play replays both
+```
+
+## 📋 ShopListUI, AwardsUI, UIHold ✅
+
+```csharp
+// My Shops window, built by Editor/MallBuilder.ShopList.cs. Rows move only on opening and sorting
+// ShopListUI.TotalPerMinute(): shops + gate, also shown on the HUD
+// Awards (static list All): counters over all levels; a restored save does not count as building
+// UIHold.OnAct: one call per tap, repeats while held. Use it instead of Button.onClick
+// BuildUI.SetFolded(bool): the bar also folds when all plots are taken
 ```
 
 ## 🖥️ HUDManager ✅

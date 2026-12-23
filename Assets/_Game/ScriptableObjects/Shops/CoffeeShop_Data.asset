@@ -25,6 +25,7 @@ MonoBehaviour:
   shopPrefab: {fileID: 5643823983421877726, guid: b99115398931b7a4db64516a397e3945, type: 3}
   accentColor: {r: 0.5411765, g: 0.32156864, b: 0.19607843, a: 1}
   givesEnergy: 1
+  comboBonus: 0
   baseCost: 1000
   buildCostGrowth: 1.6
   baseIncome: 140

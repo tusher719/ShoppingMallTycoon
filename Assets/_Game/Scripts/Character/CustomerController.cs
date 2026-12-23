@@ -21,6 +21,8 @@ public class CustomerController : CharacterBase
     [SerializeField] private GameObject crown;
     [SerializeField] private GameObject cup;            // in the hand after a coffee
     [SerializeField] private float energySpeed = 1.3f;
+    [SerializeField] private GameObject bag, meal;      // the meal replaces the bag
+    [SerializeField] private int maxCombo = 4;
 
     public static readonly List<CustomerController> Active = new();
     public static int VisitorCount { get; private set; }    // without the ones on their way home
@@ -35,6 +37,7 @@ public class CustomerController : CharacterBase
     public static event Action<ShopData> OnWishMissed;      // that type does not exist in the mall yet
 
     public static event Action OnEnergized;
+    public static event Action<int> OnFoodCombo;        // number of shops visited before the meal
 
     public bool IsVip { get; private set; }
     public bool HasEnergy { get; private set; }
@@ -53,6 +56,7 @@ public class CustomerController : CharacterBase
     private CustomerState _state;
     private ShopController _shop;
     private float _timer, _patienceLeft, _baseSpeed, _lookTimer;
+    private int _shopsBefore;                           // purchases so far
     private int _visitsLeft, _bay, _counter = -1, _seat = -1;
     private float _waited;                              // since the last purchase
     private bool _paused, _counted, _hasTicket;
@@ -415,7 +419,9 @@ public class CustomerController : CharacterBase
         if (_wish != null && !gotWish) score = Mathf.Max(0f, score - 15f);
 
         if (_shop.Data.givesEnergy && !HasEnergy) DrinkCoffee();
-        float income = _shop.Sell((IsVip ? vipMultiplier : 1f) * (gotWish ? 1.15f : 1f));
+        float combo = _shop.Data.comboBonus > 0f ? EatMeal() : 1f;
+        _shopsBefore++;
+        float income = _shop.Sell((IsVip ? vipMultiplier : 1f) * (gotWish ? 1.15f : 1f) * combo);
         ReleaseShop();
         OnPaid?.Invoke(this, income);
         OnCustomerServed?.Invoke();
@@ -437,6 +443,15 @@ public class CustomerController : CharacterBase
         _visitsLeft++;
         if (cup != null) cup.SetActive(true);
         OnEnergized?.Invoke();
+    }
+
+    /// The more shops visited before, the hungrier the visitor. Returns the price factor.
+    private float EatMeal()
+    {
+        int combo = Mathf.Min(maxCombo, _shopsBefore);
+        if (meal != null) { meal.SetActive(true); bag.SetActive(false); }
+        if (combo > 0) OnFoodCombo?.Invoke(combo);
+        return 1f + _shop.Data.comboBonus * combo;
     }
 
     private void FaceShop()

@@ -4,12 +4,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// Music, sound and vibration switches.
+/// Music, sound and vibration switches, and the way back to story and guide.
 public class SettingsUI : MonoBehaviour
 {
     [SerializeField] private GameObject window;
     [SerializeField] private Button btnOpen;
     [SerializeField] private Button btnClose;
+    [SerializeField] private Button btnHelp;    // TutorialManager starts the guide
     [Tooltip("Music, sound, vibration")]
     [SerializeField] private Button[] switches;
     [SerializeField] private Sprite spriteOn;
@@ -19,6 +20,7 @@ public class SettingsUI : MonoBehaviour
     {
         btnOpen.onClick.AddListener(() => window.SetActive(true));
         btnClose.onClick.AddListener(() => window.SetActive(false));
+        btnHelp.onClick.AddListener(() => window.SetActive(false));
         var audio = AudioManager.Instance;
         Connect(switches[0], () => audio.MusicOn, on => audio.MusicOn = on);
         Connect(switches[1], () => !audio.Muted, on => audio.SetMuted(!on));

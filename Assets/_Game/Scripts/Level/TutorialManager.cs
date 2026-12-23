@@ -26,6 +26,7 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private RectTransform nextButton;
     [SerializeField] private RectTransform missionBar;
     [SerializeField] private RectTransform happinessChip;
+    [SerializeField] private RectTransform shopsButton;
 
     [Header("Debug")]
     [Tooltip("Show story and guide on every start. Keep off for release.")]
@@ -43,6 +44,7 @@ public class TutorialManager : MonoBehaviour
     private Step[] _steps;
     private int _step = -1;
     private bool _paid, _opened, _upgraded;
+    private float _boxHome;     // normal anchored height of the message box
     private float _shownFor;
     private UpgradeUI _sheet;
 
@@ -53,14 +55,16 @@ public class TutorialManager : MonoBehaviour
         if (Instance == null) Instance = this;
         else { Destroy(gameObject); return; }
 
+        _boxHome = messageBox.anchoredPosition.y;
         _steps = new[]
         {
             new Step { text = "Welcome, boss! An empty mall needs a shop. Build your first one.", arrow = () => Above(buildBar), done = () => ShopController.Built.Count > 0 },
             new Step { text = "Visitors get a ticket at the gate, then look for your shop. The ring shows the seconds left. Wait for the first sale!", arrow = FirstShop, done = () => _paid },
             new Step { text = "Money! Now tap your shop.", arrow = FirstShop, done = () => _opened },
-            new Step { text = "Upgrade it. A better shop earns more, works faster and attracts more visitors.", arrow = () => _sheet.IsOpen ? Above(upgradeButton) : FirstShop(), done = () => _upgraded },
+            new Step { text = "Upgrade it. A better shop earns more, works faster and attracts more visitors. Hold the button to keep upgrading.", arrow = () => _sheet.IsOpen ? Above(upgradeButton) : FirstShop(), done = () => _upgraded },
             new Step { text = "At levels 5, 10, 15 and 20 the shop grows and serves more people at once.", arrow = () => null },
             new Step { text = "The arrows take you to the next shop, and to the gate. Upgrade the gate for faster entry, more lanes and more visitors.", arrow = () => _sheet.IsOpen ? Above(nextButton) : null },
+            new Step { text = "My Shops shows every shop in one list. Upgrade them there and see which one is busy.", arrow = () => Below(shopsButton) },
             new Step { text = "Long waits and weak shops make visitors unhappy. Unhappy visitors stay away, so watch this number.", arrow = () => Below(happinessChip) },
             new Step { text = "These are your missions. Finish one and tap it to claim the reward. Good luck!", arrow = () => Below(missionBar) },
         };
@@ -118,6 +122,7 @@ public class TutorialManager : MonoBehaviour
         dim.raycastTarget = !waits;     // while waiting for an action the game stays playable
         dim.color = new Color(dim.color.r, dim.color.g, dim.color.b, waits ? 0f : 0.5f);
         _shownFor = 0f;
+        messageBox.anchoredPosition = new Vector2(messageBox.anchoredPosition.x, _boxHome);
         messageBox.gameObject.SetActive(false);
         messageBox.gameObject.SetActive(true);
     }
@@ -137,6 +142,13 @@ public class TutorialManager : MonoBehaviour
         float bob = (Mathf.Sin(Time.unscaledTime * 6f) + 1f) * 14f * scale;
         float gap = arrowRect.rect.height * scale * 0.6f + bob;
         arrowRect.position = target.Value + Vector3.up * (pointsUp ? -gap : gap);
+        if (pointsUp)   // the box makes room when the arrow reaches down to it
+        {
+            float top = target.Value.y - (arrowRect.rect.height * 1.2f + 28f) * scale;
+            messageBox.anchoredPosition = new Vector2(messageBox.anchoredPosition.x, _boxHome);
+            Vector3 p = messageBox.position;    // pivot is the top edge
+            messageBox.position = new Vector3(p.x, Mathf.Min(p.y, top), p.z);
+        }
         arrowRect.localRotation = Quaternion.Euler(0f, 0f, pointsUp ? 180f : 0f);  // sprite points down
     }
 

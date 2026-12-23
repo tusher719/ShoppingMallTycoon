@@ -7,8 +7,8 @@ using UnityEngine.UI;
 public static partial class MallBuilder
 {
     // Pixels from the top left of map_city.png; the road in the picture passes 110 below each spot
-    static readonly Vector2 MAP_SIZE = new(1080, 2900);
-    static readonly Vector2[] LEVEL_SPOTS = { new(300, 2330), new(780, 1920), new(300, 1490), new(780, 1060), new(300, 640) };
+    static readonly Vector2 MAP_SIZE = new(1080, 3330);
+    static readonly Vector2[] LEVEL_SPOTS = { new(300, 2760), new(780, 2350), new(300, 1920), new(780, 1490), new(300, 1070), new(780, 640) };
     const float MAP_ROAD = 110f;
 
     static LevelMapUI BuildLevelMap(Transform cv, Button open)
@@ -68,7 +68,7 @@ public static partial class MallBuilder
         }
 
         // Clouds drift over the part of the city that is not open yet
-        Vector2[] sky = { new(460, 1130), new(970, 890), new(10, 800), new(560, 470) };
+        Vector2[] sky = { new(450, 620), new(1010, 440), new(560, 330), new(1040, 960) };
         var clouds = new RectTransform[sky.Length];
         for (int i = 0; i < sky.Length; i++)
             clouds[i] = Img(map.transform, "Cloud" + i, "map_cloud", new Color(1, 1, 1, .92f), TL, sky[i].x - 150, -sky[i].y + 84, 300, 167).rectTransform;
@@ -92,8 +92,8 @@ public static partial class MallBuilder
         Set(ui, "imgMall", Img(tile.transform, "Mall", "map_mall_1", Color.white, C, 0, 0, 176, 156));
         Set(ui, "txtName", Txt(card, "Name", "Level 1: Tiny Mall", 44, Navy, TL, 254, -26, 750, 58, AL));
         Set(ui, "txtStatus", Txt(card, "Status", "You are here", 32, Blue, TL, 254, -86, 750, 42, AL, false));
-        var icons = new Image[4];
-        for (int i = 0; i < 4; i++) icons[i] = Img(card, "Shop" + i, "shop_grocery", Color.white, TL, 420 + i * 70, -132, 62, 62);
+        var icons = new Image[5];
+        for (int i = 0; i < 5; i++) icons[i] = Img(card, "Shop" + i, "shop_grocery", Color.white, TL, 420 + i * 70, -132, 62, 62);
         Set(ui, "txtShops", Txt(card, "Shops", "6 shops", 30, Muted, TL, 254, -142, 160, 42, AL)); Set(ui, "shopIcons", icons);
 
         var row = Dock(Node(card, "Buttons", B, 0, 0, 0, 0), 0, 32, 32, 28, 116);

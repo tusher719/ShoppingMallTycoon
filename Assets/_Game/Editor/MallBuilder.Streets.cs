@@ -55,6 +55,12 @@ public static partial class MallBuilder
                 branches = new[] { new Branch(-1, 0, FIRST, SECOND, THIRD), new Branch(1, 4, FIRST, SECOND, THIRD), new Branch(-1, 14, FIRST, SECOND), new Branch(1, 18, FIRST, SECOND), new Branch(-1, 28, FIRST, SECOND), new Branch(1, 32, FIRST, SECOND) },
                 cafe = new Vector3(-23.6f, 0, 14), playground = new Vector3(-26f, 0, 34.8f), iceCream = new Vector3(THIRD, 0, 33.5f)
             },
+            4 => new Layout
+            {
+                ring = 30f,
+                branches = new[] { new Branch(-1, 0, FIRST, SECOND, THIRD), new Branch(1, 4, FIRST, SECOND, THIRD), new Branch(-1, 14, FIRST, SECOND, THIRD), new Branch(1, 18, FIRST, SECOND, THIRD), new Branch(-1, 28, FIRST, SECOND), new Branch(1, 32, FIRST, SECOND) },
+                cafe = new Vector3(-25f, 0, 28.6f), playground = new Vector3(26f, 0, 37.5f), iceCream = new Vector3(-6f, 0, 35.5f)
+            },
             _ => new Layout
             {
                 ring = 30f,

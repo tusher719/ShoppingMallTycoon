@@ -20,6 +20,8 @@ public class TipUI : MonoBehaviour
     [SerializeField] private int maxCombo = 5;
     [SerializeField] private int maxCoins = 12;
 
+    public static event System.Action OnTipTaken;
+
     private int _combo, _alive;
     private float _comboTimer;
 
@@ -82,6 +84,7 @@ public class TipUI : MonoBehaviour
         _comboTimer = comboWindow;
         float total = value * _combo;
         EconomyManager.Instance.AddMoney(total);
+        OnTipTaken?.Invoke();
         Haptics.Tap(12);
         AudioManager.Instance?.PlaySFX("sfx_coin", 1f + (_combo - 1) * 0.12f);
 

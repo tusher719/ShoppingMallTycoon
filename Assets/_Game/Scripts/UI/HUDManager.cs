@@ -1,5 +1,4 @@
 // Assets/_Game/Scripts/UI/HUDManager.cs
-using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
@@ -17,8 +16,6 @@ public class HUDManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtCustomerCount;
     [SerializeField] private TextMeshProUGUI txtSatisfaction;
 
-    private readonly Queue<(float time, float amount)> _income = new();
-    private float _incomeSum;
     private float _rateTimer = 0f;
     private float _rateUpdateInterval = 1f;
     private float _shownCoins, _targetCoins;
@@ -28,7 +25,6 @@ public class HUDManager : MonoBehaviour
         EconomyManager.OnMoneyChanged += UpdateCoins;
         EconomyManager.OnGemsChanged += UpdateGems;
         ShopController.OnShopBuilt += HandleShopBuilt;
-        EconomyManager.OnMoneyAdded += HandleIncome;
         SatisfactionManager.OnSatisfactionChanged += UpdateSatisfaction;
     }
 
@@ -37,7 +33,6 @@ public class HUDManager : MonoBehaviour
         EconomyManager.OnMoneyChanged -= UpdateCoins;
         EconomyManager.OnGemsChanged -= UpdateGems;
         ShopController.OnShopBuilt -= HandleShopBuilt;
-        EconomyManager.OnMoneyAdded -= HandleIncome;
         SatisfactionManager.OnSatisfactionChanged -= UpdateSatisfaction;
     }
 
@@ -73,20 +68,7 @@ public class HUDManager : MonoBehaviour
         UpdateCustomerCount();
     }
 
-    private void UpdateIncomeRate() => txtIncomeRate.text = $"+{UIAnim.Money(CalculateIncomePerMin())}/min";
-
-    private void HandleIncome(float amount)
-    {
-        _income.Enqueue((Time.time, amount));
-        _incomeSum += amount;
-    }
-
-    /// Real earnings of the last 30 seconds.
-    private float CalculateIncomePerMin()
-    {
-        while (_income.Count > 0 && Time.time - _income.Peek().time > 30f) _incomeSum -= _income.Dequeue().amount;
-        return Mathf.Max(0f, _incomeSum) * 2f;
-    }
+    private void UpdateIncomeRate() => txtIncomeRate.text = $"+{UIAnim.Money(ShopListUI.TotalPerMinute())}/min";
 
     private void UpdateCoins(float coins) => _targetCoins = coins;
     private void UpdateGems(int gems) => txtGems.text = gems.ToString("N0");

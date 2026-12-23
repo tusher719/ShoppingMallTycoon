@@ -60,11 +60,12 @@ public static partial class MallBuilder
         // Attractions. "taken" keeps the garden away from them: x, z, radius
         var taken = new System.Collections.Generic.List<Vector3>();
         if (index == 2) ShoeStatue(d, 0, PLAZA_Z, trim);
+        else if (index == 4) BurgerStatue(d, 0, PLAZA_Z, trim);
         else if (index == 3) CupStatue(d, 0, PLAZA_Z, trim);
         else Fountain(d, 0, PLAZA_Z, trim);
 
         Vector3 cafe = layout.cafe;
-        Kiosk(d, cafe.x, cafe.z + 2.8f, index == 3 ? "BAKERY" : "COFFEE", "Mat_Wood"); taken.Add(new Vector3(cafe.x, cafe.z + 2.8f, 3f));
+        Kiosk(d, cafe.x, cafe.z + 2.8f, index == 3 ? "BAKERY" : index == 4 ? "JUICE BAR" : "COFFEE", index == 4 ? "Mat_FruitOrange" : "Mat_Wood"); taken.Add(new Vector3(cafe.x, cafe.z + 2.8f, 3f));
         for (int i = -1; i <= 1; i++)
         {
             CafeTable(d, cafe.x + i * 3.3f, cafe.z - .7f, i == 0 ? "Mat_Yellow" : "Mat_FruitRed");
@@ -75,6 +76,13 @@ public static partial class MallBuilder
         Kiosk(d, -9f, PLAZA_Z - 6f, "INFO", trim); taken.Add(new Vector3(-9f, PLAZA_Z - 6f, 3.4f));
         for (int i = 0; i < 3; i++) { Balloons(d, 7f + i * 3.5f, PLAZA_Z - 5.5f); taken.Add(new Vector3(7f + i * 3.5f, PLAZA_Z - 5.5f, 1.4f)); }
         if (index == 3) { BeanGarden(d, 24f, 20.6f); taken.Add(new Vector3(24f, 20.6f, 4.2f)); }
+        if (index == 4)
+        {
+            // Food trucks on the left, a picnic lawn on the right
+            string[] trucks = { "TACOS", "PIZZA", "DONUTS" }, paint = { "Mat_CarBlue", "Mat_Accent_Grocery", "Mat_Accent_Clothing" };
+            for (int i = 0; i < 3; i++) { FoodTruck(d, -39.5f, -6f + i * 10f, trucks[i], paint[i]); taken.Add(new Vector3(-39.5f, -6.6f + i * 10f, 4.4f)); }
+            Picnic(d, 39.5f, 4f); taken.Add(new Vector3(39.5f, 4f, 6.3f));
+        }
         Scatter(d, layout, half, taken, 40 + index);
 
         // Parking on both sides of the entrance path
@@ -204,6 +212,60 @@ public static partial class MallBuilder
         Cyl(t, "Pedestal", trim, 0, .9f, 0, 4f, .5f);
         CoffeeCup(t, "Mat_White", new Vector3(-.15f, 1.15f, 0), 1.25f, 20f);
         for (int i = 0; i < 8; i++) Bean(t, Mathf.Cos(i * .785f) * 2.25f, .72f, Mathf.Sin(i * .785f) * 2.25f, .42f, i * 50f);
+    }
+
+    static void BurgerStatue(Transform p, float x, float z, string trim)
+    {
+        var t = Group(p, "BurgerStatue"); t.localPosition = new Vector3(x, 0, z);
+        var mod = t.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;
+        Cyl(t, "Base", "Mat_Stone", 0, .3f, 0, 5f, .6f);
+        Cyl(t, "Ring", "Mat_Yellow", 0, .66f, 0, 4.4f, .12f);
+        Cyl(t, "Pedestal", trim, 0, .9f, 0, 4f, .5f);
+        Cyl(t, "Plate", "Mat_White", 0, 1.2f, 0, 3.8f, .12f);
+        Burger(t, new Vector3(0, 1.26f, 0), 1.45f);
+        // Flag on a toothpick
+        Cyl(t, "Pick", "Mat_Wood", 0, 4.1f, 0, .1f, 1.6f);
+        Box(t, "Flag", "Mat_Yellow", .48f, 4.6f, 0, .9f, .55f, .05f);
+    }
+
+    static void FoodTruck(Transform p, float x, float z, string label, string mat)
+    {
+        var t = Group(p, "FoodTruck " + label); t.localPosition = new Vector3(x, 0, z);
+        Box(t, "Body", mat, -.3f, 1.55f, 0, 4.6f, 2.1f, 2.2f);
+        Box(t, "Top", "Mat_White", -.3f, 2.68f, 0, 4.7f, .2f, 2.3f);
+        Box(t, "Cab", mat, 2.65f, 1.2f, 0, 1.4f, 1.4f, 2.1f);
+        Box(t, "CabGlass", "Mat_Glass", 2.95f, 1.64f, 0, .85f, .6f, 2.14f);
+        Box(t, "Hatch", "Mat_Dark", -.5f, 1.75f, -1.11f, 2.9f, 1f, .06f);
+        Box(t, "Counter", "Mat_White", -.5f, 1.2f, -1.35f, 3.1f, .1f, .55f);
+        for (int i = 0; i < 6; i++) Box(t, "Awning", i % 2 == 0 ? "Mat_White" : mat, -1.75f + i * .5f, 2.4f, -1.5f, .5f, .07f, .95f, -24f);
+        Box(t, "Board", "Mat_Dark", -.5f, 3.2f, -.75f, 3.3f, .75f, .12f, 20f);
+        Sign(t, label, new Vector3(-.5f, 3.23f, -.84f), 5f, Color.white, 20f, new Vector2(3.1f, .7f));
+        foreach (float wx in new[] { -1.8f, 2.4f })
+            foreach (int s in new[] { -1, 1 })
+                Prim(t, PrimitiveType.Cylinder, "Wheel", "Mat_Dark", new Vector3(wx, .45f, s * 1.02f), new Vector3(.9f, .14f, .9f), new Vector3(90, 0, 0));
+        for (int i = -1; i <= 1; i += 2)
+        {
+            Cyl(t, "Table", "Mat_White", -.5f + i * 1.6f, .75f, -3.3f, 1.1f, .1f);
+            Cyl(t, "TableLeg", "Mat_Dark", -.5f + i * 1.6f, .4f, -3.3f, .12f, .7f);
+        }
+    }
+
+    static void Picnic(Transform p, float x, float z)
+    {
+        var t = Group(p, "Picnic"); t.localPosition = new Vector3(x, 0, z);
+        Cyl(t, "Lawn", "Mat_Lawn", 0, .03f, 0, 11.6f, .06f);
+        string[] cloth = { "Mat_FruitRed", "Mat_CarBlue", "Mat_Yellow" };
+        for (int i = 0; i < 3; i++)
+        {
+            float a = i * 2.094f + .5f;
+            var b = Group(t, "Blanket"); b.localPosition = new Vector3(Mathf.Cos(a) * 3f, 0, Mathf.Sin(a) * 3f); b.localEulerAngles = new Vector3(0, i * 25f - 20f, 0);
+            for (int k = 0; k < 9; k++) Box(b, "Square", k % 2 == 0 ? cloth[i] : "Mat_White", (k % 3 - 1) * .85f, .08f, (k / 3 - 1) * .85f, .85f, .05f, .85f);
+            Box(b, "Basket", "Mat_Wood", -.6f, .32f, .5f, .8f, .45f, .55f);
+            if (i == 0) Burger(b, new Vector3(.45f, .12f, -.2f), .34f);
+            else if (i == 1) Fries(b, new Vector3(.45f, .12f, -.2f), .45f);
+            else Drink(b, new Vector3(.45f, .12f, -.2f), .45f);
+        }
+        Tree(t, 0, 0, 1f);
     }
 
     /// Coffee bean, about one unit long at scale 1.

@@ -59,11 +59,21 @@ public class LevelCompleteUI : MonoBehaviour
         yield return new WaitForSeconds(0.8f);
 
         LevelData level = LevelManager.Instance.Data;
-        txtSubtitle.text = $"Level {level.levelNumber} - {level.levelName}";
+        LevelData[] all = LevelManager.Instance.Catalog.levels;
+        bool upcoming = level.levelNumber < all.Length && all[level.levelNumber].comingSoon;
+        txtSubtitle.text = upcoming ? $"Every open mall is yours! {all[level.levelNumber].levelName} is coming soon."
+            : NextLevel() == null ? "All malls are open. The city is yours!" : $"Level {level.levelNumber} - {level.levelName}";
         txtSatisfaction.text = $"{SatisfactionManager.Instance.Satisfaction:F0}%";
         txtMoneyEarned.text = $"${UIAnim.Money(LevelObjectiveManager.Instance.MoneyEarned)}";
         txtGemReward.text = $"+{GemManager.Instance.LastLevelReward}";
         txtNext.text = NextLevel() != null ? "Next Level" : "City Map";
+        if (NextLevel() == null)
+        {
+            // The big button already opens the map, so the small one would be a duplicate
+            btnMap.gameObject.SetActive(false);
+            var replay = (RectTransform)btnReplay.transform;
+            replay.anchoredPosition = new Vector2(0f, replay.anchoredPosition.y);
+        }
         foreach (var s in stars) s.sprite = starOff;
         panel.SetActive(true);
 
