@@ -23,7 +23,7 @@ public class AdvisorUI : MonoBehaviour
     private IUpgradeTarget _target;
     private string _text;
     private float _timer, _shownFor;
-    private float _explainWish, _quiet;
+    private float _explainWish, _quiet, _gateLine;
 
     void Awake() => tip.onClick.AddListener(Open);
     void OnEnable() { CustomerController.OnWishMissed += HandleMissed; CustomerController.OnWish += HandleWish; }
@@ -73,6 +73,7 @@ public class AdvisorUI : MonoBehaviour
     {
         foreach (var s in ShopController.Built)
             _crowd[s] = Mathf.Lerp(_crowd.GetValueOrDefault(s), s.Waiting, 0.12f);
+        _gateLine = Mathf.Lerp(_gateLine, GateController.Instance.Waiting, 0.12f);
         foreach (var type in _missed.Keys.ToList()) _missed[type] *= 0.97f;     // old wishes fade
     }
 
@@ -110,7 +111,15 @@ public class AdvisorUI : MonoBehaviour
             return;
         }
 
-        // 4. More people want to come than the gate allows
+        // 4. A long line outside
+        if (GateController.Instance.Level < GateController.Instance.MaxLevel && _gateLine > 3f)
+        {
+            _target = GateController.Instance;
+            _text = "There is a long line at the gate. Upgrade it for faster entry.";
+            return;
+        }
+
+        // 5. More people want to come than the gate allows
         var gate = GateController.Instance;
         if (gate.Level < gate.MaxLevel && CustomerSpawner.Demand > gate.Capacity + 1f)
         {

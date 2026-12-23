@@ -208,11 +208,27 @@ public static partial class MallBuilder
         }
         Star(s2, new Vector3(0, 9f, -.2f), 1.9f, 30f);
 
+        // Entry lanes, shown as the gate grows. The right side is the way out
+        var lanes = new List<GameObject>();
+        foreach (float x in GateController.LANE_X)
+        {
+            var lane = Group(g, "Lane"); lane.localPosition = new Vector3(x, 0, GateController.LANE_Z);
+            Box(lane, "Mat", "Mat_Pad", 0, .06f, 0, .95f, .02f, 1.5f);
+            foreach (int s in new[] { -1, 1 })
+            {
+                Box(lane, "Post", trim, s * .62f, .5f, 0, .16f, 1f, .5f);
+                Box(lane, "PostTop", "Mat_Yellow", s * .62f, 1.05f, 0, .22f, .12f, .58f);
+            }
+            lanes.Add(lane.gameObject);
+        }
+        Box(g, "ExitMat", "Mat_LeafLight", 3.2f, .06f, GateController.LANE_Z, 1.9f, .02f, 1.5f);
+        Sign(g, "EXIT", new Vector3(3.2f, .09f, GateController.LANE_Z), 5f, Color.white, 90f, new Vector2(1.8f, .9f));
+
         var col = g.gameObject.AddComponent<BoxCollider>();
         col.center = new Vector3(0, 3.4f, 0); col.size = new Vector3(12.4f, 7f, 1.8f);
         var gate = g.gameObject.AddComponent<GateController>();
         g.gameObject.AddComponent<ShopClickHandler>();
-        Set(gate, "icon", Spr("shop_gate")); Set(gate, "counterText", counter);
+        Set(gate, "icon", Spr("shop_gate")); Set(gate, "counterText", counter); Set(gate, "laneModels", lanes.ToArray());
         Set(gate, "stages", new[] { s1.gameObject, s2.gameObject });
     }
 

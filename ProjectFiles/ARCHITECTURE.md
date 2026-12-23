@@ -335,9 +335,9 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ## 🎯 LevelObjectiveManager ✅
 
 ```csharp
-// LevelData.missions run one after the other; claiming the last one completes the level
+// LevelData.missions: the first two unclaimed ones run together; claiming the last one completes the level
 // Mission types: BuildShops, ShopLevel, ServeCustomers, EarnMoney, GateLevel, Happiness
-// Progress(mission, out now, out goal), CanClaim, Claim()
+// ActiveMission(slot), IsClaimed(i), Progress(mission, out now, out goal), CanClaim(i), Claim(i), ClaimedMask (saved as RunData.claimed)
 // ExpectedShopLevel = 1 + served / LevelData.servedPerExpectation (max 18)
 ```
 
@@ -368,7 +368,7 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ## 🖥️ MissionUI ✅
 
 ```csharp
-// Bar under the top bar: current mission, progress, tap to claim. Window: all missions (MissionRow)
+// Two MissionCards under the top bar: progress, tap to claim. Window: all missions (MissionRow)
 ```
 
 ## 🖥️ UpgradeUI ✅
@@ -376,6 +376,16 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ```csharp
 // Opens on ShopClickHandler (shop or gate). Left/right arrows: all shops, then the gate
 // Gem button jumps to the next milestone level
+```
+
+## ⏱️ Service time ✅
+
+```csharp
+// ShopData.ServiceTimeAt(level), GateController.CheckTime: seconds per visitor
+// CustomerController states ToGate → InLine → AtGate → Strolling; IsBeingServed, ServiceProgress, ServiceSecondsLeft
+// GateController: Join, SpotOf, CallToGate, Leave; LANE_X / LANE_Z are shared with MallBuilder
+// ServiceUI draws one pooled ring per served visitor on screen
+// IUpgradeTarget: StatsAt(level) → 4 Stats with GainTo(next), EarningPerMinute (RateMeter), MaxPerMinuteAt(level)
 ```
 
 ## 💡 AdvisorUI, ReturnUI, SettingsUI ✅

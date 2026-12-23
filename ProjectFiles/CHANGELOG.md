@@ -230,6 +230,16 @@
 - **Vibration** on Android for tips, builds, upgrades and missions
 - Automated runs: 563s / 533s (with 90 min away income) / 524s, 3 stars each. APK V0.1.12 (V0.1.11 lacks the vibration permission)
 
+### Service time, gate line, income per hour, two missions ✅
+
+- **Progress ring:** everyone being served in a shop (green), checked at the gate (blue) or VIP (gold) shows a ring with the seconds left
+- **Service time:** 7.5 s per customer at shop level 1, 3% less per level (4.2 s at level 20)
+- **Gate:** visitors stand in line and get a ticket check before they enter. 6 s at level 1, 10% less per level. 1 lane, then 2 / 3 / 4 lanes at levels 3 / 5 / 10. VIPs skip the line. People going home use the free side
+- **Long lines** (more than 4 s) cost happiness; the advisor tip points at the gate
+- **Upgrade sheet:** four stats with the gain of the next level, plus "Earning now" (measured over 60 s) and "When always busy", each per minute and per hour
+- **Missions:** two run at the same time, as two small cards under the top bar. Old saves are converted
+- Automated runs: Level 1 575s, Level 2 575s (before the gate check went from 3.5 s to 6 s), Level 3 571s, 3 stars each. APK V0.1.13
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_

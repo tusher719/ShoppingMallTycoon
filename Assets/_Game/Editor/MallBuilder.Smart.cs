@@ -6,6 +6,19 @@ using UnityEngine.UI;
 /// Advisor tip, settings window, income while away and daily gift.
 public static partial class MallBuilder
 {
+    /// Rings above everyone who is being served. Below the HUD, so buttons stay readable.
+    static void BuildServiceRings(Transform cv)
+    {
+        var root = Fill(Node(cv, "ServiceRings", C, 0, 0, 0, 0));
+        var ui = root.gameObject.AddComponent<ServiceUI>();
+        var ring = Img(root, "Template", "circle", Navy, C, 0, 0, 70, 70);
+        var fill = Img(ring.transform, "Fill", "circle", Green, C, 0, 0, 62, 62);
+        fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Radial360; fill.fillOrigin = (int)Image.Origin360.Top; fill.fillClockwise = true;
+        var center = Img(ring.transform, "Center", "circle", Color.white, C, 0, 0, 42, 42);
+        Txt(center.transform, "Seconds", "5", 30, Navy, C, 0, 0, 42, 42);
+        Set(ui, "template", ring.rectTransform); Set(ui, "shopColor", Hex("#35D07F")); Set(ui, "gateColor", Hex("#4AA3FF")); Set(ui, "vipColor", Gold);
+    }
+
     static void BuildAdvisor(Transform safe)
     {
         var root = Fill(Node(safe, "Advisor", C, 0, 0, 0, 0));

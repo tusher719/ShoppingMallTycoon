@@ -56,13 +56,13 @@ public class TutorialManager : MonoBehaviour
         _steps = new[]
         {
             new Step { text = "Welcome, boss! An empty mall needs a shop. Build your first one.", arrow = () => Above(buildBar), done = () => ShopController.Built.Count > 0 },
-            new Step { text = "Visitors buy a ticket at the gate, then look for your shop. Wait for the first sale!", arrow = FirstShop, done = () => _paid },
+            new Step { text = "Visitors get a ticket at the gate, then look for your shop. The ring shows the seconds left. Wait for the first sale!", arrow = FirstShop, done = () => _paid },
             new Step { text = "Money! Now tap your shop.", arrow = FirstShop, done = () => _opened },
-            new Step { text = "Upgrade it. A better shop earns more and attracts more visitors.", arrow = () => _sheet.IsOpen ? Above(upgradeButton) : FirstShop(), done = () => _upgraded },
+            new Step { text = "Upgrade it. A better shop earns more, works faster and attracts more visitors.", arrow = () => _sheet.IsOpen ? Above(upgradeButton) : FirstShop(), done = () => _upgraded },
             new Step { text = "At levels 5, 10, 15 and 20 the shop grows and serves more people at once.", arrow = () => null },
-            new Step { text = "The arrows take you to the next shop, and to the gate. The gate limits how many visitors fit in the mall.", arrow = () => _sheet.IsOpen ? Above(nextButton) : null },
+            new Step { text = "The arrows take you to the next shop, and to the gate. Upgrade the gate for faster entry, more lanes and more visitors.", arrow = () => _sheet.IsOpen ? Above(nextButton) : null },
             new Step { text = "Long waits and weak shops make visitors unhappy. Unhappy visitors stay away, so watch this number.", arrow = () => Below(happinessChip) },
-            new Step { text = "This is your mission. Finish it and tap to claim the reward. Good luck!", arrow = () => Below(missionBar) },
+            new Step { text = "These are your missions. Finish one and tap it to claim the reward. Good luck!", arrow = () => Below(missionBar) },
         };
         btnContinue.onClick.AddListener(() => { if (_steps[_step].done == null && _shownFor > 0.5f) NextStep(); });
         btnHelp.onClick.AddListener(Replay);

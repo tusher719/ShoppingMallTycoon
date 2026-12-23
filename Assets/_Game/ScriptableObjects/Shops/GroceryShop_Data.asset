@@ -31,4 +31,6 @@ MonoBehaviour:
   milestoneIncomeBonus: 1.25
   upgradeCostFactor: 0.45
   upgradeCostGrowth: 1.3
+  serviceTime: 7.5
+  serviceTimePerLevel: 0.97
   balanceVersion: 6

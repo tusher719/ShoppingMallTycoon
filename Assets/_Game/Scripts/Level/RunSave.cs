@@ -13,7 +13,8 @@ public class RunSave : MonoBehaviour
     public class RunData
     {
         public float coins, earned, happiness;
-        public int served, mission, gate = 1;
+        public int served, mission, gate = 1;   // mission: how many are claimed
+        public int claimed;                     // which ones, as bits; 0 in saves from before V0.1.13
         public long savedAt;            // unix seconds, for the income while away
         public float salesPerMinute;
         public List<ShopEntry> shops = new();
@@ -46,7 +47,7 @@ public class RunSave : MonoBehaviour
         if (Loaded != null)
         {
             Restoring = true;
-            LevelObjectiveManager.Instance.Restore(Loaded.mission, Loaded.served, Loaded.earned);
+            LevelObjectiveManager.Instance.Restore(Loaded.claimed != 0 ? Loaded.claimed : (1 << Loaded.mission) - 1, Loaded.served, Loaded.earned);
             SatisfactionManager.Instance.Restore(Loaded.happiness);
             GateController.Instance.Restore(Loaded.gate);
             ShopData[] types = LevelManager.Instance.Data.shops;
@@ -87,7 +88,7 @@ public class RunSave : MonoBehaviour
         var data = new RunData
         {
             coins = EconomyManager.Instance.CurrentCoins, earned = goals.MoneyEarned, served = goals.CustomersServed,
-            mission = goals.Index, happiness = SatisfactionManager.Instance.Satisfaction, gate = GateController.Instance.Level,
+            mission = goals.DoneCount, claimed = goals.ClaimedMask, happiness = SatisfactionManager.Instance.Satisfaction, gate = GateController.Instance.Level,
             savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), salesPerMinute = SalesPerMinute
         };
         foreach (var s in ShopController.Built)

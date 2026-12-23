@@ -15,6 +15,7 @@ public class ShopController : MonoBehaviour, IUpgradeTarget
     private readonly List<CustomerController> _queue = new();   // people on chairs, first come first served
     private ShopLook _look;
     private int _extraCounters;
+    private RateMeter _earnings;
 
     /// Every built shop in the current level.
     public static readonly List<ShopController> Built = new();
@@ -37,6 +38,7 @@ public class ShopController : MonoBehaviour, IUpgradeTarget
     public void Build(int level = 1)
     {
         IsBuilt = true;
+        _earnings = new RateMeter();
         Level = Mathf.Clamp(level, 1, ShopData.MAX_LEVEL);
         DisplayName = shopData.NameFor(CountOf(shopData));
         gameObject.name = DisplayName;
@@ -91,12 +93,14 @@ public class ShopController : MonoBehaviour, IUpgradeTarget
     // ── Money ────────────────────────────────────────────────
 
     private static float MallFactor => LevelManager.Instance.GetIncomeMultiplier();
+    public float ServiceTime => shopData.ServiceTimeAt(Level);
     public float SalePrice => shopData.IncomeAt(Level) * MallFactor * IncomeBoost;
 
     public float Sell(float factor)
     {
         float amount = SalePrice * factor;
         EconomyManager.Instance.AddMoney(amount);
+        _earnings.Add(amount);
         OnSale?.Invoke(this, amount);
         return amount;
     }
@@ -109,10 +113,15 @@ public class ShopController : MonoBehaviour, IUpgradeTarget
     public int NextMilestone => ShopData.NextMilestone(Level);
     public float UpgradeCost => shopData.UpgradeCost(Level);
     public Vector3 Focus => transform.position;
-    public string IncomeLabel => "Per customer";
-    public string CapacityLabel => "Served at once";
-    public string IncomeAt(int level) => $"${UIAnim.Money(shopData.IncomeAt(level) * MallFactor)}";
-    public string CapacityAt(int level) => ShopData.Counters(level).ToString();
+    public Stat[] StatsAt(int level) => new[]
+    {
+        new Stat("Per customer", shopData.IncomeAt(level) * MallFactor, Stat.Kind.Money),
+        new Stat("Time each", shopData.ServiceTimeAt(level), Stat.Kind.Seconds),
+        new Stat("At once", ShopData.Counters(level), Stat.Kind.Count),
+        new Stat("Chairs", ShopData.Seats(level), Stat.Kind.Count)
+    };
+    public float EarningPerMinute => _earnings?.PerMinute ?? 0f;
+    public float MaxPerMinuteAt(int level) => shopData.IncomeAt(level) * MallFactor * ShopData.Counters(level) * 60f / shopData.ServiceTimeAt(level);
     public string MilestoneHint => ShopData.Stage(Level) switch
     {
         0 => "Garden front, +1 customer",

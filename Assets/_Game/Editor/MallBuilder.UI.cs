@@ -84,6 +84,7 @@ public static partial class MallBuilder
         Img(bubble.transform, "Wish", "shop_grocery", Color.white, C, 0, 7, 46, 46);
         Set(em, "template", bubble); Set(em, "wish", Spr("emote_wish"));
         Set(em, "happy", Spr("emote_happy")); Set(em, "angry", Spr("emote_angry")); Set(em, "vip", Spr("emote_vip")); Set(em, "waiting", Spr("emote_wait"));
+        BuildServiceRings(cv);
         var tips = Fill(Node(cv, "Tips", C, 0, 0, 0, 0));   // below the HUD, so buttons always win the tap
 
         var safe = SafeArea(cv);
@@ -218,7 +219,7 @@ public static partial class MallBuilder
     {
         var root = Fill(Node(safe, "UpgradePanel", C, 0, 0, 0, 0));
         var ui = root.gameObject.AddComponent<UpgradeUI>();
-        var sheet = Dock(Img(root, "Sheet", "panel", Color.white, B, 0, 0, 0, 0, true), 0, 20, 20, 20, 610);
+        var sheet = Dock(Img(root, "Sheet", "panel", Color.white, B, 0, 0, 0, 0, true), 0, 20, 20, 20, 800);
         sheet.gameObject.AddComponent<UIPop>();
         Set(sheet.GetComponent<UIPop>(), "from", 0.92f);
         var s = sheet.transform;
@@ -242,19 +243,32 @@ public static partial class MallBuilder
         Img(close.transform, "Icon", "ic_close", Color.white, C, 0, 6, 54, 54);
         Set(ui, "btnClose", close);
 
-        TextMeshProUGUI Stat(string n, string icon, Color c, string field, float anchorL)
+        // Four small stat boxes; the green line is what the next level changes
+        var labels = new TextMeshProUGUI[4]; var values = new TextMeshProUGUI[4]; var gains = new TextMeshProUGUI[4];
+        for (int i = 0; i < 4; i++)
         {
-            var box = Img(s, n, "panel", Light, C, 0, 0, 0, 0);
-            var rt = box.rectTransform;
-            rt.anchorMin = new Vector2(anchorL, 1); rt.anchorMax = new Vector2(anchorL + .5f, 1); rt.pivot = new Vector2(.5f, 1);
-            rt.offsetMin = new Vector2(anchorL == 0 ? 36 : 10, -392); rt.offsetMax = new Vector2(anchorL == 0 ? -10 : -36, -242);
-            var ic = Img(box.transform, "Icon", icon, c, L, 26, 0, 78, 78);
-            if (icon == null) ic.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(G + "Art/CoinFly.png");
-            Set(ui, field, Txt(box.transform, "Caption", "Caption", 27, Muted, L, 124, 30, 330, 40, AL, false));
-            return Txt(box.transform, "Value", "$20", 42, Navy, L, 124, -20, 330, 56, AL);
+            var box = Img(s, "Stat" + i, "panel", Light, C, 0, 0, 0, 0).rectTransform;
+            box.anchorMin = new Vector2(i * .25f, 1); box.anchorMax = new Vector2((i + 1) * .25f, 1); box.pivot = new Vector2(.5f, 1);
+            box.offsetMin = new Vector2(i == 0 ? 32 : 11, -408); box.offsetMax = new Vector2(i == 3 ? -32 : -11, -240);
+            labels[i] = Txt(box, "Caption", "Per customer", 26, Muted, T, 0, -12, 210, 36, TextAlignmentOptions.Center);
+            values[i] = Txt(box, "Value", "$20", 46, Navy, T, 0, -50, 210, 58, TextAlignmentOptions.Center);
+            gains[i] = Txt(box, "Gain", "+$4", 32, Green, T, 0, -112, 210, 42, TextAlignmentOptions.Center);
         }
-        Set(ui, "txtIncome", Stat("Income", null, Color.white, "txtIncomeLabel", 0));
-        Set(ui, "txtCapacity", Stat("Capacity", "ic_people", Blue, "txtCapacityLabel", .5f));
+        Set(ui, "txtStatLabels", labels); Set(ui, "txtStatValues", values); Set(ui, "txtStatGains", gains);
+
+        // Income: measured on the left, possible on the right
+        var strip = Dock(Img(s, "IncomeStrip", "panel", Hex("#E4F7EC"), T, 0, 0, 0, 0), 1, 32, 32, -428, 168);
+        void Side(string n, string caption, float left, string minute, string hour)
+        {
+            var half = Fill(Node(strip.transform, n, C, 0, 0, 0, 0));
+            half.anchorMin = new Vector2(left, 0); half.anchorMax = new Vector2(left + .5f, 1);
+            Txt(half, "Caption", caption, 28, Muted, T, 0, -12, 430, 38, TextAlignmentOptions.Center);
+            Set(ui, minute, Txt(half, "Minute", "$0/min", 42, Navy, T, 0, -52, 440, 54, TextAlignmentOptions.Center));
+            Set(ui, hour, Txt(half, "Hour", "$0/hr", 32, Muted, T, 0, -110, 430, 42, TextAlignmentOptions.Center));
+        }
+        Side("Now", "Earning now", 0, "txtNowMinute", "txtNowHour");
+        Side("Most", "When always busy", .5f, "txtMaxMinute", "txtMaxHour");
+        Img(strip.transform, "Line", null, Hex("#BFE5CF"), C, 0, 0, 3, 120);
 
         var row = Dock(Node(s, "Buttons", B, 0, 0, 0, 0), 0, 36, 36, 36, 144);
         var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -278,17 +292,23 @@ public static partial class MallBuilder
         var root = Fill(Node(cv, "MissionPanel", C, 0, 0, 0, 0));
         var ui = root.gameObject.AddComponent<MissionUI>();
 
-        // Current mission, always visible under the top bar
-        var bar = Btn(safe, "MissionBar", "panel", TL, 20, -222, 880, 112);
-        bar.transform.SetSiblingIndex(safe.Find("HUD").GetSiblingIndex() + 1);
-        var ib = Img(bar.transform, "IconBack", "circle", Blue, L, 14, 0, 84, 84);
-        Set(ui, "barIcon", Img(ib.transform, "Icon", "ic_mission", Color.white, C, 0, 0, 48, 48));
-        Set(ui, "txtBarTitle", Txt(bar.transform, "Title", "Mission", 34, Navy, L, 116, 24, 540, 46, AL));
-        Set(ui, "barProgress", Bar(bar.transform, "Bar", Hex("#D3DCF2"), Green, L, 116, -26, 370, 26));
-        Set(ui, "txtBarProgress", Txt(bar.transform, "Progress", "0 / 3", 28, Muted, L, 502, -26, 170, 38, AL));
-        var reward = Img(bar.transform, "Reward", "btn_gold", Color.white, R, -14, 0, 190, 84);
-        Set(ui, "txtBarReward", Fill(Txt(reward.transform, "Label", "$100", 34, Color.white, C, 0, 0, 0, 0), 12, 12, 12, 4));
-        Set(ui, "btnBar", bar); Set(ui, "barBack", bar.GetComponent<Image>());
+        // The two running missions, side by side under the top bar
+        var bar = Node(safe, "MissionBar", TL, 20, -220, 880, 92);
+        bar.SetSiblingIndex(safe.Find("HUD").GetSiblingIndex() + 1);
+        var cards = new MissionCard[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var b = Btn(bar, "MissionCard" + i, "panel", TL, i * 445, 0, 435, 92);
+            var mc = b.gameObject.AddComponent<MissionCard>();
+            var ib = Img(b.transform, "IconBack", "circle", Blue, L, 12, 0, 64, 64);
+            Set(mc, "icon", Img(ib.transform, "Icon", "ic_mission", Color.white, C, 0, 0, 38, 38));
+            Set(mc, "txtTitle", Txt(b.transform, "Title", "Mission", 28, Navy, L, 88, 18, 332, 38, AL));
+            Set(mc, "bar", Bar(b.transform, "Bar", Hex("#D3DCF2"), Green, L, 88, -20, 190, 20));
+            Set(mc, "txtProgress", Txt(b.transform, "Progress", "0/3", 26, Muted, R, -16, -20, 132, 36, TextAlignmentOptions.Right));
+            Set(mc, "button", b); Set(mc, "back", b.GetComponent<Image>());
+            cards[i] = mc;
+        }
+        Set(ui, "cards", cards);
 
         var card = Modal(root, "Window", "Missions", 1360, out var window, out var close);
         var view = Fill(Img(card, "ScrollView", null, new Color(1, 1, 1, 0), C, 0, 0, 0, 0, true), 34, 40, 34, 110);

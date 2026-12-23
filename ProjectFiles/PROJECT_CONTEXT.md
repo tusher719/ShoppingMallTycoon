@@ -49,7 +49,8 @@
 - `EconomyManager`: AddMoney, SpendMoney, OnMoneyChanged, OnMoneyAdded, starting coins 500
 - `ShopData`: 20 levels, milestones at 5/10/15/20 (new look, +1 counter), each shop has its own name
 - Shops earn only when a customer pays; no passive income
-- `GateController`: ticket price and visitor limit, 10 levels
+- `GateController`: line, ticket check time, 1–4 entry lanes, ticket price and visitor limit, 10 levels
+- `ServiceUI`: progress ring with seconds above every served visitor
 - `RunSave`: keeps the unfinished level (`save_run_X`)
   - ⚠️ `public ShopData Data => shopData;` — always use property
 - `BuildUI`: BuildPanel + LevelData.maxShops
@@ -74,13 +75,13 @@
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
 
-- `LevelObjectiveManager`: missions in LevelData, one after the other; the last claim completes the level
+- `LevelObjectiveManager`: missions in LevelData, two at a time; the last claim completes the level
 - `SatisfactionManager`: running average of visit ratings (waiting time, shop level against expectation)
 - `LevelManager`: star calc (≥80%→3★, ≥50%→2★, else 1★)
   - GetIncomeMultiplier(): Mathf.Pow(1.2f, currentLevelIndex)
   - Saves: save_stars_X, save_level
   - Event: OnLevelComplete(int stars)
-- `MissionUI`: current mission under the top bar + missions window
+- `MissionUI`: two mission cards under the top bar + missions window
 - `LevelCompletePanel`: "Level Complete!" + "Stars: X/3" (Center, starts inactive)
 
 ## ✅ Phase 7 (partial) — Steps 37–39 DONE
@@ -88,7 +89,7 @@
 - `GridManager`: plots along the streets
 - Shop upgrade: 20 levels
 - `ShopClickHandler`: Physics.RaycastAll on ShopBody
-- `UpgradeUI`: one sheet for shops and gate, left/right arrows
+- `UpgradeUI`: one sheet for shops and gate: 4 stats, income per min and hour, left/right arrows
 - `HUDManager`: TopBar left box — Coins, +X/min, Shops, Customers
   - Income rate: real earnings of the last 30s
 

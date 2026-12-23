@@ -39,7 +39,7 @@ public class LevelData : ScriptableObject
     public ShopData[] shops;
     public int maxShops = 3;
 
-    [Header("Missions, one after the other")]
+    [Header("Missions, two run at the same time")]
     public Mission[] missions;
 
     [Header("Visitors")]

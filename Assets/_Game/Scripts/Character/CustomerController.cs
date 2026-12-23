@@ -7,13 +7,11 @@ using Random = UnityEngine.Random;
 
 public class CustomerController : CharacterBase
 {
-    private const float SHOPPING_TIME = 5.5f;
-
-    public enum CustomerState { Strolling, Walking, ToChair, OnChair, Moving, Shopping, Paying, Leaving, ToRide, WaitingForRide, Boarding }
+    public enum CustomerState { ToGate, InLine, AtGate, Strolling, Walking, ToChair, OnChair, Moving, Shopping, Paying, Leaving, ToRide, WaitingForRide, Boarding }
     public enum Emote { Happy, Angry, Vip, Waiting }
 
     [Header("Settings")]
-    public float payingDuration = 1f;
+    public float payingDuration = 1f;                   // last part of the service time
     [SerializeField] private float patience = 28f;      // seconds of walking around without finding room
     [SerializeField] private float chairPatience = 20f; // seconds on a waiting chair
     [SerializeField] private float vipMultiplier = 5f;
@@ -35,6 +33,17 @@ public class CustomerController : CharacterBase
     public static event Action<ShopData> OnWishMissed;      // that type does not exist in the mall yet
 
     public bool IsVip { get; private set; }
+
+    // ── Progress ring ────────────────────────────────────────
+
+    public bool IsAtGate => _state == CustomerState.AtGate;
+    public bool IsBeingServed => _serviceTotal > 0f;
+    public float ServiceSecondsLeft => Mathf.Max(0f, _timer + (_state == CustomerState.Shopping ? payingDuration : 0f));
+    public float ServiceProgress => 1f - Mathf.Clamp01(ServiceSecondsLeft / _serviceTotal);
+
+    private float _serviceTotal;                        // 0 while nobody serves this visitor
+    private Vector3 _gateSpot;
+    private Vector3? _afterExit;                        // where to go once outside the gate
 
     private CustomerState _state;
     private ShopController _shop;
@@ -84,7 +93,8 @@ public class CustomerController : CharacterBase
         _look = GetComponent<CustomerLook>();
         _baseSpeed = agent.speed * Random.Range(0.9f, 1.15f);
         _patienceLeft = patience;
-        StrollSomewhere();
+        if (_hasTicket) StrollSomewhere();
+        else GoToGate();
     }
 
     void OnEnable() => Active.Add(this);
@@ -93,6 +103,7 @@ public class CustomerController : CharacterBase
     {
         Active.Remove(this);
         ReleaseShop();
+        if (GateController.Instance != null) GateController.Instance.Leave(this);
         StopCounting();
         if (_state == CustomerState.WaitingForRide && RideManager.Instance != null) RideManager.Instance.StopWaiting(_bay);
     }
@@ -101,14 +112,11 @@ public class CustomerController : CharacterBase
     {
         bool inside = StreetNetwork.Instance.IsInside(transform.position);
         agent.speed = _baseSpeed * SpeedMultiplier * (inside ? 1f : outsideHurry);
-        if (inside && !_hasTicket)
-        {
-            _hasTicket = true;
-            GateController.Instance.SellTicket(this);
-            MakeWish();
-        }
         switch (_state)
         {
+            case CustomerState.ToGate: HandleToGate(); break;
+            case CustomerState.InLine: HandleInLine(); break;
+            case CustomerState.AtGate: HandleAtGate(); break;
             case CustomerState.ToChair: HandleToChair(); break;
             case CustomerState.OnChair: HandleOnChair(); break;
             case CustomerState.Strolling: HandleStrolling(inside); break;
@@ -119,6 +127,65 @@ public class CustomerController : CharacterBase
             case CustomerState.ToRide: HandleToRide(); break;
             case CustomerState.WaitingForRide: HandleWaitingForRide(); break;
         }
+    }
+
+    // ── Gate: stand in line, show the ticket, walk in ────────
+
+    private void GoToGate()
+    {
+        _state = CustomerState.ToGate;
+        MoveTo(GateController.Instance.ArrivalPoint);
+        PlayAnim("Walk");
+    }
+
+    private void HandleToGate()
+    {
+        if (!Near(3f)) return;
+        _state = CustomerState.InLine;
+        _gateSpot = Vector3.zero;
+        _timer = 4f;            // a short line is fine, a long one costs happiness
+        GateController.Instance.Join(this);
+    }
+
+    private void HandleInLine()
+    {
+        _timer -= Time.deltaTime;
+        if (_timer <= 0f) _waited += Time.deltaTime * 0.5f;
+        Vector3 spot = GateController.Instance.SpotOf(this);
+        if ((spot - _gateSpot).sqrMagnitude < 0.01f) return;
+        _gateSpot = spot;
+        MoveTo(spot);
+    }
+
+    /// The gate has a free lane for this visitor.
+    public void CallToGate(Vector3 lane)
+    {
+        _state = CustomerState.AtGate;
+        _serviceTotal = 0f;
+        _timer = 4f;            // in a crowd the exact spot may be out of reach
+        MoveTo(lane);
+    }
+
+    private void HandleAtGate()
+    {
+        _timer -= Time.deltaTime * SpeedMultiplier;
+        if (_serviceTotal <= 0f)
+        {
+            if (!Near(0.6f) && _timer > 0f) return;
+            StopMoving();
+            PlayAnim("Pay");
+            _timer = _serviceTotal = GateController.Instance.CheckTime;
+            return;
+        }
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.identity, Time.deltaTime * 6f);
+        if (_timer > 0f) return;
+
+        _serviceTotal = 0f;
+        _hasTicket = true;
+        GateController.Instance.SellTicket(this);
+        GateController.Instance.Leave(this);
+        MakeWish();
+        StrollSomewhere();
     }
 
     // ── Strolling: look around until a shop has room ─────────
@@ -311,7 +378,8 @@ public class CustomerController : CharacterBase
     {
         if (!HasReachedDestination()) return;
         PlayAnim("Browse");
-        _timer = SHOPPING_TIME;
+        _serviceTotal = Mathf.Max(_shop.ServiceTime, payingDuration + 0.5f);
+        _timer = _serviceTotal - payingDuration;
         _state = CustomerState.Shopping;
     }
 
@@ -329,6 +397,8 @@ public class CustomerController : CharacterBase
     {
         _timer -= Time.deltaTime * SpeedMultiplier;
         if (_timer > 0f) return;
+
+        _serviceTotal = 0f;
 
         // Long waits and shops below what a famous mall should offer cost happiness
         int missing = Mathf.Max(0, LevelObjectiveManager.Instance.ExpectedShopLevel - _shop.Level);
@@ -372,7 +442,7 @@ public class CustomerController : CharacterBase
         {
             _state = CustomerState.ToRide;
             _bay = RideManager.Instance.RandomBay();
-            MoveTo(RideManager.Instance.WaitPoint(_bay));
+            MoveOut(RideManager.Instance.WaitPoint(_bay));
         }
         else WalkHome();
     }
@@ -380,7 +450,24 @@ public class CustomerController : CharacterBase
     private void WalkHome()
     {
         _state = CustomerState.Leaving;
-        MoveTo(StreetNetwork.Instance.RandomSidewalkEnd());
+        MoveOut(StreetNetwork.Instance.RandomSidewalkEnd());
+    }
+
+    /// People inside leave through the free side of the gate, past the line.
+    private void MoveOut(Vector3 target)
+    {
+        bool inside = StreetNetwork.Instance.IsInside(transform.position);
+        _afterExit = inside ? target : null;
+        MoveTo(inside ? GateController.Instance.ExitPoint : target);
+    }
+
+    private bool StillGoingOut()
+    {
+        if (!_afterExit.HasValue) return false;
+        if (!Near(1.5f)) return true;
+        MoveTo(_afterExit.Value);
+        _afterExit = null;
+        return true;
     }
 
     private void StopCounting()
@@ -392,12 +479,12 @@ public class CustomerController : CharacterBase
 
     private void HandleLeaving()
     {
-        if (Near(1f)) Destroy(gameObject);
+        if (!StillGoingOut() && Near(1f)) Destroy(gameObject);
     }
 
     private void HandleToRide()
     {
-        if (!Near(1f)) return;
+        if (StillGoingOut() || !Near(1f)) return;
         StopMoving();
         PlayAnim("Browse");
         _timer = 15f;

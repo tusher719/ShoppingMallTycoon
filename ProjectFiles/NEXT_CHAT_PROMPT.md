@@ -30,7 +30,8 @@ Gender + Age selection, StoryUI + TutorialManager (story and guide)
 - EconomyManager.cs — AddMoney, SpendMoney, OnMoneyChanged, OnMoneyAdded, starting coins 500
 - `ShopData`: 20 levels, milestones at 5/10/15/20 (new look, +1 counter), each shop has its own name
 - Shops earn only when a customer pays; no passive income
-- `GateController`: ticket price and visitor limit, 10 levels
+- `GateController`: line, ticket check time, 1–4 entry lanes, ticket price and visitor limit, 10 levels
+- `ServiceUI`: progress ring with seconds above every served visitor
 - `RunSave`: keeps the unfinished level (`save_run_X`)
   - ⚠️ ShopController: `public ShopData Data => shopData;` — always use property
 - BuildUI.cs — LevelData.maxShops, "Max" button when full
@@ -54,11 +55,11 @@ Gender + Age selection, StoryUI + TutorialManager (story and guide)
 
 ### Phase 6 — Objectives & Level ✅
 
-- LevelObjectiveManager: missions in LevelData, one after the other; the last claim completes the level
+- LevelObjectiveManager: missions in LevelData, two at a time; the last claim completes the level
 - SatisfactionManager: running average of visit ratings
 - LevelManager: star calc (≥80%→3★, ≥50%→2★, else 1★)
   - GetIncomeMultiplier(): Mathf.Pow(1.2f, currentLevelIndex) — wired to CustomerController
-- MissionUI: current mission under the top bar + missions window
+- MissionUI: two mission cards under the top bar + missions window
 - LevelCompletePanel: "Level Complete!" + "Stars: X/3" (Center)
 
 ### Phase 7 (Steps 37–39) ✅
@@ -66,7 +67,7 @@ Gender + Age selection, StoryUI + TutorialManager (story and guide)
 - GridManager: plots along the streets
 - ShopController: 20 levels, milestones at 5/10/15/20
 - ShopClickHandler: Physics.RaycastAll on ShopBody (Orthographic camera fix)
-- UpgradeUI: one sheet for shops and gate, left/right arrows
+- UpgradeUI: one sheet for shops and gate: 4 stats, income per min and hour, left/right arrows
 - HUDManager: TopBar left box — Coins, +X/min, Shops, Customers
   - Income rate: real earnings of the last 30s
 

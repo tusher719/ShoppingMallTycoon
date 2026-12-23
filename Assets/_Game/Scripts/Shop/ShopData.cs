@@ -27,6 +27,10 @@ public class ShopData : ScriptableObject
     [Tooltip("First upgrade, as a share of baseCost")]
     public float upgradeCostFactor = 0.45f;
     public float upgradeCostGrowth = 1.3f;
+    [Tooltip("Seconds one customer needs at level 1")]
+    public float serviceTime = 7.5f;
+    [Tooltip("Each level multiplies the time by this")]
+    public float serviceTimePerLevel = 0.97f;
     [HideInInspector] public int balanceVersion;
 
     public static int Stage(int level) => level / MILESTONE;                    // 0-4
@@ -35,6 +39,7 @@ public class ShopData : ScriptableObject
     public static int Seats(int level) => 2 + Stage(level) / 2;                 // waiting chairs
 
     public float IncomeAt(int level) => baseIncome * (1f + incomePerLevel * (level - 1)) * Mathf.Pow(milestoneIncomeBonus, Stage(level));
+    public float ServiceTimeAt(int level) => serviceTime * Mathf.Pow(serviceTimePerLevel, level - 1);
     public float UpgradeCost(int level) => Mathf.Round(baseCost * upgradeCostFactor * Mathf.Pow(upgradeCostGrowth, level - 1));
     public float BuildCost(int alreadyBuilt) => Mathf.Round(baseCost * Mathf.Pow(buildCostGrowth, alreadyBuilt) / 10f) * 10f;
     public string NameFor(int number) => names == null || names.Length == 0 ? $"{shopName} {number + 1}"

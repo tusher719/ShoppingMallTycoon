@@ -118,6 +118,7 @@
 | 43F | Shop levels, gate, mission chain | ✅     | `gameplay: add shop levels, gate and missions`                           |
 | 43G | Story, guide, level save         | ✅     | `ui: add story, guide and level save`                                    |
 | 43H | Wishes, advisor, away income, daily gift | ✅ | `gameplay: add wishes, advisor and return rewards`                   |
+| 43I | Service rings, gate line, income/hr, two missions | ✅ | `feat: add service progress rings, gate line, income per hour and two missions` |
 
 ---
 

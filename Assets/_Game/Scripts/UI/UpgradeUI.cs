@@ -21,10 +21,17 @@ public class UpgradeUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtLevel;
     [SerializeField] private UIProgressBar milestoneBar;
     [SerializeField] private TextMeshProUGUI txtMilestone;
-    [SerializeField] private TextMeshProUGUI txtIncomeLabel;
-    [SerializeField] private TextMeshProUGUI txtIncome;
-    [SerializeField] private TextMeshProUGUI txtCapacityLabel;
-    [SerializeField] private TextMeshProUGUI txtCapacity;
+
+    [Header("Four stats: name, value, change with the next level")]
+    [SerializeField] private TextMeshProUGUI[] txtStatLabels;
+    [SerializeField] private TextMeshProUGUI[] txtStatValues;
+    [SerializeField] private TextMeshProUGUI[] txtStatGains;
+
+    [Header("Income")]
+    [SerializeField] private TextMeshProUGUI txtNowMinute;
+    [SerializeField] private TextMeshProUGUI txtNowHour;
+    [SerializeField] private TextMeshProUGUI txtMaxMinute;
+    [SerializeField] private TextMeshProUGUI txtMaxHour;
 
     [Header("Buttons")]
     [SerializeField] private Button btnUpgrade;
@@ -41,6 +48,7 @@ public class UpgradeUI : MonoBehaviour
     private const string NEXT_COLOR = "#1FA85B";
     private IUpgradeTarget _target;
     private CameraInputHandler _camera;
+    private float _timer;
 
     public static event Action OnOpened;
     public bool IsOpen => sheet.activeSelf;
@@ -54,6 +62,15 @@ public class UpgradeUI : MonoBehaviour
         btnPrevious.onClick.AddListener(() => Step(-1));
         btnNext.onClick.AddListener(() => Step(1));
         sheet.SetActive(false);
+    }
+
+    void Update()
+    {
+        // The measured income changes without any event
+        _timer -= Time.unscaledDeltaTime;
+        if (_timer > 0f || _target == null) return;
+        _timer = 0.5f;
+        ShowEarnings();
     }
 
     void OnEnable()
@@ -110,10 +127,18 @@ public class UpgradeUI : MonoBehaviour
         float start = _target.NextMilestone - 5;
         milestoneBar.Set(canUpgrade ? (level - start) / 5f : 1f, instant);
 
-        txtIncomeLabel.text = _target.IncomeLabel;
-        txtCapacityLabel.text = _target.CapacityLabel;
-        txtIncome.text = WithNext(_target.IncomeAt, level, canUpgrade);
-        txtCapacity.text = WithNext(_target.CapacityAt, level, canUpgrade);
+        Stat[] now = _target.StatsAt(level), next = _target.StatsAt(canUpgrade ? level + 1 : level);
+        for (int i = 0; i < now.Length; i++)
+        {
+            txtStatLabels[i].text = now[i].label;
+            txtStatValues[i].text = now[i].Text;
+            txtStatGains[i].text = now[i].GainTo(next[i]);
+        }
+        float most = _target.MaxPerMinuteAt(level);
+        string gain = canUpgrade ? $" <color={NEXT_COLOR}>+${UIAnim.Money(_target.MaxPerMinuteAt(level + 1) - most)}</color>" : "";
+        txtMaxMinute.text = $"${UIAnim.Money(most)}/min{gain}";
+        txtMaxHour.text = $"${UIAnim.Money(most * 60f)}/hr";
+        ShowEarnings();
 
         float cost = _target.UpgradeCost;
         bool canAfford = canUpgrade && EconomyManager.Instance.CurrentCoins >= cost;
@@ -129,11 +154,11 @@ public class UpgradeUI : MonoBehaviour
         txtInstantLevel.text = $"Jump to Lv {_target.NextMilestone}";
     }
 
-    private static string WithNext(Func<int, string> at, int level, bool canUpgrade)
+    private void ShowEarnings()
     {
-        string now = at(level);
-        string next = canUpgrade ? at(level + 1) : now;
-        return next == now ? now : $"{now} <color={NEXT_COLOR}>> {next}</color>";
+        float now = _target.EarningPerMinute;
+        txtNowMinute.text = $"${UIAnim.Money(now)}/min";
+        txtNowHour.text = $"${UIAnim.Money(now * 60f)}/hr";
     }
 
     private void HandleMoneyChanged(float coins) => RefreshUI();

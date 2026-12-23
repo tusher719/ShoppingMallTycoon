@@ -5,19 +5,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// Current mission under the top bar, plus a window that lists all missions of the level.
+/// The two running missions under the top bar, plus a window that lists all missions of the level.
 public class MissionUI : MonoBehaviour
 {
-    [Header("Bar on the main screen")]
-    [SerializeField] private Button btnBar;
-    [SerializeField] private Image barBack;
-    [SerializeField] private Color barNormal = Color.white;
-    [SerializeField] private Color barClaim = new Color(1f, 0.93f, 0.62f);
-    [SerializeField] private Image barIcon;
-    [SerializeField] private TextMeshProUGUI txtBarTitle;
-    [SerializeField] private TextMeshProUGUI txtBarProgress;
-    [SerializeField] private UIProgressBar barProgress;
-    [SerializeField] private TextMeshProUGUI txtBarReward;
+    [Header("Small cards on the main screen")]
+    [SerializeField] private MissionCard[] cards;
 
     [Header("Window")]
     [SerializeField] private GameObject window;
@@ -45,14 +37,16 @@ public class MissionUI : MonoBehaviour
     {
         btnOpen.onClick.AddListener(Open);
         btnClose.onClick.AddListener(() => window.SetActive(false));
-        btnBar.onClick.AddListener(() => { if (Goals.CanClaim) Claim(btnBar.transform.position); else Open(); });
+        foreach (var card in cards)
+            card.Setup(c => { if (Goals.CanClaim(c.Index)) Claim(c.Index, c.transform.position); else Open(); });
 
         rowTemplate.gameObject.SetActive(false);
         for (int i = 0; i < Goals.Missions.Length; i++)
         {
+            int index = i;
             MissionRow row = Instantiate(rowTemplate, content);
             row.gameObject.SetActive(true);
-            row.Setup(Goals.Missions[i], icons[(int)Goals.Missions[i].type], () => Claim(row.transform.position));
+            row.Setup(Goals.Missions[i], icons[(int)Goals.Missions[i].type], () => Claim(index, row.transform.position));
             _rows.Add(row);
         }
         window.SetActive(false);
@@ -71,44 +65,37 @@ public class MissionUI : MonoBehaviour
     {
         window.SetActive(true);
         Refresh();
-        // Scroll the current mission into view
+        // Scroll the first running mission into view
         Canvas.ForceUpdateCanvases();
         float hidden = Mathf.Max(0f, content.rect.height - ((RectTransform)content.parent).rect.height);
-        float y = Goals.IsComplete ? hidden : -((RectTransform)_rows[Goals.Index].transform).anchoredPosition.y - 200f;
+        float y = Goals.IsComplete ? hidden : -((RectTransform)_rows[Goals.ActiveMission(0)].transform).anchoredPosition.y - 200f;
         content.anchoredPosition = new Vector2(0f, Mathf.Clamp(y, 0f, hidden));
     }
 
     private void Refresh()
     {
-        bool claim = Goals.CanClaim;
-        claimBadge.SetActive(claim);
-        txtSummary.text = $"{Goals.Index}/{Goals.Missions.Length}";
-        btnBar.gameObject.SetActive(!Goals.IsComplete);
-
-        if (!Goals.IsComplete)
+        claimBadge.SetActive(Goals.AnyClaim);
+        txtSummary.text = $"{Goals.DoneCount}/{Goals.Missions.Length}";
+        for (int slot = 0; slot < cards.Length; slot++)
         {
-            Mission m = Goals.Current;
-            Goals.Progress(m, out float now, out float goal);
-            barBack.color = claim ? barClaim : barNormal;
-            barIcon.sprite = icons[(int)m.type];
-            txtBarTitle.text = m.Title;
-            txtBarProgress.text = $"{UIAnim.Money(now)} / {UIAnim.Money(goal)}";
-            barProgress.Set(goal > 0f ? now / goal : 1f);
-            txtBarReward.text = claim ? "Claim!" : $"${UIAnim.Money(m.rewardCoins)}";
-            btnBar.transform.localScale = Vector3.one * (claim ? 1f + Mathf.PingPong(Time.unscaledTime * 0.1f, 0.03f) : 1f);
+            int i = Goals.ActiveMission(slot);
+            if (i < 0) { cards[slot].Hide(); continue; }
+            Mission m = Goals.Missions[i];
+            Goals.Progress(m, out float value, out float target);
+            cards[slot].Show(i, m, icons[(int)m.type], value, target);
         }
 
         if (!window.activeSelf) return;
         for (int i = 0; i < _rows.Count; i++)
         {
             Goals.Progress(Goals.Missions[i], out float now, out float goal);
-            _rows[i].Show(i < Goals.Index, i == Goals.Index, now, goal);
+            _rows[i].Show(Goals.IsClaimed(i), Goals.IsActive(i), now, goal);
         }
     }
 
-    private void Claim(Vector3 from)
+    private void Claim(int index, Vector3 from)
     {
-        if (!Goals.Claim()) return;
+        if (!Goals.Claim(index)) return;
         Refresh();
         if (Goals.IsComplete) window.SetActive(false);
         for (int i = 0; i < 6; i++) StartCoroutine(CoinFlyAnim(from, i * 0.06f));
