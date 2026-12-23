@@ -16,13 +16,86 @@ MonoBehaviour:
   levelName: Fashion Corner
   sceneName: Level_02
   comingSoon: 0
-  startingCoins: 500
+  startingCoins: 300
   shops:
   - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
   - {fileID: 11400000, guid: f2e2fba367ba202419f03df09d91f7c9, type: 2}
   maxShops: 9
-  targetShopsBuilt: 8
-  targetCustomersServed: 140
-  targetMoneyEarned: 40000
-  spawnInterval: 1.5
-  maxCustomers: 18
+  missions:
+  - type: 0
+    target: 2
+    shops: 1
+    rewardCoins: 150
+    rewardGems: 0
+  - type: 1
+    target: 5
+    shops: 1
+    rewardCoins: 200
+    rewardGems: 0
+  - type: 2
+    target: 40
+    shops: 1
+    rewardCoins: 300
+    rewardGems: 0
+  - type: 0
+    target: 4
+    shops: 1
+    rewardCoins: 500
+    rewardGems: 0
+  - type: 4
+    target: 4
+    shops: 1
+    rewardCoins: 600
+    rewardGems: 0
+  - type: 1
+    target: 10
+    shops: 2
+    rewardCoins: 800
+    rewardGems: 5
+  - type: 0
+    target: 6
+    shops: 1
+    rewardCoins: 1000
+    rewardGems: 0
+  - type: 5
+    target: 78
+    shops: 1
+    rewardCoins: 1000
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 1
+    rewardCoins: 2000
+    rewardGems: 10
+  - type: 2
+    target: 400
+    shops: 1
+    rewardCoins: 2500
+    rewardGems: 0
+  - type: 0
+    target: 9
+    shops: 1
+    rewardCoins: 3000
+    rewardGems: 0
+  - type: 4
+    target: 8
+    shops: 1
+    rewardCoins: 3000
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 5
+    rewardCoins: 5000
+    rewardGems: 10
+  - type: 1
+    target: 20
+    shops: 4
+    rewardCoins: 10000
+    rewardGems: 15
+  spawnInterval: 2.5
+  maxCustomers: 36
+  gateStartCapacity: 6
+  gateUpgradeCost: 150
+  ticketPrice: 6
+  servedPerExpectation: 16
+  balanceVersion: 5

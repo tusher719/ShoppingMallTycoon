@@ -38,9 +38,16 @@ public class LevelTile : MonoBehaviour
         }
 
         btnPlay.gameObject.SetActive(playable);
-        txtPlay.text = current ? "Replay" : "Play";
+        txtPlay.text = current ? "Restart" : "Play";
         btnPlay.onClick.RemoveAllListeners();
-        btnPlay.onClick.AddListener(() => SceneManager.LoadScene(level.sceneName));
+        bool sure = false;
+        btnPlay.onClick.AddListener(() =>
+        {
+            // Restarting throws the running mall away, so ask once
+            if (current && !sure) { sure = true; txtPlay.text = "Sure?"; return; }
+            if (current) RunSave.Discard();
+            SceneManager.LoadScene(level.sceneName);
+        });
         group.alpha = playable ? 1f : 0.7f;
     }
 }

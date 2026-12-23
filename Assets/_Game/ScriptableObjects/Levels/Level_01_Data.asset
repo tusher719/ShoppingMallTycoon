@@ -16,12 +16,80 @@ MonoBehaviour:
   levelName: Tiny Mall
   sceneName: Level_01
   comingSoon: 0
-  startingCoins: 500
+  startingCoins: 150
   shops:
   - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
   maxShops: 6
-  targetShopsBuilt: 5
-  targetCustomersServed: 60
-  targetMoneyEarned: 8000
-  spawnInterval: 2
-  maxCustomers: 10
+  missions:
+  - type: 0
+    target: 1
+    shops: 1
+    rewardCoins: 50
+    rewardGems: 0
+  - type: 1
+    target: 5
+    shops: 1
+    rewardCoins: 100
+    rewardGems: 0
+  - type: 2
+    target: 20
+    shops: 1
+    rewardCoins: 100
+    rewardGems: 0
+  - type: 0
+    target: 3
+    shops: 1
+    rewardCoins: 250
+    rewardGems: 0
+  - type: 4
+    target: 3
+    shops: 1
+    rewardCoins: 250
+    rewardGems: 0
+  - type: 1
+    target: 10
+    shops: 1
+    rewardCoins: 400
+    rewardGems: 5
+  - type: 0
+    target: 5
+    shops: 1
+    rewardCoins: 700
+    rewardGems: 0
+  - type: 5
+    target: 75
+    shops: 1
+    rewardCoins: 500
+    rewardGems: 0
+  - type: 1
+    target: 10
+    shops: 3
+    rewardCoins: 1200
+    rewardGems: 5
+  - type: 2
+    target: 250
+    shops: 1
+    rewardCoins: 1500
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 1
+    rewardCoins: 2000
+    rewardGems: 10
+  - type: 4
+    target: 6
+    shops: 1
+    rewardCoins: 1500
+    rewardGems: 0
+  - type: 1
+    target: 20
+    shops: 2
+    rewardCoins: 3000
+    rewardGems: 15
+  spawnInterval: 3
+  maxCustomers: 28
+  gateStartCapacity: 6
+  gateUpgradeCost: 80
+  ticketPrice: 3
+  servedPerExpectation: 14
+  balanceVersion: 5

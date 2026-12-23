@@ -11,7 +11,6 @@ public class BuildUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtSlots;
 
     private readonly List<ShopCard> _cards = new();
-    private int _shopsBuilt = 0;
     private int _maxShops;
 
     void OnEnable()
@@ -47,31 +46,20 @@ public class BuildUI : MonoBehaviour
 
     private void HandleShopBuilt(ShopController shop)
     {
-        _shopsBuilt++;
         Refresh();
     }
 
     private void OnBuildClicked(ShopData data)
     {
-        if (_shopsBuilt >= _maxShops) return;
-        if (EconomyManager.Instance.CurrentCoins < data.baseCost) return;
-        if (!GridManager.Instance.TryGetNextTile(out Vector3 spawnPos))
-        {
-            Debug.LogWarning("[BuildUI] Grid full!");
-            return;
-        }
-        EconomyManager.Instance.SpendMoney(data.baseCost);
-
-        GameObject mallParent = GameObject.Find("--- Mall ---");
-        GameObject shopGO = Instantiate(data.shopPrefab, spawnPos, Quaternion.identity);
-        if (mallParent != null) shopGO.transform.SetParent(mallParent.transform);
-        shopGO.GetComponent<ShopController>().Build();
+        float price = data.BuildCost(ShopController.CountOf(data));
+        if (ShopController.Built.Count >= _maxShops || EconomyManager.Instance.CurrentCoins < price) return;
+        if (GridManager.Instance.PlaceShop(data)) EconomyManager.Instance.SpendMoney(price);
     }
 
     private void Refresh()
     {
-        bool full = _shopsBuilt >= _maxShops;
-        foreach (var card in _cards) card.Refresh(EconomyManager.Instance.CurrentCoins, full);
-        txtSlots.text = $"{_shopsBuilt}/{_maxShops}";
+        bool full = ShopController.Built.Count >= _maxShops;
+        foreach (var card in _cards) card.Refresh(EconomyManager.Instance.CurrentCoins, full, card.Data.BuildCost(ShopController.CountOf(card.Data)));
+        txtSlots.text = $"{ShopController.Built.Count}/{_maxShops}";
     }
 }

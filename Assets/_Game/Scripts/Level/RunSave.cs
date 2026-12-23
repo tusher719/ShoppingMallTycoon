@@ -1,0 +1,91 @@
+// Assets/_Game/Scripts/Level/RunSave.cs
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// Saves the unfinished level, so closing the app does not lose shops and coins.
+[DefaultExecutionOrder(-40)]
+public class RunSave : MonoBehaviour
+{
+    [Serializable] public class ShopEntry { public int type, level; }
+
+    [Serializable]
+    public class RunData
+    {
+        public float coins, earned, happiness;
+        public int served, mission, gate = 1;
+        public List<ShopEntry> shops = new();
+    }
+
+    public static RunData Loaded { get; private set; }     // null on a fresh start
+    public static bool Restoring { get; private set; }
+
+    private static RunSave _instance;
+    private float _timer;
+    private bool _finished, _ready;
+
+    private static string Key => $"save_run_{LevelManager.Instance.CurrentLevelIndex}";
+
+    void Awake()
+    {
+        _instance = this;
+        string json = PlayerPrefs.GetString(Key, "");
+        Loaded = json == "" ? null : JsonUtility.FromJson<RunData>(json);
+    }
+
+    void OnEnable() => LevelManager.OnLevelComplete += Finish;
+    void OnDisable() => LevelManager.OnLevelComplete -= Finish;
+
+    void Start()
+    {
+        if (Loaded != null)
+        {
+            Restoring = true;
+            LevelObjectiveManager.Instance.Restore(Loaded.mission, Loaded.served, Loaded.earned);
+            SatisfactionManager.Instance.Restore(Loaded.happiness);
+            GateController.Instance.Restore(Loaded.gate);
+            ShopData[] types = LevelManager.Instance.Data.shops;
+            foreach (var s in Loaded.shops)
+                if (s.type >= 0 && s.type < types.Length) GridManager.Instance.PlaceShop(types[s.type], s.level);
+            Restoring = false;
+        }
+        _ready = true;
+    }
+
+    void Update()
+    {
+        _timer += Time.unscaledDeltaTime;
+        if (_timer < 5f) return;
+        _timer = 0f;
+        Save();
+    }
+
+    void OnApplicationPause(bool paused) { if (paused) Save(); }
+    void OnApplicationQuit() => Save();
+
+    private void Finish(int stars) => Discard();
+
+    /// Forgets the running level, so it starts fresh next time.
+    public static void Discard()
+    {
+        _instance._finished = true;
+        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.Save();
+    }
+
+    private void Save()
+    {
+        // Nothing worth keeping before the first shop
+        if (!_ready || _finished || ShopController.Built.Count == 0) return;
+        var goals = LevelObjectiveManager.Instance;
+        var data = new RunData
+        {
+            coins = EconomyManager.Instance.CurrentCoins, earned = goals.MoneyEarned, served = goals.CustomersServed,
+            mission = goals.Index, happiness = SatisfactionManager.Instance.Satisfaction, gate = GateController.Instance.Level
+        };
+        foreach (var s in ShopController.Built)
+            data.shops.Add(new ShopEntry { type = Array.IndexOf(LevelManager.Instance.Data.shops, s.Data), level = s.Level });
+        PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
+        PlayerPrefs.Save();
+    }
+}

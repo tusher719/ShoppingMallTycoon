@@ -81,24 +81,24 @@ public static partial class MallBuilder
         var emotes = Fill(Node(cv, "Emotes", C, 0, 0, 0, 0));
         var em = emotes.gameObject.AddComponent<EmoteUI>();
         Set(em, "template", Img(emotes, "Template", "emote_happy", Color.white, C, 0, 0, 84, 84));
-        Set(em, "happy", Spr("emote_happy")); Set(em, "angry", Spr("emote_angry")); Set(em, "vip", Spr("emote_vip"));
+        Set(em, "happy", Spr("emote_happy")); Set(em, "angry", Spr("emote_angry")); Set(em, "vip", Spr("emote_vip")); Set(em, "waiting", Spr("emote_wait"));
         var tips = Fill(Node(cv, "Tips", C, 0, 0, 0, 0));   // below the HUD, so buttons always win the tap
 
         var safe = SafeArea(cv);
         var coinIcon = BuildHUD(safe, out Button btnMission, out GameObject badge, out var summary, out Button btnMap, out Button btnGems);
         BuildTips(tips, safe, coinIcon);
         BuildRushBanner(safe);
-        var buildBar = BuildBuildBar(safe);
+        BuildBuildBar(safe);
         BuildUpgradeSheet(safe);
 
-        BuildMissionWindow(cv, btnMission, badge, summary, coinIcon);
+        BuildMissionWindow(cv, safe, btnMission, badge, summary, coinIcon);
         BuildGemWindow(cv, safe, btnGems);
         var complete = BuildLevelComplete(cv);
         var map = BuildLevelMap(cv, btnMap);  // drawn above Level Complete, which can open it
         Set(complete, "levelMap", map);
-        BuildTutorial(cv, buildBar, (RectTransform)btnMission.transform);
         Fill(Node(cv, "FlyLayer", C, 0, 0, 0, 0));
         Set(cv.GetComponentInChildren<MissionUI>(), "flyLayer", cv.Find("FlyLayer"));
+        BuildTutorial(cv, BuildStory(cv));
     }
 
     static RectTransform BuildHUD(Transform safe, out Button btnMission, out GameObject badge, out TextMeshProUGUI summary, out Button btnMap, out Button btnGems)
@@ -145,6 +145,7 @@ public static partial class MallBuilder
         btnMission = Side("BtnMissions", "ic_mission", "Missions", -156);
         btnMap = Side("BtnMap", "ic_map", "Levels", -344);
         var sound = Side("BtnSound", "ic_sound", "Sound", -532);
+        Side("BtnHelp", "ic_help", "Guide", -720);
         var st = sound.gameObject.AddComponent<SoundToggleUI>();
         Set(st, "button", sound); Set(st, "icon", sound.transform.Find("Icon").GetComponent<Image>());
         Set(st, "soundOn", Spr("ic_sound")); Set(st, "soundOff", Spr("ic_mute"));
@@ -165,7 +166,7 @@ public static partial class MallBuilder
         Img(coin.transform, "Glow", "circle", new Color(1f, .93f, .55f, .55f), C, 0, 0, 112, 112);
         Img(coin.transform, "Coin", null, Color.white, C, 0, 0, 96, 96).sprite = AssetDatabase.LoadAssetAtPath<Sprite>(G + "Art/CoinFly.png");
 
-        var combo = Img(safe, "Combo", "hud_pill", Color.white, T, 0, -352, 480, 96);
+        var combo = Img(safe, "Combo", "hud_pill", Color.white, T, -60, -480, 480, 96);
         combo.gameObject.AddComponent<UIPop>();
         var txt = Fill(Txt(combo.transform, "Text", "Combo x2", 44, Hex("#FFE27A"), C, 0, 0, 0, 0), 24, 6, 24, 6);
         Set(ui, "coinTemplate", coin); Set(ui, "coinTarget", coinTarget); Set(ui, "comboBox", combo.gameObject); Set(ui, "txtCombo", txt);
@@ -174,7 +175,7 @@ public static partial class MallBuilder
     static void BuildRushBanner(Transform safe)
     {
         var ui = Fill(Node(safe, "RushHour", C, 0, 0, 0, 0)).gameObject.AddComponent<RushHourUI>();
-        var b = Img(ui.transform, "Banner", "btn_red", Color.white, T, -40, -222, 600, 118);
+        var b = Img(ui.transform, "Banner", "btn_red", Color.white, T, -60, -346, 600, 118);
         b.gameObject.AddComponent<UIPop>();
         Img(b.transform, "Icon", "ic_bolt", Gold, L, 30, 8, 66, 66);
         Txt(b.transform, "Label", "RUSH HOUR!  Tap the tips", 36, Color.white, L, 110, 18, 460, 50, AL);
@@ -182,7 +183,7 @@ public static partial class MallBuilder
         Set(ui, "banner", b.gameObject); Set(ui, "timeBar", bar);
     }
 
-    static RectTransform BuildBuildBar(Transform safe)
+    static void BuildBuildBar(Transform safe)
     {
         var bar = Dock(Img(safe, "BuildPanel", "panel", Color.white, B, 0, 0, 0, 0, true), 0, 20, 20, 20, 340);
         var ui = bar.gameObject.AddComponent<BuildUI>();
@@ -209,7 +210,6 @@ public static partial class MallBuilder
 
         Set(sc, "iconBack", tile.rectTransform); Set(sc, "info", info);
         Set(ui, "cardContainer", row); Set(ui, "cardTemplate", sc); Set(ui, "txtSlots", txtSlots);
-        return bar.rectTransform;
     }
 
     static void BuildUpgradeSheet(Transform safe)
@@ -221,19 +221,26 @@ public static partial class MallBuilder
         Set(sheet.GetComponent<UIPop>(), "from", 0.92f);
         var s = sheet.transform;
 
-        var tile = Img(s, "IconBack", "panel", Light, TL, 36, -36, 180, 180);
-        Set(ui, "imgIcon", Img(tile.transform, "Icon", "shop_grocery", Color.white, C, 0, 0, 140, 140));
-        Set(ui, "txtShopName", Txt(s, "ShopName", "Grocery Shop #1", 48, Navy, TL, 244, -40, 640, 64, AL));
-        Set(ui, "txtCurrentTier", Txt(s, "Tier", "Tier 1", 32, Muted, TL, 244, -102, 400, 44, AL, false));
-        var stars = new Image[3];
-        for (int i = 0; i < 3; i++) stars[i] = Img(s, "Star" + (i + 1), "star_empty", Color.white, TL, 240 + i * 66, -150, 62, 62);
-        Set(ui, "tierStars", stars); Set(ui, "starOn", Spr("star")); Set(ui, "starOff", Spr("star_empty"));
+        Button Arrow(string n, Vector2 anchor, float x, float flip)
+        {
+            var b = Btn(s, n, "circle_btn", anchor, x, -84, 112, 112);
+            Img(b.transform, "Icon", "ic_next", Color.white, C, 0, 3, 62, 62).transform.localScale = new Vector3(flip, 1, 1);
+            return b;
+        }
+        Set(ui, "btnPrevious", Arrow("BtnPrevious", TL, 24, -1)); Set(ui, "btnNext", Arrow("BtnNext", TR, -24, 1));
+
+        var tile = Img(s, "IconBack", "panel", Light, TL, 156, -40, 172, 172);
+        Set(ui, "imgIcon", Img(tile.transform, "Icon", "shop_grocery", Color.white, C, 0, 0, 134, 134));
+        Set(ui, "txtName", Txt(s, "ShopName", "Fresh Basket", 48, Navy, TL, 350, -36, 520, 62, AL));
+        Set(ui, "txtLevel", Txt(s, "Level", "Level 1 / 20", 34, Blue, TL, 350, -96, 520, 44, AL));
+        Set(ui, "milestoneBar", Bar(s, "Milestone", Hex("#D3DCF2"), Gold, TL, 350, -146, 520, 28));
+        Set(ui, "txtMilestone", Txt(s, "MilestoneHint", "Lv 5: Garden front", 28, Muted, TL, 350, -178, 520, 40, AL, false));
 
         var close = Btn(s, "BtnClose", "btn_red", TR, 10, 18, 108, 108);
         Img(close.transform, "Icon", "ic_close", Color.white, C, 0, 6, 54, 54);
         Set(ui, "btnClose", close);
 
-        TextMeshProUGUI Stat(string n, string icon, Color c, string cap, float anchorL)
+        TextMeshProUGUI Stat(string n, string icon, Color c, string field, float anchorL)
         {
             var box = Img(s, n, "panel", Light, C, 0, 0, 0, 0);
             var rt = box.rectTransform;
@@ -241,11 +248,11 @@ public static partial class MallBuilder
             rt.offsetMin = new Vector2(anchorL == 0 ? 36 : 10, -392); rt.offsetMax = new Vector2(anchorL == 0 ? -10 : -36, -242);
             var ic = Img(box.transform, "Icon", icon, c, L, 26, 0, 78, 78);
             if (icon == null) ic.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(G + "Art/CoinFly.png");
-            Txt(box.transform, "Caption", cap, 27, Muted, L, 124, 30, 330, 40, AL, false);
+            Set(ui, field, Txt(box.transform, "Caption", "Caption", 27, Muted, L, 124, 30, 330, 40, AL, false));
             return Txt(box.transform, "Value", "$20", 42, Navy, L, 124, -20, 330, 56, AL);
         }
-        Set(ui, "txtIncomeInfo", Stat("Income", null, Color.white, "Income / 5s", 0));
-        Set(ui, "txtCapacityInfo", Stat("Capacity", "ic_people", Blue, "Customers", .5f));
+        Set(ui, "txtIncome", Stat("Income", null, Color.white, "txtIncomeLabel", 0));
+        Set(ui, "txtCapacity", Stat("Capacity", "ic_people", Blue, "txtCapacityLabel", .5f));
 
         var row = Dock(Node(s, "Buttons", B, 0, 0, 0, 0), 0, 36, 36, 36, 144);
         var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -254,44 +261,61 @@ public static partial class MallBuilder
         up.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
         var inst = Btn(row, "BtnInstantUpgrade", "btn_purple", C, 0, 0, 0, 0);
         inst.gameObject.AddComponent<LayoutElement>().preferredWidth = 300;
-        Img(inst.transform, "Bolt", "ic_bolt", Color.white, L, 30, 6, 62, 62);
-        Img(inst.transform, "Gem", "gem", Color.white, L, 104, 6, 64, 64);
-        var instTxt = Txt(inst.transform, "Cost", "20", 48, Color.white, L, 182, 6, 90, 64, AL);
+        Img(inst.transform, "Bolt", "ic_bolt", Color.white, L, 34, 26, 54, 54);
+        Img(inst.transform, "Gem", "gem", Color.white, L, 104, 26, 56, 56);
+        var instTxt = Txt(inst.transform, "Cost", "20", 46, Color.white, L, 176, 26, 90, 60, AL);
+        Set(ui, "txtInstantLevel", Txt(inst.transform, "Caption", "Jump to Lv 5", 28, Color.white, C, 0, -28, 260, 40));
         Set(ui, "btnUpgrade", up); Set(ui, "btnUpgradeImage", up.GetComponent<Image>()); Set(ui, "txtBtnUpgrade", upTxt);
-        Set(ui, "btnInstantUpgrade", inst); Set(ui, "btnInstantImage", inst.GetComponent<Image>()); Set(ui, "txtInstantUpgradeLabel", instTxt);
+        Set(ui, "btnInstantUpgrade", inst); Set(ui, "btnInstantImage", inst.GetComponent<Image>()); Set(ui, "txtInstantCost", instTxt);
         Set(ui, "spriteUpgrade", Spr("btn_green")); Set(ui, "spriteInstant", Spr("btn_purple")); Set(ui, "spriteDisabled", Spr("btn_grey"));
         Set(ui, "sheet", sheet.gameObject);
     }
 
-    static void BuildMissionWindow(Transform cv, Button open, GameObject badge, TextMeshProUGUI summary, RectTransform coinTarget)
+    static void BuildMissionWindow(Transform cv, Transform safe, Button open, GameObject badge, TextMeshProUGUI summary, RectTransform coinTarget)
     {
         var root = Fill(Node(cv, "MissionPanel", C, 0, 0, 0, 0));
         var ui = root.gameObject.AddComponent<MissionUI>();
-        var card = Modal(root, "Window", "Missions", 900, out var window, out var close);
 
-        void Row(string field, string n, string icon, Color c, int reward, float y)
-        {
-            var row = Dock(Img(card, n, "panel", Light, T, 0, 0, 0, 0), 1, 40, 40, y, 220);
-            var ib = Img(row.transform, "IconBack", "circle", c, L, 28, 0, 120, 120);
-            Img(ib.transform, "Icon", icon, Color.white, C, 0, 0, 66, 66);
-            var title = Txt(row.transform, "Title", "Mission", 38, Navy, TL, 176, -34, 400, 52, AL);
-            var bar = Bar(row.transform, "Bar", Hex("#D3DCF2"), Green, TL, 176, -98, 400, 34);
-            var prog = Txt(row.transform, "Progress", "0 / 3", 30, Muted, TL, 176, -142, 400, 44, AL, false);
-            var btn = TextBtn(row.transform, "BtnCollect", "btn_gold", "Claim $100", 34, R, -28, 0, 246, 118, out var txt);
-            var done = Img(row.transform, "Done", "circle", Green, R, -92, 0, 110, 110);
-            Img(done.transform, "Icon", "ic_check", Color.white, C, 0, 0, 62, 62);
-            done.gameObject.SetActive(false);
-            Set(ui, field + ".bar", bar); Set(ui, field + ".txtTitle", title); Set(ui, field + ".txtProgress", prog);
-            Set(ui, field + ".txtReward", txt); Set(ui, field + ".btnCollect", btn); Set(ui, field + ".btnImage", btn.GetComponent<Image>());
-            Set(ui, field + ".doneMark", done.gameObject); Set(ui, field + ".rewardCoins", reward);
-        }
-        Row("shops", "Row_Shops", "ic_shop", Blue, 100, -124);
-        Row("customers", "Row_Customers", "ic_people", Hex("#F5A623"), 150, -368);
-        Row("money", "Row_Money", "ic_up", Green, 200, -612);
+        // Current mission, always visible under the top bar
+        var bar = Btn(safe, "MissionBar", "panel", TL, 20, -222, 880, 112);
+        bar.transform.SetSiblingIndex(safe.Find("HUD").GetSiblingIndex() + 1);
+        var ib = Img(bar.transform, "IconBack", "circle", Blue, L, 14, 0, 84, 84);
+        Set(ui, "barIcon", Img(ib.transform, "Icon", "ic_mission", Color.white, C, 0, 0, 48, 48));
+        Set(ui, "txtBarTitle", Txt(bar.transform, "Title", "Mission", 34, Navy, L, 116, 24, 540, 46, AL));
+        Set(ui, "barProgress", Bar(bar.transform, "Bar", Hex("#D3DCF2"), Green, L, 116, -26, 370, 26));
+        Set(ui, "txtBarProgress", Txt(bar.transform, "Progress", "0 / 3", 28, Muted, L, 502, -26, 170, 38, AL));
+        var reward = Img(bar.transform, "Reward", "btn_gold", Color.white, R, -14, 0, 190, 84);
+        Set(ui, "txtBarReward", Fill(Txt(reward.transform, "Label", "$100", 34, Color.white, C, 0, 0, 0, 0), 12, 12, 12, 4));
+        Set(ui, "btnBar", bar); Set(ui, "barBack", bar.GetComponent<Image>());
 
+        var card = Modal(root, "Window", "Missions", 1360, out var window, out var close);
+        var view = Fill(Img(card, "ScrollView", null, new Color(1, 1, 1, 0), C, 0, 0, 0, 0, true), 34, 40, 34, 110);
+        view.gameObject.AddComponent<RectMask2D>();
+        var content = Dock(Node(view.transform, "Content", T, 0, 0, 0, 0), 1, 0, 0, 0, 0);
+        var v = content.gameObject.AddComponent<VerticalLayoutGroup>();
+        v.spacing = 18; v.childControlWidth = v.childForceExpandWidth = true; v.childControlHeight = v.childForceExpandHeight = false;
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var sr = view.gameObject.AddComponent<ScrollRect>();
+        sr.content = content; sr.viewport = view.rectTransform; sr.horizontal = false;
+
+        var row = Img(content, "RowTemplate", "panel", Light, C, 0, 0, 890, 180);
+        var mr = row.gameObject.AddComponent<MissionRow>();
+        var rib = Img(row.transform, "IconBack", "circle", Blue, L, 24, 0, 108, 108);
+        Set(mr, "icon", Img(rib.transform, "Icon", "ic_shop", Color.white, C, 0, 0, 60, 60));
+        Set(mr, "txtTitle", Txt(row.transform, "Title", "Mission", 36, Navy, TL, 156, -24, 480, 48, AL));
+        Set(mr, "bar", Bar(row.transform, "Bar", Hex("#D3DCF2"), Green, TL, 156, -82, 460, 28));
+        Set(mr, "txtProgress", Txt(row.transform, "Progress", "0 / 3", 28, Muted, TL, 156, -120, 460, 40, AL, false));
+        var btn = TextBtn(row.transform, "BtnCollect", "btn_gold", "Claim", 34, R, -22, 0, 210, 116, out var txt);
+        var done = Img(row.transform, "Done", "circle", Green, R, -78, 0, 96, 96);
+        Img(done.transform, "Icon", "ic_check", Color.white, C, 0, 0, 54, 54);
+        Set(mr, "btnClaim", btn); Set(mr, "btnImage", btn.GetComponent<Image>()); Set(mr, "txtReward", txt); Set(mr, "doneMark", done.gameObject);
+        Set(mr, "group", row.gameObject.AddComponent<CanvasGroup>());
+        Set(mr, "spriteClaim", Spr("btn_gold")); Set(mr, "spriteLocked", Spr("btn_grey"));
+
+        Set(ui, "content", content); Set(ui, "rowTemplate", mr);
+        Set(ui, "icons", new[] { Spr("ic_shop"), Spr("ic_up"), Spr("ic_people"), Spr("ic_bolt"), Spr("ic_gate"), Spr("ic_smile") });
         Set(ui, "window", window); Set(ui, "btnOpen", open); Set(ui, "btnClose", close);
         Set(ui, "claimBadge", badge); Set(ui, "txtSummary", summary);
-        Set(ui, "spriteClaim", Spr("btn_gold")); Set(ui, "spriteLocked", Spr("btn_grey"));
         Set(ui, "coinFlyPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(G + "Prefabs/CoinFly.prefab").GetComponent<RectTransform>());
         Set(ui, "coinTarget", coinTarget);
     }
@@ -318,7 +342,7 @@ public static partial class MallBuilder
         var extra = Row("ExtraCustomers", "ic_people", Blue, "+2 Customers", "Per shop, 60 seconds", -368, out var extraTxt);
         Txt(card, "Hint", "Earn gems from milestones and stars", 30, Muted, B, 0, 34, 860, 46, TextAlignmentOptions.Center, false);
 
-        var toast = Img(safe, "GemPopup", "hud_pill", Color.white, T, 0, -470, 400, 110);
+        var toast = Img(safe, "GemPopup", "hud_pill", Color.white, T, -60, -590, 400, 110);
         toast.gameObject.AddComponent<UIPop>();
         Img(toast.transform, "Gem", "gem", Color.white, L, 34, 0, 76, 76);
         var toastTxt = Txt(toast.transform, "Amount", "+5 Gems", 46, Color.white, L, 126, 0, 250, 64, AL);
@@ -410,19 +434,5 @@ public static partial class MallBuilder
         Set(ui, "panel", bg.gameObject); Set(ui, "btnOpen", open); Set(ui, "btnClose", close);
         Set(ui, "content", content); Set(ui, "tileTemplate", lt);
         return ui;
-    }
-
-    static void BuildTutorial(Transform cv, RectTransform buildBar, RectTransform mission)
-    {
-        var panel = Fill(Img(cv, "TutorialPanel", null, Hex("#0A1030", .55f), C, 0, 0, 0, 0, true));
-        var box = Img(panel.transform, "MessageBox", "panel", Color.white, C, 0, 60, 900, 260);
-        var msg = Fill(Txt(box.transform, "MessageText", "Welcome!", 46, Navy, C, 0, 0, 0, 0), 50, 84, 50, 30);
-        msg.textWrappingMode = TextWrappingModes.Normal;
-        Txt(box.transform, "Hint", "Tap to continue", 30, Blue, B, 0, 26, 600, 44, TextAlignmentOptions.Center, false);
-        var arrow = Img(panel.transform, "Arrow", "ic_pointer", Gold, C, 0, -500, 150, 150);
-
-        var tm = Object.FindFirstObjectByType<TutorialManager>();
-        Set(tm, "tutorialPanel", panel.gameObject); Set(tm, "arrowRect", arrow.rectTransform); Set(tm, "messageText", msg);
-        Set(tm, "stepTargets", new RectTransform[] { buildBar, null, null, mission });
     }
 }

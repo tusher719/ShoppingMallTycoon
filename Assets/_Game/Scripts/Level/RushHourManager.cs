@@ -6,8 +6,8 @@ using UnityEngine;
 /// Every so often the mall gets crowded: more visitors, faster shopping, guaranteed tips.
 public class RushHourManager : MonoBehaviour
 {
-    [SerializeField] private float firstDelay = 30f;    // counted from the first shop
-    [SerializeField] private float interval = 45f;
+    [SerializeField] private float firstDelay = 30f;    // counted from the third shop
+    [SerializeField] private float interval = 70f;
     [SerializeField] private float duration = 20f;
     [SerializeField] private float speedMultiplier = 1.6f;
 
@@ -18,13 +18,13 @@ public class RushHourManager : MonoBehaviour
     IEnumerator Start()
     {
         Stop();
-        while (ShopController.Built.Count == 0) yield return null;
+        while (ShopController.Built.Count < 3) yield return null;
         yield return new WaitForSeconds(firstDelay);
         while (true)
         {
             IsActive = true;
             CustomerController.SpeedMultiplier = speedMultiplier;
-            CustomerSpawner.BonusCustomers = Mathf.CeilToInt(LevelManager.Instance.Data.maxCustomers * 0.5f);
+            CustomerSpawner.BonusCustomers = Mathf.CeilToInt(CustomerSpawner.Demand * 0.5f);
             AudioManager.Instance?.PlaySFX("sfx_rush");
             OnRushStart?.Invoke(duration);
             yield return new WaitForSeconds(duration);

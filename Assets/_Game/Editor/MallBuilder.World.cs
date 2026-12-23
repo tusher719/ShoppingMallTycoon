@@ -136,6 +136,7 @@ public static partial class MallBuilder
         Sign(board, sign, new Vector3(0, .035f, -.1f), 5.6f, Color.white, 20f, new Vector2(3.2f, .8f));
 
         display(m);
+        ShopParts(root, m, acc);
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
         PrefabUtility.UnloadPrefabContents(root);
@@ -270,6 +271,7 @@ public static partial class MallBuilder
         Set(grid, "plots", layout.Plots);
         Transform env = GameObject.Find("--- Environment ---").transform;
         BuildWorld(env, layout, index, half);
+        BuildGate(env, half, trim);
         BuildRides(env, half, -half - 15f, trim);
         BuildStreetNetwork(env, layout, half);
 
@@ -307,6 +309,7 @@ public static partial class MallBuilder
         var am = audio.AddComponent<AudioManager>();
         Set(am, "source", src);
         Set(am, "clips", Directory.GetFiles(G + "Audio", "*.wav").Select(p => AssetDatabase.LoadAssetAtPath<AudioClip>(p.Replace('\\', '/'))).ToArray());
+        Fresh(parent, "RunSave").gameObject.AddComponent<RunSave>();
         Fresh(parent, "RushHourManager").gameObject.AddComponent<RushHourManager>();
     }
 }

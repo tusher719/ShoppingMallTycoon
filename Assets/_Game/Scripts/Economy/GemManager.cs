@@ -100,6 +100,8 @@ public class GemManager : MonoBehaviour
         EarnGems(amount, reason);
     }
 
+    public void Reward(int amount) { if (amount > 0) EarnGems(amount, "Mission"); }
+
     private void EarnGems(int amount, string reason)
     {
         EconomyManager.Instance.AddGems(amount);
@@ -109,13 +111,13 @@ public class GemManager : MonoBehaviour
 
     // ── Spend actions ───────────────────────────────────────────
 
-    /// Instant upgrade — coin cost skip, gem cost pay
-    public bool UseInstantUpgrade(ShopController shop)
+    /// Jumps straight to the next milestone level (5, 10, 15 or 20)
+    public bool UseInstantUpgrade(IUpgradeTarget target)
     {
-        if (shop == null || !shop.CanUpgrade()) return false;
+        if (target == null || target.Level >= target.MaxLevel) return false;
         if (!EconomyManager.Instance.SpendGems(COST_INSTANT_UPGRADE)) return false;
-
-        return shop.UpgradeFree();
+        target.UpgradeTo(target.NextMilestone);
+        return true;
     }
 
     /// 2× income speed for duration seconds
@@ -133,15 +135,9 @@ public class GemManager : MonoBehaviour
         _speedBoostActive = true;
         OnSpeedBoostActivated?.Invoke(duration);
 
-        // Tell all shops to double their income interval
-        ShopController[] shops = FindObjectsByType<ShopController>(FindObjectsSortMode.None);
-        foreach (var s in shops)
-            if (s.IsBuilt) s.SetIncomeInterval(2.5f); // half of normal 5s
-
+        ShopController.IncomeBoost = 2f;
         yield return new WaitForSeconds(duration);
-
-        foreach (var s in FindObjectsByType<ShopController>(FindObjectsSortMode.None))
-            if (s.IsBuilt) s.SetIncomeInterval(5f);
+        ShopController.IncomeBoost = 1f;
 
         _speedBoostActive = false;
         OnSpeedBoostEnded?.Invoke();

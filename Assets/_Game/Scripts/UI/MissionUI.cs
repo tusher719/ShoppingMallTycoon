@@ -1,25 +1,23 @@
 // Assets/_Game/Scripts/UI/MissionUI.cs
-using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// Current mission under the top bar, plus a window that lists all missions of the level.
 public class MissionUI : MonoBehaviour
 {
-    [Serializable]
-    private class MissionRow
-    {
-        public UIProgressBar bar;
-        public TextMeshProUGUI txtTitle;
-        public TextMeshProUGUI txtProgress;
-        public TextMeshProUGUI txtReward;
-        public Button btnCollect;
-        public Image btnImage;
-        public GameObject doneMark;
-        public int rewardCoins;
-        [NonSerialized] public bool reached, collected;
-    }
+    [Header("Bar on the main screen")]
+    [SerializeField] private Button btnBar;
+    [SerializeField] private Image barBack;
+    [SerializeField] private Color barNormal = Color.white;
+    [SerializeField] private Color barClaim = new Color(1f, 0.93f, 0.62f);
+    [SerializeField] private Image barIcon;
+    [SerializeField] private TextMeshProUGUI txtBarTitle;
+    [SerializeField] private TextMeshProUGUI txtBarProgress;
+    [SerializeField] private UIProgressBar barProgress;
+    [SerializeField] private TextMeshProUGUI txtBarReward;
 
     [Header("Window")]
     [SerializeField] private GameObject window;
@@ -27,97 +25,94 @@ public class MissionUI : MonoBehaviour
     [SerializeField] private Button btnClose;
     [SerializeField] private GameObject claimBadge;
     [SerializeField] private TextMeshProUGUI txtSummary;
+    [SerializeField] private RectTransform content;
+    [SerializeField] private MissionRow rowTemplate;
 
-    [Header("Rows")]
-    [SerializeField] private MissionRow shops;
-    [SerializeField] private MissionRow customers;
-    [SerializeField] private MissionRow money;
-    [SerializeField] private Sprite spriteClaim;
-    [SerializeField] private Sprite spriteLocked;
+    [Header("Icons: shops, level, customers, money, gate, happiness")]
+    [SerializeField] private Sprite[] icons;
 
     [Header("Coin Fly Animation")]
     [SerializeField] private RectTransform coinFlyPrefab;
     [SerializeField] private RectTransform coinTarget;
     [SerializeField] private RectTransform flyLayer;
 
-    private MissionRow[] Rows => new[] { shops, customers, money };
+    private readonly List<MissionRow> _rows = new();
+    private float _timer;
 
-    void OnEnable()
-    {
-        LevelObjectiveManager.OnShopsProgress     += UpdateShops;
-        LevelObjectiveManager.OnCustomersProgress += UpdateCustomers;
-        LevelObjectiveManager.OnMoneyProgress     += UpdateMoney;
-    }
-
-    void OnDisable()
-    {
-        LevelObjectiveManager.OnShopsProgress     -= UpdateShops;
-        LevelObjectiveManager.OnCustomersProgress -= UpdateCustomers;
-        LevelObjectiveManager.OnMoneyProgress     -= UpdateMoney;
-    }
+    private static LevelObjectiveManager Goals => LevelObjectiveManager.Instance;
 
     void Start()
     {
-        btnOpen.onClick.AddListener(() => window.SetActive(true));
+        btnOpen.onClick.AddListener(Open);
         btnClose.onClick.AddListener(() => window.SetActive(false));
-        foreach (var row in Rows) row.btnCollect.onClick.AddListener(() => Collect(row));
+        btnBar.onClick.AddListener(() => { if (Goals.CanClaim) Claim(btnBar.transform.position); else Open(); });
 
-        var obj = LevelObjectiveManager.Instance;
-        shops.txtTitle.text = $"Build {obj.TargetShopsBuilt} shops";
-        customers.txtTitle.text = $"Serve {obj.TargetCustomersServed} customers";
-        money.txtTitle.text = $"Earn ${UIAnim.Money(obj.TargetMoneyEarned)}";
-        UpdateShops(obj.ShopsBuilt, obj.TargetShopsBuilt);
-        UpdateCustomers(obj.CustomersServed, obj.TargetCustomersServed);
-        UpdateMoney(obj.MoneyEarned, obj.TargetMoneyEarned);
-        window.SetActive(false);
-    }
-
-    // ── Progress updates ─────────────────────────────────────
-
-    private void UpdateShops(int current, int target) => UpdateRow(shops, current, target, "");
-    private void UpdateCustomers(int current, int target) => UpdateRow(customers, current, target, "");
-    private void UpdateMoney(float current, float target) => UpdateRow(money, current, target, "$");
-
-    private void UpdateRow(MissionRow row, float current, float target, string prefix)
-    {
-        float shown = Mathf.Min(current, target);
-        row.txtProgress.text = $"{prefix}{UIAnim.Money(shown)} / {prefix}{UIAnim.Money(target)}";
-        row.bar.Set(target > 0f ? current / target : 1f);
-        row.reached = current >= target;
-        RefreshRow(row);
-    }
-
-    private void RefreshRow(MissionRow row)
-    {
-        bool claimable = row.reached && !row.collected;
-        row.btnCollect.gameObject.SetActive(!row.collected);
-        row.btnCollect.interactable = claimable;
-        row.btnImage.sprite = claimable ? spriteClaim : spriteLocked;
-        row.txtReward.text = claimable ? $"Claim ${row.rewardCoins}" : $"${row.rewardCoins}";
-        row.doneMark.SetActive(row.collected);
-
-        int reached = 0;
-        bool anyClaim = false;
-        foreach (var r in Rows)
+        rowTemplate.gameObject.SetActive(false);
+        for (int i = 0; i < Goals.Missions.Length; i++)
         {
-            if (r.reached) reached++;
-            anyClaim |= r.reached && !r.collected;
+            MissionRow row = Instantiate(rowTemplate, content);
+            row.gameObject.SetActive(true);
+            row.Setup(Goals.Missions[i], icons[(int)Goals.Missions[i].type], () => Claim(row.transform.position));
+            _rows.Add(row);
         }
-        claimBadge.SetActive(anyClaim);
-        txtSummary.text = $"{reached}/{Rows.Length}";
+        window.SetActive(false);
+        Refresh();
     }
 
-    private void Collect(MissionRow row)
+    void Update()
     {
-        if (!row.reached || row.collected) return;
-        row.collected = true;
-        Vector3 from = row.btnCollect.transform.position;
-        RefreshRow(row);
-        EconomyManager.Instance.AddMoney(row.rewardCoins);
+        _timer -= Time.unscaledDeltaTime;
+        if (_timer > 0f) return;
+        _timer = 0.2f;
+        Refresh();
+    }
+
+    private void Open()
+    {
+        window.SetActive(true);
+        Refresh();
+        // Scroll the current mission into view
+        Canvas.ForceUpdateCanvases();
+        float hidden = Mathf.Max(0f, content.rect.height - ((RectTransform)content.parent).rect.height);
+        float y = Goals.IsComplete ? hidden : -((RectTransform)_rows[Goals.Index].transform).anchoredPosition.y - 200f;
+        content.anchoredPosition = new Vector2(0f, Mathf.Clamp(y, 0f, hidden));
+    }
+
+    private void Refresh()
+    {
+        bool claim = Goals.CanClaim;
+        claimBadge.SetActive(claim);
+        txtSummary.text = $"{Goals.Index}/{Goals.Missions.Length}";
+        btnBar.gameObject.SetActive(!Goals.IsComplete);
+
+        if (!Goals.IsComplete)
+        {
+            Mission m = Goals.Current;
+            Goals.Progress(m, out float now, out float goal);
+            barBack.color = claim ? barClaim : barNormal;
+            barIcon.sprite = icons[(int)m.type];
+            txtBarTitle.text = m.Title;
+            txtBarProgress.text = $"{UIAnim.Money(now)} / {UIAnim.Money(goal)}";
+            barProgress.Set(goal > 0f ? now / goal : 1f);
+            txtBarReward.text = claim ? "Claim!" : $"${UIAnim.Money(m.rewardCoins)}";
+            btnBar.transform.localScale = Vector3.one * (claim ? 1f + Mathf.PingPong(Time.unscaledTime * 0.1f, 0.03f) : 1f);
+        }
+
+        if (!window.activeSelf) return;
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            Goals.Progress(Goals.Missions[i], out float now, out float goal);
+            _rows[i].Show(i < Goals.Index, i == Goals.Index, now, goal);
+        }
+    }
+
+    private void Claim(Vector3 from)
+    {
+        if (!Goals.Claim()) return;
+        Refresh();
+        if (Goals.IsComplete) window.SetActive(false);
         for (int i = 0; i < 6; i++) StartCoroutine(CoinFlyAnim(from, i * 0.06f));
     }
-
-    // ── Coin fly animation ────────────────────────────────────
 
     private IEnumerator CoinFlyAnim(Vector3 from, float delay)
     {
@@ -125,7 +120,7 @@ public class MissionUI : MonoBehaviour
         RectTransform coin = Instantiate(coinFlyPrefab, flyLayer);
         coin.sizeDelta = new Vector2(80f, 80f);
         float scale = flyLayer.lossyScale.x;
-        Vector3 start = from + (Vector3)(UnityEngine.Random.insideUnitCircle * 70f * scale);
+        Vector3 start = from + (Vector3)(Random.insideUnitCircle * 70f * scale);
         Vector3 end = coinTarget.position;
 
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.6f)

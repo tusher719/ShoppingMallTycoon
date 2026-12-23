@@ -1,17 +1,18 @@
 // Assets/_Game/Scripts/Shop/ShopClickHandler.cs
 using UnityEngine;
 
+/// Opens the upgrade sheet when a shop or the gate is tapped.
 public class ShopClickHandler : MonoBehaviour
 {
     private const float TAP_MAX_MOVE = 0.02f;  // fraction of screen height
 
-    private ShopController _shop;
+    private IUpgradeTarget _target;
     private Vector2 _downPos;
     private bool _tracking;
 
     void Awake()
     {
-        _shop = GetComponentInParent<ShopController>();
+        _target = GetComponentInParent<IUpgradeTarget>();
     }
 
     void Update()
@@ -28,11 +29,8 @@ public class ShopClickHandler : MonoBehaviour
         if (Vector2.Distance(_downPos, Input.mousePosition) > Screen.height * TAP_MAX_MOVE) return;
         if (!IsFrontmostShop(Input.mousePosition)) return;
 
-        var camHandler = FindFirstObjectByType<CameraInputHandler>();
-        camHandler?.CenterOnTarget(_shop.transform.position);
-
         var ui = FindFirstObjectByType<UpgradeUI>(FindObjectsInactive.Include);
-        ui?.OpenPanel(_shop);
+        ui?.OpenPanel(_target);
     }
 
     private bool IsFrontmostShop(Vector2 screenPos)

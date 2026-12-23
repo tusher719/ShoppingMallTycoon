@@ -21,6 +21,8 @@ public class CustomerLook : MonoBehaviour
     private Vector3 _modelPos;
     private float _phase;
 
+    public bool Sitting { get; set; }
+
     void Start()
     {
         _agent = GetComponent<NavMeshAgent>();
@@ -33,6 +35,14 @@ public class CustomerLook : MonoBehaviour
 
     void Update()
     {
+        if (Sitting)
+        {
+            legL.localRotation = legR.localRotation = Quaternion.Euler(-80f, 0f, 0f);
+            armL.localRotation = Quaternion.Euler(-35f, 0f, -12f);
+            armR.localRotation = Quaternion.Euler(-35f, 0f, 12f);
+            model.localPosition = _modelPos + Vector3.down * 0.2f;
+            return;
+        }
         float speed = _agent.enabled ? _agent.velocity.magnitude : 3f;  // no agent while getting into a car
         _phase += Time.deltaTime * (speed > 0.2f ? speed * 3f : 2f);
         float swing = speed > 0.2f ? Mathf.Sin(_phase) * 32f : 0f;

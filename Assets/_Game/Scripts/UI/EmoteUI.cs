@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// Small bubbles above customers: happy, angry, VIP.
+/// Small bubbles above customers: happy, angry, VIP, waiting.
 public class EmoteUI : MonoBehaviour
 {
     [SerializeField] private Image template;
     [SerializeField] private Sprite happy;
     [SerializeField] private Sprite angry;
     [SerializeField] private Sprite vip;
+    [SerializeField] private Sprite waiting;
     private readonly Stack<Image> _pool = new();
 
     void Awake() => template.gameObject.SetActive(false);
@@ -24,6 +25,7 @@ public class EmoteUI : MonoBehaviour
         {
             CustomerController.Emote.Angry => angry,
             CustomerController.Emote.Vip => vip,
+            CustomerController.Emote.Waiting => waiting,
             _ => happy
         };
         StartCoroutine(Follow(img, target, emote == CustomerController.Emote.Vip ? 3f : 1.4f));

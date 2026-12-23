@@ -205,6 +205,20 @@
 - APK V0.1.9 contains Levels 1–3 with the new streets. Round meshes are left out of static batching, which had grown V0.1.8 to 43 MB
 - Rush hour lasts 20s (was 15s), tip coins stay 10s (was 7s), walking speed 4 (was 3.5)
 
+### Real progression: shop levels, gate, missions, story ✅
+
+- **Shops:** 20 levels instead of 3 tiers, with their own names. Levels 5, 10, 15 and 20 change the building and add a counter
+- **Income:** customers pay per purchase; the automatic income every 5s is gone
+- **Limits:** a shop serves 1–5 customers at once, 2–4 more wait on chairs in front of it
+- **Visitors** come one by one. Shops, upgrades and happiness raise the demand
+- **Gate:** ticket price and visitor limit, 10 levels
+- **Happiness:** long waits and shops below what visitors expect lower it. Expectations rise with every served customer
+- **Missions:** 13–14 per level, one after the other, with the current one under the top bar
+- **Upgrade sheet:** left/right arrows for the next shop and the gate
+- **Story and guide** on the first start, replay with the Guide button
+- **Level save:** an unfinished level continues after closing the app
+- An automated player needs about 9–10 minutes per level (555s / 575s / 547s) and gets 3 stars. APK V0.1.10
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_

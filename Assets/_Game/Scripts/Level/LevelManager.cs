@@ -23,7 +23,7 @@ public class LevelManager : MonoBehaviour
     {
         if (Instance == null) Instance = this;
         else { Destroy(gameObject); return; }
-        ShopController.ResetCounter();
+        ShopController.IncomeBoost = 1f;
         Time.timeScale = 1f;
     }
 

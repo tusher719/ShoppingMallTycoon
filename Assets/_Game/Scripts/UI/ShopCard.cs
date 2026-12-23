@@ -25,7 +25,7 @@ public class ShopCard : MonoBehaviour
         Data = data;
         icon.sprite = data.shopIcon;
         txtName.text = data.shopName;
-        txtIncome.text = $"+${data.baseIncome * levelMultiplier:F0} / 5s";
+        txtIncome.text = $"${data.baseIncome * levelMultiplier:F0} / visitor";
         btnBuild.onClick.AddListener(() => onBuild(data));
     }
 
@@ -42,11 +42,11 @@ public class ShopCard : MonoBehaviour
             text.rectTransform.offsetMin = new Vector2(98f, text.rectTransform.offsetMin.y);
     }
 
-    public void Refresh(float coins, bool full)
+    public void Refresh(float coins, bool full, float price)
     {
-        bool can = !full && coins >= Data.baseCost;
+        bool can = !full && coins >= price;
         btnBuild.interactable = can;
         btnImage.sprite = can ? spriteEnabled : spriteDisabled;
-        txtPrice.text = full ? "Full" : $"${Data.baseCost:F0}";
+        txtPrice.text = full ? "Full" : $"${UIAnim.Money(price)}";
     }
 }

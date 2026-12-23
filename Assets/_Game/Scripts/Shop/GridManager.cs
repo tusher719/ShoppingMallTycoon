@@ -26,4 +26,13 @@ public class GridManager : MonoBehaviour
         worldPos = plots[_next++];
         return true;
     }
+
+    public bool PlaceShop(ShopData data, int level = 1)
+    {
+        if (!TryGetNextTile(out Vector3 pos)) return false;
+        GameObject mall = GameObject.Find("--- Mall ---");
+        GameObject go = Instantiate(data.shopPrefab, pos, Quaternion.identity, mall != null ? mall.transform : null);
+        go.GetComponent<ShopController>().Build(level);
+        return true;
+    }
 }

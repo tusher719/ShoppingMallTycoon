@@ -51,6 +51,7 @@ public class CameraInputHandler : MonoBehaviour
     // Shops are spread over the mall, so a new one can be off screen
     private void ShowNewShop(ShopController shop)
     {
+        if (RunSave.Restoring) return;
         Vector3 v = GetComponent<Camera>().WorldToViewportPoint(shop.transform.position);
         if (v.x < 0.15f || v.x > 0.85f || v.y < 0.3f || v.y > 0.8f) CenterOnTarget(shop.transform.position, 0.7f);
     }

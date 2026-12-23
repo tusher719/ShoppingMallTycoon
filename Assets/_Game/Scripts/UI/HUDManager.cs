@@ -1,4 +1,5 @@
 // Assets/_Game/Scripts/UI/HUDManager.cs
+using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
@@ -16,8 +17,8 @@ public class HUDManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtCustomerCount;
     [SerializeField] private TextMeshProUGUI txtSatisfaction;
 
-    private int _shopCount = 0;
-    private int _customerCount = 0;
+    private readonly Queue<(float time, float amount)> _income = new();
+    private float _incomeSum;
     private float _rateTimer = 0f;
     private float _rateUpdateInterval = 1f;
     private float _shownCoins, _targetCoins;
@@ -27,8 +28,7 @@ public class HUDManager : MonoBehaviour
         EconomyManager.OnMoneyChanged += UpdateCoins;
         EconomyManager.OnGemsChanged += UpdateGems;
         ShopController.OnShopBuilt += HandleShopBuilt;
-        ShopController.OnShopUpgraded += HandleShopUpgraded;
-        CustomerController.OnCustomerLeft += HandleCustomerLeft;
+        EconomyManager.OnMoneyAdded += HandleIncome;
         SatisfactionManager.OnSatisfactionChanged += UpdateSatisfaction;
     }
 
@@ -37,8 +37,7 @@ public class HUDManager : MonoBehaviour
         EconomyManager.OnMoneyChanged -= UpdateCoins;
         EconomyManager.OnGemsChanged -= UpdateGems;
         ShopController.OnShopBuilt -= HandleShopBuilt;
-        ShopController.OnShopUpgraded -= HandleShopUpgraded;
-        CustomerController.OnCustomerLeft -= HandleCustomerLeft;
+        EconomyManager.OnMoneyAdded -= HandleIncome;
         SatisfactionManager.OnSatisfactionChanged -= UpdateSatisfaction;
     }
 
@@ -71,47 +70,34 @@ public class HUDManager : MonoBehaviour
         if (_rateTimer < _rateUpdateInterval) return;
         _rateTimer = 0f;
         UpdateIncomeRate();
+        UpdateCustomerCount();
     }
 
     private void UpdateIncomeRate() => txtIncomeRate.text = $"+{UIAnim.Money(CalculateIncomePerMin())}/min";
 
+    private void HandleIncome(float amount)
+    {
+        _income.Enqueue((Time.time, amount));
+        _incomeSum += amount;
+    }
+
+    /// Real earnings of the last 30 seconds.
     private float CalculateIncomePerMin()
     {
-        float totalPerMin = 0f;
-        foreach (var shop in FindObjectsByType<ShopController>(FindObjectsSortMode.None))
-        {
-            if (!shop.IsBuilt) continue;
-            float income = shop.Data.baseIncome * shop.GetCurrentMultiplier() * LevelManager.Instance.GetIncomeMultiplier();
-            totalPerMin += income / shop.IncomeInterval * 60f;
-        }
-        return totalPerMin;
+        while (_income.Count > 0 && Time.time - _income.Peek().time > 30f) _incomeSum -= _income.Dequeue().amount;
+        return Mathf.Max(0f, _incomeSum) * 2f;
     }
 
     private void UpdateCoins(float coins) => _targetCoins = coins;
     private void UpdateGems(int gems) => txtGems.text = gems.ToString("N0");
-    private void UpdateSatisfaction(float value) => txtSatisfaction.text = $"{value:F0}%";
-
-    private void HandleShopBuilt(ShopController shop)
+    private void UpdateSatisfaction(float value)
     {
-        _shopCount++;
-        UpdateShopCount();
-        UpdateIncomeRate();
+        txtSatisfaction.text = $"{value:F0}%";
+        txtSatisfaction.color = value >= 80f ? new Color(0.48f, 0.94f, 0.67f) : value >= 50f ? Color.white : new Color(1f, 0.5f, 0.5f);
     }
 
-    private void HandleShopUpgraded(ShopController shop) => UpdateIncomeRate();
+    private void HandleShopBuilt(ShopController shop) => UpdateShopCount();
 
-    private void HandleCustomerLeft()
-    {
-        _customerCount = Mathf.Max(0, _customerCount - 1);
-        UpdateCustomerCount();
-    }
-
-    public void OnCustomerSpawned()
-    {
-        _customerCount++;
-        UpdateCustomerCount();
-    }
-
-    private void UpdateShopCount() => txtShopCount.text = $"{_shopCount}/{LevelManager.Instance.Data.maxShops}";
-    private void UpdateCustomerCount() => txtCustomerCount.text = _customerCount.ToString();
+    private void UpdateShopCount() => txtShopCount.text = $"{ShopController.Built.Count}/{LevelManager.Instance.Data.maxShops}";
+    private void UpdateCustomerCount() => txtCustomerCount.text = $"{CustomerController.VisitorCount}/{GateController.Instance.Capacity}";
 }

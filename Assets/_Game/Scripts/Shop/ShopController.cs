@@ -1,150 +1,151 @@
 // Assets/_Game/Scripts/Shop/ShopController.cs
-using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 
-public class ShopController : MonoBehaviour
+/// One shop. It earns only when customers buy something, and serves a limited number at once.
+public class ShopController : MonoBehaviour, IUpgradeTarget
 {
     [SerializeField] private ShopData shopData;
 
-    private bool _isBuilt = false;
-    private int _currentTier = 0;
-    private float _incomeTimer = 0f;
-    private float _incomeInterval = 5f;
-    private int _extraCustomerSlots = 0;
-
-    private static int _shopCounter = 0;
-    public int ShopID { get; private set; }
-    public string DisplayName { get; private set; }
-    public int CustomersInside { get; private set; }   // includes customers on their way
+    private readonly bool[] _counterTaken = new bool[9];
+    private readonly bool[] _seatTaken = new bool[4];
+    private readonly List<CustomerController> _queue = new();   // people on chairs, first come first served
+    private ShopLook _look;
+    private int _extraCounters;
 
     /// Every built shop in the current level.
     public static readonly List<ShopController> Built = new();
-    private int _nextSlot;
-
-    /// Shop numbers restart at #1 in every level.
-    public static void ResetCounter() => _shopCounter = 0;
-
-    public ShopData Data => shopData;
-    public bool IsBuilt => _isBuilt;
-    public int CurrentTier => _currentTier;
+    public static float IncomeBoost = 1f;       // gem boost
 
     public static event Action<ShopController> OnShopBuilt;
     public static event Action<ShopController> OnShopUpgraded;
-    public static event Action<ShopController, float> OnIncomeGenerated;
+    public static event Action<ShopController, float> OnSale;
 
-    public float IncomeInterval => _incomeInterval;
+    public ShopData Data => shopData;
+    public string DisplayName { get; private set; }
+    public bool IsBuilt { get; private set; }
+    public int Level { get; private set; } = 1;
 
-    public bool TryReserve(out int slot)
-    {
-        slot = 0;
-        if (!_isBuilt || CustomersInside >= GetMaxCustomers()) return false;
-        CustomersInside++;
-        slot = _nextSlot++ % 6;
-        return true;
-    }
-
-    public void Release() => CustomersInside = Mathf.Max(0, CustomersInside - 1);
-
-    /// Standing spots in front of the door: two rows of three.
-    public Vector3 GetSlotPoint(int slot) =>
-        transform.position + new Vector3((slot % 3 - 1) * 1.2f, 0f, -3.3f - slot / 3 * 0.9f);
-
+    void Awake() => _look = GetComponent<ShopLook>();
     void OnDestroy() => Built.Remove(this);
 
-    void Awake()
-    {
-        _shopCounter++;
-        ShopID = _shopCounter;
-        DisplayName = $"Shop #{ShopID}";
-    }
+    public static int CountOf(ShopData data) => Built.Count(s => s.shopData == data);
 
-    public void Build()
+    public void Build(int level = 1)
     {
-        _isBuilt = true;
-        DisplayName = $"{shopData.shopName} #{ShopID}";
+        IsBuilt = true;
+        Level = Mathf.Clamp(level, 1, ShopData.MAX_LEVEL);
+        DisplayName = shopData.NameFor(CountOf(shopData));
         gameObject.name = DisplayName;
+        _look.SetName(DisplayName);
+        _look.Show(Level);
         Built.Add(this);
         StartCoroutine(PopIn());
         OnShopBuilt?.Invoke(this);
-        // Debug.Log($"[ShopController] Built: {DisplayName}");
     }
 
-    void Update()
+    // ── Counters and waiting chairs ──────────────────────────
+
+    public int Counters => ShopData.Counters(Level) + _extraCounters;
+    public void AddTemporaryCustomerSlots(int count) => _extraCounters += count;
+    public void RemoveTemporaryCustomerSlots(int count) => _extraCounters = Mathf.Max(0, _extraCounters - count);
+
+    /// People on the chairs go before anyone who just walks by.
+    public bool TryReserveCounter(CustomerController who, out int counter)
     {
-        if (!_isBuilt) return;
-        _incomeTimer += Time.deltaTime;
-        if (_incomeTimer < _incomeInterval) return;
-        _incomeTimer = 0f;
-        GenerateIncome();
+        counter = 0;
+        if (_queue.Count > 0 && _queue[0] != who) return false;
+        for (; counter < Mathf.Min(Counters, _counterTaken.Length); counter++)
+        {
+            if (_counterTaken[counter]) continue;
+            _counterTaken[counter] = true;
+            return true;
+        }
+        return false;
     }
 
-    void GenerateIncome()
+    public bool TryReserveSeat(CustomerController who, out int seat)
     {
-        float multiplier = GetCurrentMultiplier();
-        float income = shopData.baseIncome * multiplier;
-        if (LevelManager.Instance != null)
-            income *= LevelManager.Instance.GetIncomeMultiplier();
-        EconomyManager.Instance.AddMoney(income);
-        OnIncomeGenerated?.Invoke(this, income);
+        for (seat = 0; seat < ShopData.Seats(Level); seat++)
+        {
+            if (_seatTaken[seat]) continue;
+            _seatTaken[seat] = true;
+            _queue.Add(who);
+            return true;
+        }
+        return false;
     }
 
-    public bool CanUpgrade()
+    public void LeaveCounter(int counter) => _counterTaken[counter] = false;
+    public void LeaveSeat(CustomerController who, int seat) { _seatTaken[seat] = false; _queue.Remove(who); }
+
+    /// Standing spots in front of the door: rows of three.
+    public Vector3 CounterPoint(int counter) =>
+        transform.position + new Vector3((counter % 3 - 1) * 1.2f, 0f, -3.3f - counter / 3 * 0.9f);
+    public Vector3 ChairPoint(int seat) => _look.ChairPoint(seat);
+
+    // ── Money ────────────────────────────────────────────────
+
+    private static float MallFactor => LevelManager.Instance.GetIncomeMultiplier();
+    public float SalePrice => shopData.IncomeAt(Level) * MallFactor * IncomeBoost;
+
+    public float Sell(float factor)
     {
-        if (shopData.upgradeTiers == null) return false;
-        return _currentTier < shopData.upgradeTiers.Length - 1;
+        float amount = SalePrice * factor;
+        EconomyManager.Instance.AddMoney(amount);
+        OnSale?.Invoke(this, amount);
+        return amount;
     }
 
-    public float GetUpgradeCost()
+    // ── Upgrades ─────────────────────────────────────────────
+
+    public string Title => DisplayName;
+    public Sprite Icon => shopData.shopIcon;
+    public int MaxLevel => ShopData.MAX_LEVEL;
+    public int NextMilestone => ShopData.NextMilestone(Level);
+    public float UpgradeCost => shopData.UpgradeCost(Level);
+    public Vector3 Focus => transform.position;
+    public string IncomeLabel => "Per customer";
+    public string CapacityLabel => "Served at once";
+    public string IncomeAt(int level) => $"${UIAnim.Money(shopData.IncomeAt(level) * MallFactor)}";
+    public string CapacityAt(int level) => ShopData.Counters(level).ToString();
+    public string MilestoneHint => ShopData.Stage(Level) switch
     {
-        if (!CanUpgrade()) return 0f;
-        return shopData.upgradeTiers[_currentTier + 1].upgradeCost;
-    }
+        0 => "Garden front, +1 customer",
+        1 => "Second floor, +1 customer, +1 chair",
+        2 => "Golden trim, +1 customer",
+        3 => "Star tower, +1 customer, +1 chair",
+        _ => "Best shop in town!"
+    };
 
     public bool Upgrade()
     {
-        if (!CanUpgrade()) return false;
-        float cost = GetUpgradeCost();
-        if (!EconomyManager.Instance.SpendMoney(cost)) return false;
-        return UpgradeFree();
+        if (Level >= MaxLevel || !EconomyManager.Instance.SpendMoney(UpgradeCost)) return false;
+        UpgradeTo(Level + 1);
+        return true;
     }
 
-    /// Raises the tier without spending coins (used by the gem upgrade).
-    public bool UpgradeFree()
+    public void UpgradeTo(int level)
     {
-        if (!CanUpgrade()) return false;
-        _currentTier++;
+        Level = Mathf.Min(level, MaxLevel);
+        _look.Show(Level);
+        StopAllCoroutines();
         StartCoroutine(PopIn());
         OnShopUpgraded?.Invoke(this);
-        return true;
     }
 
     private IEnumerator PopIn()
     {
         const float duration = 0.35f;
+        float from = IsBuilt && Level > 1 ? 0.88f : 0.6f;
         for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
         {
-            transform.localScale = Vector3.one * UIAnim.EaseOutBack(0.6f, 1f, t);
+            transform.localScale = Vector3.one * UIAnim.EaseOutBack(from, 1f, t);
             yield return null;
         }
         transform.localScale = Vector3.one;
     }
-
-    public float GetCurrentMultiplier()
-    {
-        if (shopData.upgradeTiers == null || shopData.upgradeTiers.Length == 0) return 1f;
-        return shopData.upgradeTiers[_currentTier].incomeMultiplier;
-    }
-
-    public string GetTierName()
-    {
-        if (shopData.upgradeTiers == null || shopData.upgradeTiers.Length == 0) return "Tier 1";
-        return shopData.upgradeTiers[_currentTier].tierName;
-    }
-
-    public void SetIncomeInterval(float interval) => _incomeInterval = Mathf.Max(0.5f, interval);
-    public void AddTemporaryCustomerSlots(int count) => _extraCustomerSlots += count;
-    public void RemoveTemporaryCustomerSlots(int count) => _extraCustomerSlots = Mathf.Max(0, _extraCustomerSlots - count);
-    public int GetMaxCustomers() => shopData.upgradeTiers[_currentTier].maxCustomers + _extraCustomerSlots;
 }

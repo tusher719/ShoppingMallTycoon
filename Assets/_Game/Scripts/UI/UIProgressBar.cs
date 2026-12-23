@@ -7,6 +7,8 @@ public class UIProgressBar : MonoBehaviour
     [SerializeField] private RectTransform fill;
     private float _target, _shown;
 
+    void Awake() => Apply();
+
     public void Set(float value, bool instant = false)
     {
         _target = Mathf.Clamp01(value);

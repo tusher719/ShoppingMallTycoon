@@ -11,14 +11,16 @@ public class IncomePopupUI : MonoBehaviour
     private readonly Stack<TextMeshProUGUI> _pool = new();
 
     void Awake() => template.gameObject.SetActive(false);
-    void OnEnable() => ShopController.OnIncomeGenerated += Show;
-    void OnDisable() => ShopController.OnIncomeGenerated -= Show;
+    void OnEnable() { ShopController.OnSale += ShowSale; GateController.OnTicketSold += Show; }
+    void OnDisable() { ShopController.OnSale -= ShowSale; GateController.OnTicketSold -= Show; }
 
-    private void Show(ShopController shop, float amount)
+    private void ShowSale(ShopController shop, float amount) => Show(shop.transform.position + Vector3.up * 3.2f, amount);
+
+    private void Show(Vector3 worldPos, float amount)
     {
         var label = _pool.Count > 0 ? _pool.Pop() : Instantiate(template, transform);
-        label.text = $"+${amount:F0}";
-        StartCoroutine(Float(label, shop.transform.position + Vector3.up * 3.2f));
+        label.text = $"+${UIAnim.Money(amount)}";
+        StartCoroutine(Float(label, worldPos));
     }
 
     private IEnumerator Float(TextMeshProUGUI label, Vector3 worldPos)

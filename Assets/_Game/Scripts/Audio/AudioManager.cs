@@ -28,6 +28,8 @@ public class AudioManager : MonoBehaviour
         ShopController.OnShopBuilt += OnBuilt;
         ShopController.OnShopUpgraded += OnUpgraded;
         GemManager.OnGemEarned += OnGem;
+        GateController.OnGateUpgraded += OnGate;
+        LevelObjectiveManager.OnMissionClaimed += OnMission;
         LevelManager.OnLevelComplete += OnComplete;
     }
 
@@ -36,11 +38,16 @@ public class AudioManager : MonoBehaviour
         ShopController.OnShopBuilt -= OnBuilt;
         ShopController.OnShopUpgraded -= OnUpgraded;
         GemManager.OnGemEarned -= OnGem;
+        GateController.OnGateUpgraded -= OnGate;
+        LevelObjectiveManager.OnMissionClaimed -= OnMission;
         LevelManager.OnLevelComplete -= OnComplete;
     }
 
-    private void OnBuilt(ShopController s) => PlaySFX("sfx_build");
-    private void OnUpgraded(ShopController s) => PlaySFX("sfx_upgrade");
+    private void OnBuilt(ShopController s) { if (!RunSave.Restoring) PlaySFX("sfx_build"); }
+    // A milestone level gets the bigger fanfare
+    private void OnUpgraded(ShopController s) => PlaySFX(s.Level % ShopData.MILESTONE == 0 ? "sfx_rush" : "sfx_upgrade");
+    private void OnGate() => PlaySFX("sfx_upgrade");
+    private void OnMission() => PlaySFX("sfx_gem");
     private void OnGem(int amount) => PlaySFX("sfx_gem");
     private void OnComplete(int stars) => PlaySFX("sfx_win");
 

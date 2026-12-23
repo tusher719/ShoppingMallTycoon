@@ -19,8 +19,11 @@ MonoBehaviour:
   startingCoins: 500
   shops: []
   maxShops: 3
-  targetShopsBuilt: 3
-  targetCustomersServed: 20
-  targetMoneyEarned: 500
+  missions: []
   spawnInterval: 5
   maxCustomers: 34
+  gateStartCapacity: 6
+  gateUpgradeCost: 80
+  ticketPrice: 3
+  servedPerExpectation: 20
+  balanceVersion: 5

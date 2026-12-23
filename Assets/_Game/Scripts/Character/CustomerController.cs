@@ -7,13 +7,15 @@ using Random = UnityEngine.Random;
 
 public class CustomerController : CharacterBase
 {
-    public enum CustomerState { Strolling, Walking, Shopping, Paying, Leaving, ToRide, WaitingForRide, Boarding }
-    public enum Emote { Happy, Angry, Vip }
+    private const float SHOPPING_TIME = 5.5f;
+
+    public enum CustomerState { Strolling, Walking, ToChair, OnChair, Moving, Shopping, Paying, Leaving, ToRide, WaitingForRide, Boarding }
+    public enum Emote { Happy, Angry, Vip, Waiting }
 
     [Header("Settings")]
-    public float shoppingDuration = 4f;
     public float payingDuration = 1f;
-    [SerializeField] private float patience = 35f;      // seconds without finding a free shop
+    [SerializeField] private float patience = 28f;      // seconds of walking around without finding room
+    [SerializeField] private float chairPatience = 20f; // seconds on a waiting chair
     [SerializeField] private float vipMultiplier = 5f;
     [SerializeField] private float strollRange = 18f;
     [SerializeField, Range(0f, 1f)] private float rideHomeChance = 0.5f;    // the rest walks home
@@ -25,7 +27,7 @@ public class CustomerController : CharacterBase
     public static float SpeedMultiplier = 1f;           // raised during rush hour
 
     public static event Action OnCustomerServed;
-    public static event Action OnCustomerWaiting;       // gave up without finding a free shop
+    public static event Action<float> OnRated;          // 0-100, how the visit went
     public static event Action OnCustomerLeft;
     public static event Action<CustomerController, float> OnPaid;
     public static event Action<Transform, Emote> OnEmote;
@@ -35,12 +37,15 @@ public class CustomerController : CharacterBase
     private CustomerState _state;
     private ShopController _shop;
     private float _timer, _patienceLeft, _baseSpeed, _lookTimer;
-    private int _visitsLeft, _bay;
-    private bool _paused, _counted;
+    private int _visitsLeft, _bay, _counter = -1, _seat = -1;
+    private float _waited;                              // since the last purchase
+    private bool _paused, _counted, _hasTicket;
+    private CustomerLook _look;
 
-    public void Begin(bool vip, bool fromCar)
+    public void Begin(bool vip, bool fromCar, bool hasTicket = false)
     {
         IsVip = vip;
+        _hasTicket = hasTicket;
         _counted = true;
         VisitorCount++;
         if (crown != null) crown.SetActive(vip);
@@ -62,6 +67,7 @@ public class CustomerController : CharacterBase
 
     public override void Initialize()
     {
+        _look = GetComponent<CustomerLook>();
         _baseSpeed = agent.speed * Random.Range(0.9f, 1.15f);
         _patienceLeft = patience;
         StrollSomewhere();
@@ -81,8 +87,15 @@ public class CustomerController : CharacterBase
     {
         bool inside = StreetNetwork.Instance.IsInside(transform.position);
         agent.speed = _baseSpeed * SpeedMultiplier * (inside ? 1f : outsideHurry);
+        if (inside && !_hasTicket)
+        {
+            _hasTicket = true;
+            GateController.Instance.SellTicket(this);
+        }
         switch (_state)
         {
+            case CustomerState.ToChair: HandleToChair(); break;
+            case CustomerState.OnChair: HandleOnChair(); break;
             case CustomerState.Strolling: HandleStrolling(inside); break;
             case CustomerState.Walking: HandleWalking(); break;
             case CustomerState.Shopping: HandleShopping(); break;
@@ -109,7 +122,11 @@ public class CustomerController : CharacterBase
     private void HandleStrolling(bool inside)
     {
         // Nobody gets impatient before the first shop exists
-        if (inside && ShopController.Built.Count > 0) _patienceLeft -= Time.deltaTime;
+        if (inside && ShopController.Built.Count > 0)
+        {
+            _patienceLeft -= Time.deltaTime;
+            if (_patienceLeft < patience - 8f) _waited += Time.deltaTime;   // a short walk is part of the fun
+        }
 
         if (!_paused)
         {
@@ -133,12 +150,17 @@ public class CustomerController : CharacterBase
         if (TryPickShop()) return;
         if (_patienceLeft <= 0f)
         {
-            OnCustomerWaiting?.Invoke();
-            OnEmote?.Invoke(transform, Emote.Angry);
-            Leave();
+            GiveUp();
             return;
         }
         StrollSomewhere();
+    }
+
+    private void GiveUp()
+    {
+        OnRated?.Invoke(10f);
+        OnEmote?.Invoke(transform, Emote.Angry);
+        Leave();
     }
 
     // In a crowd the exact point can be taken, so close enough counts
@@ -152,20 +174,110 @@ public class CustomerController : CharacterBase
         for (int i = 0; i < shops.Count; i++)
         {
             ShopController s = shops[(start + i) % shops.Count];
-            if (!s.TryReserve(out int slot)) continue;
+            if (!s.TryReserveCounter(this, out int counter)) continue;
             _shop = s;
-            MoveTo(s.GetSlotPoint(slot));
-            PlayAnim("Walk");
-            _state = CustomerState.Walking;
+            GoToCounter(counter);
             return true;
         }
+        // Every counter is busy: take a chair in front of a shop
+        for (int i = 0; i < shops.Count; i++)
+        {
+            ShopController s = shops[(start + i) % shops.Count];
+            if (!s.TryReserveSeat(this, out _seat)) continue;
+            _shop = s;
+            _state = CustomerState.ToChair;
+            Vector3 chair = s.ChairPoint(_seat);
+            MoveTo(new Vector3(chair.x, transform.position.y, s.transform.position.z - 3.1f));
+            PlayAnim("Walk");
+            return true;
+        }
+        _seat = -1;
         return false;
+    }
+
+    private void GoToCounter(int counter)
+    {
+        _counter = counter;
+        _state = CustomerState.Walking;
+        MoveTo(_shop.CounterPoint(counter));
+        PlayAnim("Walk");
     }
 
     private void ReleaseShop()
     {
-        if (_shop != null) _shop.Release();
+        if (_shop != null)
+        {
+            if (_seat >= 0) _shop.LeaveSeat(this, _seat);
+            if (_counter >= 0) _shop.LeaveCounter(_counter);
+        }
+        _seat = _counter = -1;
         _shop = null;
+    }
+
+    // ── Waiting on a chair ───────────────────────────────────
+
+    private void HandleToChair()
+    {
+        if (_shop.TryReserveCounter(this, out int counter))
+        {
+            _shop.LeaveSeat(this, _seat);
+            _seat = -1;
+            GoToCounter(counter);
+        }
+        else if (Near(0.6f))
+        {
+            StopMoving();
+            StartCoroutine(SitDown());
+        }
+    }
+
+    private void HandleOnChair()
+    {
+        _waited += Time.deltaTime;
+        _timer -= Time.deltaTime;
+        if (_shop.TryReserveCounter(this, out int counter)) StartCoroutine(StandUp(counter));
+        else if (_timer <= 0f) StartCoroutine(StandUp(-1));
+    }
+
+    private IEnumerator SitDown()
+    {
+        _state = CustomerState.Moving;
+        agent.enabled = false;
+        Vector3 chair = _shop.ChairPoint(_seat);
+        yield return Slide(new Vector3(chair.x, transform.position.y, chair.z));
+        transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+        _look.Sitting = true;
+        OnEmote?.Invoke(transform, Emote.Waiting);
+        _timer = chairPatience;
+        _state = CustomerState.OnChair;
+    }
+
+    /// Counter -1 means the customer has waited long enough and goes home.
+    private IEnumerator StandUp(int counter)
+    {
+        _state = CustomerState.Moving;
+        _look.Sitting = false;
+        _shop.LeaveSeat(this, _seat);
+        _seat = -1;
+        _counter = counter;
+        yield return Slide(new Vector3(transform.position.x, transform.position.y, _shop.transform.position.z - 3.1f));
+        agent.enabled = true;
+        yield return null;      // the agent needs a frame to find the street again
+        if (counter >= 0) GoToCounter(counter);
+        else { ReleaseShop(); GiveUp(); }
+    }
+
+    private IEnumerator Slide(Vector3 to)
+    {
+        Vector3 from = transform.position;
+        Vector3 dir = to - from;
+        if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(dir);
+        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.4f)
+        {
+            transform.position = Vector3.Lerp(from, to, t);
+            yield return null;
+        }
+        transform.position = to;
     }
 
     // ── Shopping ─────────────────────────────────────────────
@@ -174,7 +286,7 @@ public class CustomerController : CharacterBase
     {
         if (!HasReachedDestination()) return;
         PlayAnim("Browse");
-        _timer = shoppingDuration;
+        _timer = SHOPPING_TIME;
         _state = CustomerState.Shopping;
     }
 
@@ -193,14 +305,19 @@ public class CustomerController : CharacterBase
         _timer -= Time.deltaTime * SpeedMultiplier;
         if (_timer > 0f) return;
 
-        float income = _shop.Data.baseIncome * _shop.GetCurrentMultiplier() * LevelManager.Instance.GetIncomeMultiplier();
-        if (IsVip) income *= vipMultiplier;
-        EconomyManager.Instance.AddMoney(income);
-        ReleaseShop();
+        // Long waits and shops below what a famous mall should offer cost happiness
+        int missing = Mathf.Max(0, LevelObjectiveManager.Instance.ExpectedShopLevel - _shop.Level);
+        float score = 100f - Mathf.Min(45f, _waited * 2.2f) - Mathf.Min(40f, missing * 4f);
+        _waited = 0f;
 
+        float income = _shop.Sell(IsVip ? vipMultiplier : 1f);
+        ReleaseShop();
         OnPaid?.Invoke(this, income);
         OnCustomerServed?.Invoke();
-        OnEmote?.Invoke(transform, IsVip ? Emote.Vip : Emote.Happy);
+        OnRated?.Invoke(score);
+        if (IsVip) OnEmote?.Invoke(transform, Emote.Vip);
+        else if (score >= 75f) OnEmote?.Invoke(transform, Emote.Happy);
+        else if (score < 50f) OnEmote?.Invoke(transform, Emote.Angry);
 
         _patienceLeft = patience;
         if (--_visitsLeft > 0) StrollSomewhere();

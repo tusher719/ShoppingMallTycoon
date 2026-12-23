@@ -23,13 +23,13 @@ public class EconomyManager : MonoBehaviour
   {
     if (Instance == null) Instance = this;
     else { Destroy(gameObject); return; }
+    CurrentGems = PlayerPrefs.GetInt(KEY_GEMS, startingGems);  // gems carry over between levels
   }
 
   void Start()
   {
     LevelData level = LevelManager.Instance != null ? LevelManager.Instance.Data : null;
-    CurrentCoins = level != null ? level.startingCoins : startingCoins;
-    CurrentGems = PlayerPrefs.GetInt(KEY_GEMS, startingGems);  // gems carry over between levels
+    CurrentCoins = RunSave.Loaded != null ? RunSave.Loaded.coins : level != null ? level.startingCoins : startingCoins;
     OnMoneyChanged?.Invoke(CurrentCoins);
     OnGemsChanged?.Invoke(CurrentGems);
   }

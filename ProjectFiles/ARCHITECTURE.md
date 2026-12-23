@@ -72,7 +72,7 @@ public void PlayLevelComplete(float duration = 5f, Action onComplete = null) { .
 
 ```csharp
 float multiplier = Mathf.Pow(1.2f, LevelManager.Instance.CurrentLevelIndex);
-float income = baseIncome * tierMultiplier * levelMultiplier;
+float sale = shopData.IncomeAt(shopLevel) * multiplier * IncomeBoost;   // paid per customer, no passive income
 ```
 
 ### 7. Dynamic Shop Cost (Phase 7 — pending)
@@ -116,31 +116,28 @@ Scale With Screen Size | 1080×1920 | Match: 0.5
 public static event Action<float> OnMoneyChanged;
 public static event Action<float> OnMoneyAdded;
 public static event Action OnCustomerServed;
-public static event Action OnCustomerWaiting;
+public static event Action<float> OnRated;   // 0-100 per visit
 public static event Action OnCustomerLeft;
 public static event Action OnLevelComplete;
 public static event Action<ShopController> OnShopBuilt;
 public static event Action<ShopController> OnShopUpgraded;
-public static event Action<int, int> OnShopsProgress;
-public static event Action<int, int> OnCustomersProgress;
-public static event Action<float, float> OnMoneyProgress;
+public static event Action OnMissionClaimed;
+public static event Action OnGateUpgraded;
+public static event Action<Vector3, float> OnTicketSold;
 public static event Action OnAllObjectivesComplete;
 public static event Action<float> OnSatisfactionChanged;
-public static event Action OnHighSatisfaction;
-public static event Action OnLowSatisfaction;
 ```
 
 ### 12. Save Key Convention
 
 ```
-"save_coins"         → float
+"save_run_X"         → JSON of the unfinished level (coins, shops, gate, mission, happiness)
 "save_level"         → int
 "save_stars_X"       → int
-"save_shop_X_level"  → int
 "save_char_gender"   → string ("male"/"female")
 "save_char_age"      → string ("young"/"adult"/"senior")
 "save_onboarded"     → int (0/1)
-"save_tutorial_done" → int (0/1)
+"save_guide_done"    → int (0/1), story and guide seen
 "vol_bgm"            → float (0.0-1.0)
 "vol_sfx"            → float (0.0-1.0)
 ```
@@ -241,34 +238,39 @@ public bool SpendMoney(float amount)  // returns false if insufficient
 
 ```
 [CreateAssetMenu] → MallTycoon/Shop Data
-Fields: shopName, unlockLevel, baseCost, baseIncome, maxCustomers, shopPrefab, shopIcon
-       upgradeTiers: UpgradeTier[] (tierName, upgradeCost, incomeMultiplier, maxCustomers)
-Asset: GroceryShop_Data
-  Base: Cost:100, Income:20/5s, MaxCustomers:2
-  Tier 1: multiplier 1.0, maxCustomers 2, upgradeCost 0
-  Tier 2: multiplier 1.5, maxCustomers 4, upgradeCost 150
-  Tier 3: multiplier 2.25, maxCustomers 6, upgradeCost 300
+Fields: shopName, names[], baseCost, buildCostGrowth 1.6, baseIncome, incomePerLevel 0.15, milestoneIncomeBonus 1.25,
+        upgradeCostFactor 0.45, upgradeCostGrowth 1.3
+Levels 1-20, a milestone every 5: Counters = 1 + stage, Seats = 2 + stage / 2
+IncomeAt(level), UpgradeCost(level), BuildCost(alreadyBuilt), NameFor(number)
+Balance values are written once by MallBuilder.Progress.cs (BALANCE version); later Inspector changes are kept
 ⚠️ Always use: public ShopData Data => shopData; — never expose field directly
 ```
 
 ## 🏗️ ShopController ✅
 
 ```csharp
-public void Build()           // isBuilt=true, sets DisplayName, fires OnShopBuilt
-void GenerateIncome()         // every 5s → baseIncome * tierMultiplier * levelMultiplier
-public bool Upgrade()         // spends money, _currentTier++, fires OnShopUpgraded
-public bool CanUpgrade()
-public float GetUpgradeCost()
-public float GetCurrentMultiplier()
-public string GetTierName()
-public int GetMaxCustomers()
-public int ShopID             // unique, static counter
-public string DisplayName     // "Grocery Shop #1"
-public static event Action<ShopController> OnShopBuilt;
-public static event Action<ShopController> OnShopUpgraded;
-public ShopData Data => shopData;
-public bool IsBuilt => _isBuilt;
-public int CurrentTier => _currentTier;
+// Implements IUpgradeTarget, like GateController, so one sheet can show both
+public void Build(int level = 1)
+public bool TryReserveCounter(CustomerController who, out int counter)  // people on chairs go first
+public bool TryReserveSeat(CustomerController who, out int seat)
+public float Sell(float factor)     // adds the money, fires OnSale
+public bool Upgrade(); public void UpgradeTo(int level);
+public static readonly List<ShopController> Built;
+// ShopLook shows the level: badge, one lamp per level, new building parts at 5, 10, 15 and 20
+```
+
+## 🚪 GateController ✅
+
+```csharp
+// Levels 1-10. Sells a ticket to each visitor who enters. Capacity is a hard limit, also in rush hour
+// Capacity: LevelData.gateStartCapacity → LevelData.maxCustomers
+```
+
+## 💾 RunSave ✅
+
+```csharp
+// Saves the unfinished level every 5s and when the app is paused. Discard() after completion or restart
+// Loaded (Awake) → EconomyManager reads coins; Start() rebuilds shops, gate, mission and happiness
 ```
 
 ## 🖥️ BuildUI ✅
@@ -288,12 +290,12 @@ Shops spawn in --- Mall --- parent via GridManager.TryGetNextTile()
 // Way home: Leaving (walks along the sidewalk) or ToRide → WaitingForRide → Boarding (car, taxi, bus)
 // The NavMesh covers streets, entrance and sidewalk only, so nobody leaves the road
 // Active = everyone in the scene; VisitorCount = without the ones on their way home
-// Shop choice: random built shop where TryReserve(out slot) succeeds; Release() frees the place
-// OnCustomerWaiting fires when a customer gives up after 35s without a free shop
+// Shop choice: random shop with a free counter, else a waiting chair (ToChair → OnChair, 20s), else keep strolling (28s)
+// OnRated: 100 - waiting (max 45) - shop below ExpectedShopLevel (max 40); giving up = 10
 // VIP: x5 payment, crown
 public static readonly List<CustomerController> Active;
 public static float SpeedMultiplier;   // set by RushHourManager
-public static event Action OnCustomerServed, OnCustomerWaiting, OnCustomerLeft;
+public static event Action OnCustomerServed, OnCustomerLeft;
 public static event Action<CustomerController, float> OnPaid;    // TipUI
 public static event Action<Transform, Emote> OnEmote;            // EmoteUI
 ```
@@ -330,18 +332,16 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ## 🎯 LevelObjectiveManager ✅
 
 ```csharp
-// Tracks: shopsBuilt, customersServed, moneyEarned
-// Targets come from LevelData
-// Events: OnShopsProgress, OnCustomersProgress, OnMoneyProgress, OnAllObjectivesComplete
-// Listens: ShopController.OnShopBuilt, CustomerController.OnCustomerServed, EconomyManager.OnMoneyAdded
+// LevelData.missions run one after the other; claiming the last one completes the level
+// Mission types: BuildShops, ShopLevel, ServeCustomers, EarnMoney, GateLevel, Happiness
+// Progress(mission, out now, out goal), CanClaim, Claim()
+// ExpectedShopLevel = 1 + served / LevelData.servedPerExpectation (max 18)
 ```
 
 ## 😊 SatisfactionManager ✅
 
 ```csharp
-// Base: 70, High threshold: 80, Low threshold: 30
-// +1.5 per customer served, -2 per customer waiting
-// Events: OnSatisfactionChanged, OnHighSatisfaction, OnLowSatisfaction
+// Starts at 75, running average of OnRated (weight 0.05). Appeal (0.5-1.15) scales demand and arrival speed
 ```
 
 ## ⭐ LevelManager ✅
@@ -365,18 +365,21 @@ public static event Action<float> OnRushStart;  public static event Action OnRus
 ## 🖥️ MissionUI ✅
 
 ```csharp
-// Shows: Shops X/3, Customers X/20, Earned $X/500
-// LevelCompletePanel: activates on OnLevelComplete, shows Stars X/3
-// References: TxtShops, TxtCustomers, TxtMoney, LevelCompletePanel, TxtStars
+// Bar under the top bar: current mission, progress, tap to claim. Window: all missions (MissionRow)
 ```
 
 ## 🖥️ UpgradeUI ✅
 
 ```csharp
-// Opens on ShopClickHandler → ShopBody click (Physics.RaycastAll)
-// Shows: DisplayName, CurrentTier, Cost: -$X, Income: $X → $Y/5s
-// Max Level: shows current income only
-// BtnUpgrade: disabled when can't afford or max tier
+// Opens on ShopClickHandler (shop or gate). Left/right arrows: all shops, then the gate
+// Gem button jumps to the next milestone level
+```
+
+## 📖 StoryUI + TutorialManager ✅
+
+```csharp
+// First start: 4-page story (game paused), then a guide that waits for the real action of each step
+// The Guide button on the HUD replays both
 ```
 
 ## 🖥️ HUDManager ✅

@@ -23,17 +23,15 @@ Step 15 skipped — wire when real 3D model arrives
 ### Phase 3 — Onboarding ✅
 
 LoadingScreen → Onboarding → Level_01 routing
-Gender + Age selection, TutorialManager (4-step arrow overlay)
+Gender + Age selection, StoryUI + TutorialManager (story and guide)
 
 ### Phase 4 — Economy & Shop ✅
 
 - EconomyManager.cs — AddMoney, SpendMoney, OnMoneyChanged, OnMoneyAdded, starting coins 500
-- ShopData SO — GroceryShop_Data (Cost:100, Income:20/5s)
-  - Tier1: ×1.0/$0/2cust | Tier2: ×1.5/$150/4cust | Tier3: ×2.25/$300/6cust
-- ShopController.cs — Build() + OnShopBuilt + GenerateIncome() every 5s
-  - Upgrade(), CanUpgrade(), GetUpgradeCost(), GetCurrentMultiplier(), GetTierName()
-  - Unique ShopID + DisplayName ("Grocery Shop #1")
-  - OnShopUpgraded event
+- `ShopData`: 20 levels, milestones at 5/10/15/20 (new look, +1 counter), each shop has its own name
+- Shops earn only when a customer pays; no passive income
+- `GateController`: ticket price and visitor limit, 10 levels
+- `RunSave`: keeps the unfinished level (`save_run_X`)
   - ⚠️ ShopController: `public ShopData Data => shopData;` — always use property
 - BuildUI.cs — LevelData.maxShops, "Max" button when full
 - GridManager.cs — plots beside the streets (Editor/MallBuilder.Streets.cs), shops in --- Mall --- parent
@@ -42,11 +40,11 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 - Each level scene has its own baked NavMesh (`Scenes/Level_XX/NavMesh-Floor.asset`); built shops carve it
 - `CustomerController`: Strolling → Walking → Shopping → Paying → (stroll again or) Leaving
-  - Visits 1–3 shops; shoppingDuration 4s, payingDuration 1s; gives up after 35s without a free shop (-2 happiness)
-  - Payment: baseIncome × tier multiplier × level multiplier (VIP ×5)
-  - Events: OnCustomerServed, OnCustomerWaiting, OnCustomerLeft, OnPaid, OnEmote
-- `ShopController.Built` lists built shops; `TryReserve(out slot)` / `Release()` manage capacity
-- `CustomerSpawner`: keeps `LevelData.maxCustomers` people in the mall (+50% in rush hour)
+  - Visits 1–3 shops; free counter, else a waiting chair (20s), else strolls (28s) and leaves angry
+  - Payment: `ShopData.IncomeAt(level)` × level multiplier (VIP ×5)
+  - Events: OnCustomerServed, OnRated, OnCustomerLeft, OnPaid, OnEmote
+- `ShopController.Built` lists built shops; `TryReserveCounter` / `TryReserveSeat` manage capacity
+- `CustomerSpawner`: `Demand` grows with shops, shop levels and happiness (+50% in rush hour), capped by the gate
 - Shops stand along streets (main road, plaza, side streets); customers walk on the streets only
 - `CustomerSpawner`: visitors arrive on foot, by car, by limo (VIP) or by bus (rush hour) and leave on foot or by car
 - `StreetNetwork`, `RideManager`, `RideCar`: street points and traffic at the gate
@@ -54,25 +52,25 @@ Gender + Age selection, TutorialManager (4-step arrow overlay)
 
 ### Phase 6 — Objectives & Level ✅
 
-- LevelObjectiveManager: targets from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000 | L3: 10, 250, $120000)
-- SatisfactionManager: base 70, +1.5/served, -2/waiting, high 80, low 30
+- LevelObjectiveManager: missions in LevelData, one after the other; the last claim completes the level
+- SatisfactionManager: running average of visit ratings
 - LevelManager: star calc (≥80%→3★, ≥50%→2★, else 1★)
   - GetIncomeMultiplier(): Mathf.Pow(1.2f, currentLevelIndex) — wired to CustomerController
-- MissionUI: Shops/Customers/Earned progress (Top Right panel)
+- MissionUI: current mission under the top bar + missions window
 - LevelCompletePanel: "Level Complete!" + "Stars: X/3" (Center)
 
 ### Phase 7 (Steps 37–39) ✅
 
 - GridManager: plots along the streets
-- ShopController: 3-tier upgrade via ScriptableObject tiers
+- ShopController: 20 levels, milestones at 5/10/15/20
 - ShopClickHandler: Physics.RaycastAll on ShopBody (Orthographic camera fix)
-- UpgradeUI: DisplayName, tier, Cost: -$X, Income: $X→$Y/5s
+- UpgradeUI: one sheet for shops and gate, left/right arrows
 - HUDManager: TopBar left box — Coins, +X/min, Shops, Customers
-  - Income rate: recalculates every 1s from all built shops
+  - Income rate: real earnings of the last 30s
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX and Level 3 (Shoe Street) are done (see CHANGELOG).
+**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX, Level 3 (Shoe Street), shop levels, gate, mission chain, story and guide are done (see CHANGELOG).
 
 ## Phase 7 Remaining Plan
 

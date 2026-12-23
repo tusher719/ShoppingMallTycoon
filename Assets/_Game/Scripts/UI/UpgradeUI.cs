@@ -1,24 +1,30 @@
 // Assets/_Game/Scripts/UI/UpgradeUI.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// Bottom sheet for the selected shop.
+/// Bottom sheet for the selected shop or the gate. The arrows walk through all of them.
 public class UpgradeUI : MonoBehaviour
 {
     [Header("Panel")]
     [SerializeField] private GameObject sheet;
     [SerializeField] private Button btnClose;
+    [SerializeField] private Button btnPrevious;
+    [SerializeField] private Button btnNext;
 
     [Header("Info")]
     [SerializeField] private Image imgIcon;
-    [SerializeField] private TextMeshProUGUI txtShopName;
-    [SerializeField] private TextMeshProUGUI txtCurrentTier;
-    [SerializeField] private Image[] tierStars;
-    [SerializeField] private Sprite starOn;
-    [SerializeField] private Sprite starOff;
-    [SerializeField] private TextMeshProUGUI txtIncomeInfo;
-    [SerializeField] private TextMeshProUGUI txtCapacityInfo;
+    [SerializeField] private TextMeshProUGUI txtName;
+    [SerializeField] private TextMeshProUGUI txtLevel;
+    [SerializeField] private UIProgressBar milestoneBar;
+    [SerializeField] private TextMeshProUGUI txtMilestone;
+    [SerializeField] private TextMeshProUGUI txtIncomeLabel;
+    [SerializeField] private TextMeshProUGUI txtIncome;
+    [SerializeField] private TextMeshProUGUI txtCapacityLabel;
+    [SerializeField] private TextMeshProUGUI txtCapacity;
 
     [Header("Buttons")]
     [SerializeField] private Button btnUpgrade;
@@ -26,25 +32,34 @@ public class UpgradeUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtBtnUpgrade;
     [SerializeField] private Button btnInstantUpgrade;
     [SerializeField] private Image btnInstantImage;
-    [SerializeField] private TextMeshProUGUI txtInstantUpgradeLabel;
+    [SerializeField] private TextMeshProUGUI txtInstantCost;
+    [SerializeField] private TextMeshProUGUI txtInstantLevel;
     [SerializeField] private Sprite spriteUpgrade;
     [SerializeField] private Sprite spriteInstant;
     [SerializeField] private Sprite spriteDisabled;
 
     private const string NEXT_COLOR = "#1FA85B";
-    private ShopController _selectedShop;
+    private IUpgradeTarget _target;
+    private CameraInputHandler _camera;
+
+    public static event Action OnOpened;
+    public bool IsOpen => sheet.activeSelf;
 
     void Start()
     {
-        btnUpgrade.onClick.AddListener(OnUpgradeClicked);
+        _camera = FindFirstObjectByType<CameraInputHandler>();
+        btnUpgrade.onClick.AddListener(() => _target?.Upgrade());
+        btnInstantUpgrade.onClick.AddListener(() => GemManager.Instance.UseInstantUpgrade(_target));
         btnClose.onClick.AddListener(ClosePanel);
-        btnInstantUpgrade.onClick.AddListener(OnInstantUpgradeClicked);
+        btnPrevious.onClick.AddListener(() => Step(-1));
+        btnNext.onClick.AddListener(() => Step(1));
         sheet.SetActive(false);
     }
 
     void OnEnable()
     {
         ShopController.OnShopUpgraded += HandleShopUpgraded;
+        GateController.OnGateUpgraded += RefreshUI;
         EconomyManager.OnMoneyChanged += HandleMoneyChanged;
         EconomyManager.OnGemsChanged += HandleGemsChanged;
     }
@@ -52,76 +67,76 @@ public class UpgradeUI : MonoBehaviour
     void OnDisable()
     {
         ShopController.OnShopUpgraded -= HandleShopUpgraded;
+        GateController.OnGateUpgraded -= RefreshUI;
         EconomyManager.OnMoneyChanged -= HandleMoneyChanged;
         EconomyManager.OnGemsChanged -= HandleGemsChanged;
     }
 
-    public void OpenPanel(ShopController shop)
+    public void OpenPanel(IUpgradeTarget target)
     {
-        _selectedShop = shop;
+        _target = target;
         sheet.SetActive(true);
-        RefreshUI();
+        _camera.CenterOnTarget(target.Focus);
+        RefreshUI(true);
+        OnOpened?.Invoke();
     }
 
     public void ClosePanel()
     {
         sheet.SetActive(false);
-        _selectedShop = null;
+        _target = null;
     }
 
-    private void RefreshUI()
+    /// Shops in the order they were built, then the gate, then the first shop again.
+    private void Step(int direction)
     {
-        if (_selectedShop == null) return;
+        List<IUpgradeTarget> all = ShopController.Built.Cast<IUpgradeTarget>().Append(GateController.Instance).ToList();
+        int i = all.IndexOf(_target);
+        OpenPanel(all[(i + direction + all.Count) % all.Count]);
+    }
 
-        ShopData data = _selectedShop.Data;
-        int tier = _selectedShop.CurrentTier;
-        float level = LevelManager.Instance != null ? LevelManager.Instance.GetIncomeMultiplier() : 1f;
-        float income = data.baseIncome * _selectedShop.GetCurrentMultiplier() * level;
-        int capacity = _selectedShop.GetMaxCustomers();
-        bool canUpgrade = _selectedShop.CanUpgrade();
+    private void RefreshUI() => RefreshUI(false);
 
-        imgIcon.sprite = data.shopIcon;
-        txtShopName.text = _selectedShop.DisplayName;
-        txtCurrentTier.text = canUpgrade ? _selectedShop.GetTierName() : _selectedShop.GetTierName() + " - Max";
-        for (int i = 0; i < tierStars.Length; i++) tierStars[i].sprite = i <= tier ? starOn : starOff;
+    private void RefreshUI(bool instant)
+    {
+        if (_target == null) return;
+        int level = _target.Level;
+        bool canUpgrade = level < _target.MaxLevel;
 
-        if (canUpgrade)
-        {
-            UpgradeTier next = data.upgradeTiers[tier + 1];
-            int extra = next.maxCustomers - data.upgradeTiers[tier].maxCustomers;
-            txtIncomeInfo.text = $"${income:F0} <color={NEXT_COLOR}>> ${data.baseIncome * next.incomeMultiplier * level:F0}</color>";
-            txtCapacityInfo.text = $"{capacity} <color={NEXT_COLOR}>> {capacity + extra}</color>";
-        }
-        else
-        {
-            txtIncomeInfo.text = $"${income:F0}";
-            txtCapacityInfo.text = capacity.ToString();
-        }
+        imgIcon.sprite = _target.Icon;
+        txtName.text = _target.Title;
+        txtLevel.text = canUpgrade ? $"Level {level} / {_target.MaxLevel}" : $"Level {level} - Max";
+        txtMilestone.text = canUpgrade ? $"Lv {_target.NextMilestone}: {_target.MilestoneHint}" : _target.MilestoneHint;
+        float start = _target.NextMilestone - 5;
+        milestoneBar.Set(canUpgrade ? (level - start) / 5f : 1f, instant);
 
-        float cost = _selectedShop.GetUpgradeCost();
+        txtIncomeLabel.text = _target.IncomeLabel;
+        txtCapacityLabel.text = _target.CapacityLabel;
+        txtIncome.text = WithNext(_target.IncomeAt, level, canUpgrade);
+        txtCapacity.text = WithNext(_target.CapacityAt, level, canUpgrade);
+
+        float cost = _target.UpgradeCost;
         bool canAfford = canUpgrade && EconomyManager.Instance.CurrentCoins >= cost;
         btnUpgrade.interactable = canAfford;
         btnUpgradeImage.sprite = canAfford ? spriteUpgrade : spriteDisabled;
-        txtBtnUpgrade.text = canUpgrade ? $"Upgrade  ${cost:F0}" : "Max Level";
+        txtBtnUpgrade.text = canUpgrade ? $"Upgrade  ${UIAnim.Money(cost)}" : "Max Level";
 
         bool canInstant = canUpgrade && EconomyManager.Instance.CurrentGems >= GemManager.COST_INSTANT_UPGRADE;
         btnInstantUpgrade.gameObject.SetActive(canUpgrade);
         btnInstantUpgrade.interactable = canInstant;
         btnInstantImage.sprite = canInstant ? spriteInstant : spriteDisabled;
-        txtInstantUpgradeLabel.text = GemManager.COST_INSTANT_UPGRADE.ToString();
+        txtInstantCost.text = GemManager.COST_INSTANT_UPGRADE.ToString();
+        txtInstantLevel.text = $"Jump to Lv {_target.NextMilestone}";
+    }
+
+    private static string WithNext(Func<int, string> at, int level, bool canUpgrade)
+    {
+        string now = at(level);
+        string next = canUpgrade ? at(level + 1) : now;
+        return next == now ? now : $"{now} <color={NEXT_COLOR}>> {next}</color>";
     }
 
     private void HandleMoneyChanged(float coins) => RefreshUI();
     private void HandleGemsChanged(int gems) => RefreshUI();
-    private void HandleShopUpgraded(ShopController shop) { if (_selectedShop == shop) RefreshUI(); }
-
-    private void OnUpgradeClicked()
-    {
-        if (_selectedShop != null) _selectedShop.Upgrade();
-    }
-
-    private void OnInstantUpgradeClicked()
-    {
-        if (_selectedShop != null) GemManager.Instance.UseInstantUpgrade(_selectedShop);
-    }
+    private void HandleShopUpgraded(ShopController shop) => RefreshUI();
 }

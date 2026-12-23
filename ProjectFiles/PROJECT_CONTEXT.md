@@ -42,19 +42,15 @@
 
 - LoadingScreen → Onboarding → Level_01 (routes on `save_onboarded`)
 - Gender + Age selection → PlayerPrefs
-- TutorialManager: 4-step arrow overlay, `save_tutorial_done`
+- StoryUI (4 pages) + TutorialManager (guide that waits for real actions), `save_guide_done`
 
 ## ✅ Phase 4 — Economy & Shop ✅ DONE
 
 - `EconomyManager`: AddMoney, SpendMoney, OnMoneyChanged, OnMoneyAdded, starting coins 500
-- `ShopData` SO: GroceryShop_Data
-  - Base: Cost:100, Income:20/5s, MaxCustomers:2
-  - Tier 1: ×1.0, $0 upgrade, 2 customers
-  - Tier 2: ×1.5, $150 upgrade, 4 customers
-  - Tier 3: ×2.25, $300 upgrade, 6 customers
-- `ShopController`: Build() + OnShopBuilt + GenerateIncome() every 5s
-  - Upgrade(), CanUpgrade(), GetUpgradeCost(), GetCurrentMultiplier()
-  - Unique ShopID + DisplayName ("Grocery Shop #1")
+- `ShopData`: 20 levels, milestones at 5/10/15/20 (new look, +1 counter), each shop has its own name
+- Shops earn only when a customer pays; no passive income
+- `GateController`: ticket price and visitor limit, 10 levels
+- `RunSave`: keeps the unfinished level (`save_run_X`)
   - ⚠️ `public ShopData Data => shopData;` — always use property
 - `BuildUI`: BuildPanel + LevelData.maxShops
 - `GridManager`: plots beside the streets, placed by `Editor/MallBuilder.Streets.cs`
@@ -64,11 +60,11 @@
 
 - Each level scene has its own baked NavMesh (`Scenes/Level_XX/NavMesh-Floor.asset`); built shops carve it
 - `CustomerController`: Strolling → Walking → Shopping → Paying → (stroll again or) Leaving
-  - Visits 1–3 shops; shoppingDuration 4s, payingDuration 1s; gives up after 35s without a free shop (-2 happiness)
-  - Payment: baseIncome × tier multiplier × level multiplier (VIP ×5)
-  - Events: OnCustomerServed, OnCustomerWaiting, OnCustomerLeft, OnPaid, OnEmote
-- `ShopController.Built` lists built shops; `TryReserve(out slot)` / `Release()` manage capacity
-- `CustomerSpawner`: keeps `LevelData.maxCustomers` people in the mall (+50% in rush hour)
+  - Visits 1–3 shops; free counter, else a waiting chair (20s), else strolls (28s) and leaves angry
+  - Payment: `ShopData.IncomeAt(level)` × level multiplier (VIP ×5)
+  - Events: OnCustomerServed, OnRated, OnCustomerLeft, OnPaid, OnEmote
+- `ShopController.Built` lists built shops; `TryReserveCounter` / `TryReserveSeat` manage capacity
+- `CustomerSpawner`: `Demand` grows with shops, shop levels and happiness (+50% in rush hour), capped by the gate
 - Shops stand along streets (main road, plaza, side streets); customers walk on the streets only
 - `CustomerSpawner`: visitors arrive on foot, by car, by limo (VIP) or by bus (rush hour) and leave on foot or by car
 - `StreetNetwork`, `RideManager`, `RideCar`: street points and traffic at the gate
@@ -76,26 +72,23 @@
 
 ## ✅ Phase 6 — Objectives & Level ✅ DONE
 
-- `LevelObjectiveManager`: targets come from LevelData (L1: 5 shops, 60 customers, $8000 | L2: 8, 140, $40000 | L3: 10, 250, $120000)
-  - Events: OnShopsProgress, OnCustomersProgress, OnMoneyProgress, OnAllObjectivesComplete
-- `SatisfactionManager`: base 70, high 80, low 30
-  - +1.5 per served, -2 per waiting
-  - Events: OnSatisfactionChanged, OnHighSatisfaction, OnLowSatisfaction
+- `LevelObjectiveManager`: missions in LevelData, one after the other; the last claim completes the level
+- `SatisfactionManager`: running average of visit ratings (waiting time, shop level against expectation)
 - `LevelManager`: star calc (≥80%→3★, ≥50%→2★, else 1★)
   - GetIncomeMultiplier(): Mathf.Pow(1.2f, currentLevelIndex)
   - Saves: save_stars_X, save_level
   - Event: OnLevelComplete(int stars)
-- `MissionUI`: Shops X/3, Customers X/20, Earned $X/500 (Top Right panel)
+- `MissionUI`: current mission under the top bar + missions window
 - `LevelCompletePanel`: "Level Complete!" + "Stars: X/3" (Center, starts inactive)
 
 ## ✅ Phase 7 (partial) — Steps 37–39 DONE
 
 - `GridManager`: plots along the streets
-- Shop upgrade: 3-tier system via ScriptableObject
+- Shop upgrade: 20 levels
 - `ShopClickHandler`: Physics.RaycastAll on ShopBody
-- `UpgradeUI`: DisplayName, tier, Cost: -$X, Income: $X→$Y/5s
+- `UpgradeUI`: one sheet for shops and gate, left/right arrows
 - `HUDManager`: TopBar left box — Coins, +X/min, Shops, Customers
-  - Income rate: recalculates every 1s from all built shops
+  - Income rate: real earnings of the last 30s
 
 ---
 
@@ -111,8 +104,7 @@
 ## Pending (Phase 7B+)
 
 - BGM, FXManager, FX prefabs
-- SaveManager, ResetManager
-- Dynamic shop cost: `baseCost * Mathf.Pow(1.5f, shopsBuilt)`
+- ResetManager
 
 ---
 
@@ -126,11 +118,13 @@ Success: #7ED321 | Dark BG: #1A1A2E
 
 ## ⭐ Upgrade System
 
-| Tier | Capacity    | Income (base×) | Upgrade Cost |
-| ---- | ----------- | -------------- | ------------ |
-| 1    | 2 customers | $20 (×1.0)     | $0 (base)    |
-| 2    | 4 customers | $30 (×1.5)     | $150         |
-| 3    | 6 customers | $45 (×2.25)    | $300         |
+| Level | Served at once | Chairs | New part      |
+| ----- | -------------- | ------ | ------------- |
+| 1     | 1              | 2      | -             |
+| 5     | 2              | 2      | Garden front  |
+| 10    | 3              | 3      | Second floor  |
+| 15    | 4              | 3      | Golden trim   |
+| 20    | 5              | 4      | Star tower    |
 
 ## 🗺️ Level Structure
 
@@ -148,8 +142,8 @@ Mini Grocery (L1) → Clothing (L2) → Shoe (L3) → Coffee (L4) → Food Court
 ## 💾 PlayerPrefs Keys
 
 ```
-save_coins, save_level, save_stars_X, save_shop_X_level
-save_char_gender, save_char_age, save_onboarded, save_tutorial_done, save_gems, save_gem_<level>_<milestone>
+save_level, save_stars_X, save_run_X
+save_char_gender, save_char_age, save_onboarded, save_guide_done, save_gems, save_gem_<level>_<milestone>
 vol_bgm, vol_sfx
 ```
 

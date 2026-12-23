@@ -69,7 +69,7 @@ public static partial class MallBuilder
             string n = Path.GetFileNameWithoutExtension(path);
             bool texture = n == "tile_floor" || n == "stripes";
             ti.textureType = texture ? TextureImporterType.Default : TextureImporterType.Sprite;
-            ti.mipmapEnabled = texture || n.StartsWith("ic_") || n.StartsWith("shop_") || n.StartsWith("star") || n == "gem";
+            ti.mipmapEnabled = texture || n.StartsWith("ic_") || n.StartsWith("shop_") || n.StartsWith("star") || n.StartsWith("story_") || n == "gem";
             ti.wrapMode = texture ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             ti.alphaIsTransparency = !texture;
             ti.textureCompression = TextureImporterCompression.Compressed;
@@ -149,6 +149,7 @@ public static partial class MallBuilder
     static void BuildData()
     {
         var grocery = Asset<ShopData>(G + "ScriptableObjects/Shops/GroceryShop_Data.asset");
+        ShopBalance(grocery, 100, 20, "Fresh Basket", "Green Cart", "Daily Harvest", "Happy Pantry", "Farm Corner", "Sunny Market");
         grocery.shopIcon = Spr("shop_grocery");
         grocery.accentColor = Hex("#2FA866");
         grocery.shopPrefab = BuildShopPrefab(G + "Prefabs/GroceryShop.prefab", grocery, "GROCERY", "Mat_Accent_Grocery", GroceryDisplay);
@@ -156,18 +157,8 @@ public static partial class MallBuilder
 
         bool isNew = !File.Exists(G + "ScriptableObjects/Shops/ClothingShop_Data.asset");
         var clothing = Asset<ShopData>(G + "ScriptableObjects/Shops/ClothingShop_Data.asset");
-        if (isNew)
-        {
-            clothing.shopName = "Clothing Shop";
-            clothing.unlockLevel = 2;
-            clothing.baseCost = 250; clothing.baseIncome = 45; clothing.maxCustomers = 2;
-            clothing.upgradeTiers = new[]
-            {
-                new UpgradeTier { tierName = "Tier 1", upgradeCost = 0, incomeMultiplier = 1f, maxCustomers = 2 },
-                new UpgradeTier { tierName = "Tier 2", upgradeCost = 350, incomeMultiplier = 1.5f, maxCustomers = 4 },
-                new UpgradeTier { tierName = "Tier 3", upgradeCost = 700, incomeMultiplier = 2.25f, maxCustomers = 6 },
-            };
-        }
+        if (isNew) { clothing.shopName = "Clothing Shop"; clothing.unlockLevel = 2; }
+        ShopBalance(clothing, 250, 40, "Urban Thread", "Velvet Rose", "Style Loft", "Silk Avenue", "Trendy Tailor", "Blue Denim");
         clothing.shopIcon = Spr("shop_clothing");
         clothing.accentColor = Hex("#E2488F");
         if (!File.Exists(G + "Prefabs/ClothingShop.prefab"))
@@ -177,18 +168,8 @@ public static partial class MallBuilder
 
         isNew = !File.Exists(G + "ScriptableObjects/Shops/ShoeShop_Data.asset");
         var shoes = Asset<ShopData>(G + "ScriptableObjects/Shops/ShoeShop_Data.asset");
-        if (isNew)
-        {
-            shoes.shopName = "Shoe Shop";
-            shoes.unlockLevel = 3;
-            shoes.baseCost = 500; shoes.baseIncome = 90; shoes.maxCustomers = 3;
-            shoes.upgradeTiers = new[]
-            {
-                new UpgradeTier { tierName = "Tier 1", upgradeCost = 0, incomeMultiplier = 1f, maxCustomers = 3 },
-                new UpgradeTier { tierName = "Tier 2", upgradeCost = 700, incomeMultiplier = 1.5f, maxCustomers = 5 },
-                new UpgradeTier { tierName = "Tier 3", upgradeCost = 1400, incomeMultiplier = 2.25f, maxCustomers = 7 },
-            };
-        }
+        if (isNew) { shoes.shopName = "Shoe Shop"; shoes.unlockLevel = 3; }
+        ShopBalance(shoes, 500, 75, "Sole Mate", "Quick Step", "Lace Up", "Stride Zone", "City Kicks", "Sneaker Lab");
         shoes.shopIcon = Spr("shop_shoes");
         shoes.accentColor = Hex("#F07F1E");
         if (!File.Exists(G + "Prefabs/ShoeShop.prefab"))
@@ -207,6 +188,7 @@ public static partial class MallBuilder
                 d.levelNumber = n; d.levelName = name; d.sceneName = $"Level_{n:00}"; d.comingSoon = soon;
                 fill?.Invoke(d);
             }
+            LevelBalance(d);
             EditorUtility.SetDirty(d);
             return d;
         }
@@ -217,21 +199,17 @@ public static partial class MallBuilder
             Level(1, "Tiny Mall", false, d =>
             {
                 d.shops = new[] { grocery };
-                d.maxShops = 6; d.targetShopsBuilt = 5; d.targetCustomersServed = 60; d.targetMoneyEarned = 8000f;
-                d.spawnInterval = 2f; d.maxCustomers = 10;
+                d.maxShops = 6;
             }),
             Level(2, "Fashion Corner", false, d =>
             {
                 d.shops = new[] { grocery, clothing };
-                d.maxShops = 9; d.targetShopsBuilt = 8; d.targetCustomersServed = 140; d.targetMoneyEarned = 40000f;
-                d.spawnInterval = 1.5f; d.maxCustomers = 18;
+                d.maxShops = 9;
             }),
             Level(3, "Shoe Street", false, d =>
             {
                 d.shops = new[] { grocery, clothing, shoes };
-                d.startingCoins = 800f;
-                d.maxShops = 12; d.targetShopsBuilt = 10; d.targetCustomersServed = 250; d.targetMoneyEarned = 120000f;
-                d.spawnInterval = 1.2f; d.maxCustomers = 26;
+                d.maxShops = 12;
             }),
             Level(4, "Coffee Court", true, d => d.maxCustomers = 34),
             Level(5, "Food Plaza", true, d => d.maxCustomers = 42),
@@ -359,6 +337,7 @@ public static partial class MallBuilder
             case float f: p.floatValue = f; break;
             case int i: p.intValue = i; break;
             case bool b: p.boolValue = b; break;
+            case string s: p.stringValue = s; break;
             case Vector3 v3: p.vector3Value = v3; break;
             case Object o: p.objectReferenceValue = o; break;
             case null: p.objectReferenceValue = null; break;

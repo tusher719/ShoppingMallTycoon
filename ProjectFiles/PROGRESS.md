@@ -115,6 +115,8 @@
 | 43C | Customer AI (stroll, queue, VIP) | ✅     | `customer: add strolling, shop slots and VIPs`                           |
 | 43D | Tips, combo, rush hour           | ✅     | `gameplay: add tips and rush hour`                                       |
 | 43E | Level 3 + Shoe Shop              | ✅     | `level03: add Shoe Street and Shoe Shop`                                 |
+| 43F | Shop levels, gate, mission chain | ✅     | `gameplay: add shop levels, gate and missions`                           |
+| 43G | Story, guide, level save         | ✅     | `ui: add story, guide and level save`                                    |
 
 ---
 
@@ -176,21 +178,21 @@
 - Shop plots stand along streets and are spread over the mall; the player swipes to see them all
 - Shop spawn: GridManager.TryGetNextTile(), parent: --- Mall ---
 - Mall size: Level 1 56×56, Level 2 68×68, Level 3 80×80, 10-unit entrance gap South (X -5 to +5)
-- Visitors per level: 10 / 18 / 26 / 34 / 42
+- Visitor limit with a full gate: Level 1 28, Level 2 36, Level 3 44 (starts at 6)
 - Camera: Isometric Ortho + Cinemachine 3.x + PhysicsRaycaster
 - Input: New Input System Package
 - No player control — management game only
 - MVP: Level 1–3, one new shop type per level (Grocery, Clothing, Shoe), no staff
 - Income multiplier: `Mathf.Pow(1.2f, levelIndex)` — wired
-- Income interval: 5s per shop
-- Dynamic shop cost: `baseCost * Mathf.Pow(1.5f, shopsBuilt)` — Phase 7 pending
-- Customers choose a random shop with free room; the spawner only keeps the mall filled
+- No passive income: customers pay per purchase, plus a ticket at the gate
+- Dynamic shop cost: `baseCost * 1.6^(shops of the same type)`
+- Customers choose a random shop with free room; demand grows with shops, upgrades and happiness, capped by the gate
 - ShopController.Data property — never .shopData direct
 - Button disabled: grey (#666) + white text
-- Shop unique ID: static counter, DisplayName = "ShopName #ID"
-- Upgrade tiers: Tier1(×1.0/$0), Tier2(×1.5/$150), Tier3(×2.25/$300)
+- Shop names come from `ShopData.names`
+- Shop levels 1–20, milestones at 5/10/15/20
 - HUD: TopBar left box (Coins, +rate, Shops, Customers)
-- Income rate: per-shop calculation, updates every 1s + on upgrade
+- Income rate: real earnings of the last 30s
 - TMP emoji not supported by LiberationSans SDF — use plain text
 - LevelComplete: satisfaction >= 80 → 3★, >= 50 → 2★, else 1★
 - Level Map: planned for Step 42 (Current/Next/Upcoming/Coming Soon)

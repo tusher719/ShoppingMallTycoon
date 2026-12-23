@@ -1,16 +1,15 @@
 // Assets/_Game/Scripts/Character/CustomerSpawner.cs
 using UnityEngine;
 
-/// Keeps the mall filled with LevelData.maxCustomers visitors.
+/// Brings visitors one by one, as many as the shops attract and the gate allows.
 /// They walk in along the sidewalk or get out of a car; rush hour brings a bus.
 public class CustomerSpawner : MonoBehaviour
 {
     [Header("Settings")]
     [SerializeField] private GameObject customerPrefab;
     [SerializeField] private Transform spawnPoint;
-    [SerializeField] private float spawnInterval = 2f;
-    [SerializeField] private int maxCustomers = 10;
-    [SerializeField, Range(0f, 1f)] private float openingShare = 0.6f;   // already inside when the level starts
+    [SerializeField] private float spawnInterval = 3f;
+    [SerializeField, Range(0f, 1f)] private float openingShare = 0.6f;   // already inside when a saved level continues
     [SerializeField, Range(0f, 1f)] private float carShare = 0.5f;
     [SerializeField, Range(0f, 1f)] private float vipChance = 0.08f;
 
@@ -21,26 +20,33 @@ public class CustomerSpawner : MonoBehaviour
     private int _incoming;      // still sitting in a car
     private int _sinceVip;
     private bool _busSent;
-    private HUDManager _hud;
+
+    /// How many people want to be here: grows with every shop and every upgrade, and with happiness.
+    public static float Demand
+    {
+        get
+        {
+            float sum = 0f;
+            foreach (var s in ShopController.Built) sum += 2.4f + 0.2f * (s.Level - 1) + 0.4f * ShopData.Stage(s.Level);
+            return sum * SatisfactionManager.Instance.Appeal;
+        }
+    }
 
     void Start()
     {
         BonusCustomers = 0;
-        _hud = FindFirstObjectByType<HUDManager>();
-        LevelData level = LevelManager.Instance != null ? LevelManager.Instance.Data : null;
-        if (level != null)
-        {
-            spawnInterval = level.spawnInterval;
-            maxCustomers = level.maxCustomers;
-        }
-        int inside = Mathf.RoundToInt(maxCustomers * openingShare);
-        for (int i = 0; i < inside; i++) Spawn(StreetNetwork.Instance.RandomPointNear(Vector3.zero, 20f), false, false);
-        _spawnTimer = spawnInterval;
+        spawnInterval = LevelManager.Instance.Data.spawnInterval;
+        _spawnTimer = spawnInterval - 1f;
+        // A continued level opens with visitors in it, a new mall is empty
+        int inside = Mathf.Min(Mathf.RoundToInt(Demand * openingShare), GateController.Instance.Capacity);
+        for (int i = 0; i < inside; i++) Spawn(StreetNetwork.Instance.RandomPointNear(Vector3.zero, 20f), false, false, true);
     }
 
     void Update()
     {
-        int room = maxCustomers + BonusCustomers - CustomerController.VisitorCount - _incoming;
+        // The gate never lets in more than its limit, not even during rush hour
+        int wanted = Mathf.Min(Mathf.RoundToInt(Demand) + BonusCustomers, GateController.Instance.Capacity);
+        int room = wanted - CustomerController.VisitorCount - _incoming;
         if (BonusCustomers == 0) _busSent = false;
         else if (!_busSent && room > 0)
         {
@@ -50,13 +56,13 @@ public class CustomerSpawner : MonoBehaviour
         }
 
         _spawnTimer += Time.deltaTime;
-        if (room <= 0 || _spawnTimer < spawnInterval) return;
+        if (room <= 0 || _spawnTimer < spawnInterval / SatisfactionManager.Instance.Appeal) return;
         _spawnTimer = 0f;
 
         // Guarantees a VIP at least every 15 visitors
-        bool vip = ShopController.Built.Count > 0 && (Random.value < vipChance || _sinceVip >= 14);
+        bool vip = ShopController.Built.Count > 1 && (Random.value < vipChance || _sinceVip >= 14);
         if (vip) Bring(1, true, false);
-        else if (Random.value < carShare) Bring(Mathf.Min(room, Random.Range(1, 4)), false, false);
+        else if (Random.value < carShare) Bring(Mathf.Min(room, Random.Range(1, 3)), false, false);
         else Spawn(StreetNetwork.Instance.RandomSidewalkEnd(), false, false);
     }
 
@@ -70,12 +76,11 @@ public class CustomerSpawner : MonoBehaviour
         });
     }
 
-    private void Spawn(Vector3 pos, bool vip, bool fromCar)
+    private void Spawn(Vector3 pos, bool vip, bool fromCar, bool hasTicket = false)
     {
         if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) pos = hit.position;
         _sinceVip = vip ? 0 : _sinceVip + 1;
         GameObject go = Instantiate(customerPrefab, pos, Quaternion.Euler(0f, Random.Range(-60f, 60f), 0f));
-        go.GetComponent<CustomerController>().Begin(vip, fromCar);
-        if (_hud != null) _hud.OnCustomerSpawned();
+        go.GetComponent<CustomerController>().Begin(vip, fromCar, hasTicket);
     }
 }
