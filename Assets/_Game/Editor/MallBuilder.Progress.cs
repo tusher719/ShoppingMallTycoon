@@ -64,6 +64,17 @@ public static partial class MallBuilder
                     M(MissionType.ShopLevel, 15, 15000, 10, 7), M(MissionType.ShopLevel, 20, 30000, 20, 5)
                 };
                 break;
+            case 4:
+                d.startingCoins = 1000; d.maxCustomers = 50; d.spawnInterval = 1.7f; d.gateUpgradeCost = 500; d.ticketPrice = 16; d.servedPerExpectation = 20;
+                d.missions = new[]
+                {
+                    M(MissionType.BuildShops, 4, 500), M(MissionType.ShopLevel, 5, 800, 0, 3), M(MissionType.ServeCustomers, 80, 1000),
+                    M(MissionType.BuildShops, 6, 2000), M(MissionType.GateLevel, 5, 2500), M(MissionType.ShopLevel, 10, 4000, 5, 4),
+                    M(MissionType.BuildShops, 9, 6000), M(MissionType.Happiness, 85, 5000), M(MissionType.ServeCustomers, 700, 8000),
+                    M(MissionType.ShopLevel, 15, 10000, 10, 5), M(MissionType.GateLevel, 10, 12000), M(MissionType.BuildShops, 14, 15000),
+                    M(MissionType.ShopLevel, 15, 20000, 10, 10), M(MissionType.ShopLevel, 20, 60000, 25, 10)
+                };
+                break;
         }
     }
 

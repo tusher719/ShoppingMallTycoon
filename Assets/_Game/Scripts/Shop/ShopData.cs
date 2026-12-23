@@ -16,6 +16,9 @@ public class ShopData : ScriptableObject
     public GameObject shopPrefab;
     public Color accentColor = Color.white;
 
+    [Tooltip("Customers walk faster afterwards and visit one more shop")]
+    public bool givesEnergy;
+
     [Header("Balance")]
     public float baseCost;
     [Tooltip("Price of each further shop of the same type")]

@@ -41,6 +41,8 @@ public static partial class MallBuilder
         Mat("Mat_Floor_01", "#FFFFFF", .3f, "tile_floor", new Vector2(10, 10));
         Mat("Mat_Floor_02", "#F3E3F2", .35f, "tile_floor", new Vector2(10, 10));
         Mat("Mat_Floor_03", "#DDF1EE", .35f, "tile_floor", new Vector2(14, 14)); Mat("Mat_Trim_03", "#12A594"); Mat("Mat_Accent_Shoes", "#F07F1E");
+        Mat("Mat_Floor_04", "#F6E6D2", .35f, "tile_floor", new Vector2(15, 15)); Mat("Mat_Trim_04", "#A9693F"); Mat("Mat_Accent_Coffee", "#8A5232");
+        Mat("Mat_Coffee", "#5B3420", .7f); Mat("Mat_Cream", "#FFE9C9"); Mat("Mat_Bean", "#7A4526", .5f); Mat("Mat_Sack", "#D8B98A", 0f);
         Mat("Mat_Wall", "#F7F2EA"); Mat("Mat_Trim_01", "#3B82F0"); Mat("Mat_Trim_02", "#D9559B");
         Mat("Mat_Grass", "#8CCB6A", 0f); Mat("Mat_Lawn", "#9AD67A", 0f); Mat("Mat_Street", "#8A93AD", .1f); Mat("Mat_Path", "#D9CDBB"); Mat("Mat_Road", "#5B6278");
         Mat("Mat_Pad", "#CFE0FA"); Mat("Mat_PadEdge", "#8FB4F2");
@@ -176,6 +178,35 @@ public static partial class MallBuilder
         for (int i = 0; i < 3; i++) Box(m, "ShoeBox", boxes[i], -1.2f + (i % 2) * .08f, 2.6f + i * .26f, 1.1f, .9f, .24f, .55f);
     }
 
+    static void CoffeeDisplay(Transform m)
+    {
+        // Two small tables outside, a cup on each, and a big cup on the roof
+        foreach (int s in new[] { -1, 1 })
+        {
+            Cyl(m, "Table", "Mat_White", s * 1.4f, .5f, -2.5f, .85f, .07f);
+            Cyl(m, "TableLeg", "Mat_Dark", s * 1.4f, .3f, -2.5f, .1f, .4f);
+            CoffeeCup(m, s < 0 ? "Mat_FruitRed" : "Mat_White", new Vector3(s * 1.4f, .54f, -2.5f), .2f, s * 30f);
+        }
+        CoffeeCup(m, "Mat_White", new Vector3(-1.15f, 2.5f, 1.05f), .42f, 200f);
+    }
+
+    /// Cup on a saucer, bottom at pos, about two units wide at scale 1.
+    static Transform CoffeeCup(Transform p, string color, Vector3 pos, float scale, float yaw)
+    {
+        var t = Group(p, "CoffeeCup"); t.localPosition = pos; t.localScale = Vector3.one * scale; t.localEulerAngles = new Vector3(0, yaw, 0);
+        Cyl(t, "Saucer", color, 0, .06f, 0, 3f, .12f);
+        Cyl(t, "Foot", color, 0, .2f, 0, 1.3f, .2f);
+        Cyl(t, "Bottom", color, 0, .45f, 0, 1.75f, .4f);
+        Cyl(t, "Cup", color, 0, 1.15f, 0, 2.05f, 1.1f);
+        Cyl(t, "Band", "Mat_Accent_Coffee", 0, 1.05f, 0, 2.09f, .3f);
+        Cyl(t, "Coffee", "Mat_Coffee", 0, 1.71f, 0, 1.8f, .04f);
+        Cyl(t, "Foam", "Mat_Cream", .1f, 1.74f, .05f, .95f, .03f);
+        Box(t, "HandleTop", color, 1.28f, 1.45f, 0, .6f, .18f, .24f);
+        Box(t, "HandleSide", color, 1.5f, 1.12f, 0, .18f, .8f, .24f);
+        Box(t, "HandleLow", color, 1.28f, .8f, 0, .6f, .18f, .24f);
+        return t;
+    }
+
     /// Sneaker with its sole at pos, about two units long at scale 1, toe pointing along +X.
     static Transform Sneaker(Transform p, string color, Vector3 pos, float scale, float yaw)
     {
@@ -217,6 +248,14 @@ public static partial class MallBuilder
         var head = Prim(m, PrimitiveType.Sphere, "Head", "Mat_Skin", new Vector3(0, 1.66f, 0), Vector3.one * .56f);
         var hair = Prim(m, PrimitiveType.Sphere, "Hair", "Mat_Hair", new Vector3(0, 1.76f, -.05f), new Vector3(.6f, .48f, .6f));
         Prim(armR, PrimitiveType.Cube, "Bag", "Mat_Yellow", new Vector3(.03f, -.75f, 0), new Vector3(.12f, .34f, .3f));
+
+        // Shown after a visit to a coffee shop
+        var cup = Group(armL, "Cup"); cup.localPosition = new Vector3(-.02f, -.68f, .12f);
+        Cyl(cup, "Paper", "Mat_White", 0, 0, 0, .2f, .28f);
+        Cyl(cup, "Sleeve", "Mat_Accent_Coffee", 0, -.01f, 0, .215f, .13f);
+        Cyl(cup, "Lid", "Mat_Dark", 0, .16f, 0, .22f, .05f);
+        cup.gameObject.SetActive(false);
+        Set(root.GetComponent<CustomerController>(), "cup", cup.gameObject);
 
         var crown = Group(m, "Crown"); crown.localPosition = new Vector3(0, 2.02f, 0);
         Cyl(crown, "Band", "Mat_Yellow", 0, 0, 0, .5f, .16f);
@@ -265,7 +304,7 @@ public static partial class MallBuilder
             if (spawners.Length > 1 && s.name == "SpawnPoint") Object.DestroyImmediate(s);
 
         var grid = Object.FindFirstObjectByType<GridManager>();
-        float half = level.maxShops > 9 ? 40f : level.maxShops > 6 ? 34f : 28f;
+        float half = level.maxShops > 12 ? 44f : level.maxShops > 9 ? 40f : level.maxShops > 6 ? 34f : 28f;
         Layout layout = LayoutFor(index, half);
         if (layout.Plots.Length != level.maxShops) Debug.LogError($"[MallBuilder] Level {index + 1}: {layout.Plots.Length} plots for {level.maxShops} shops");
         Set(grid, "plots", layout.Plots);

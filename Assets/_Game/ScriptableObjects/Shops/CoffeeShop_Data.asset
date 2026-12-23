@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 067aa0abf96ebf14e91a4f6fc4ebc790, type: 3}
+  m_Name: CoffeeShop_Data
+  m_EditorClassIdentifier: 
+  shopName: Coffee Shop
+  names:
+  - Bean There
+  - Daily Grind
+  - Mocha House
+  - Cozy Cup
+  - Latte Lane
+  - Roast & Co
+  unlockLevel: 4
+  shopIcon: {fileID: 21300000, guid: 85cbe8e5490c8474897b31d154a0189e, type: 3}
+  shopPrefab: {fileID: 5643823983421877726, guid: b99115398931b7a4db64516a397e3945, type: 3}
+  accentColor: {r: 0.5411765, g: 0.32156864, b: 0.19607843, a: 1}
+  givesEnergy: 1
+  baseCost: 1000
+  buildCostGrowth: 1.6
+  baseIncome: 140
+  incomePerLevel: 0.15
+  milestoneIncomeBonus: 1.25
+  upgradeCostFactor: 0.7
+  upgradeCostGrowth: 1.3
+  serviceTime: 7.5
+  serviceTimePerLevel: 0.97
+  balanceVersion: 6

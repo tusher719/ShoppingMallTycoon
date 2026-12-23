@@ -42,6 +42,24 @@ public class ShopCard : MonoBehaviour
             text.rectTransform.offsetMin = new Vector2(98f, text.rectTransform.offsetMin.y);
     }
 
+    /// Four cards: the name gets the full width, icon and income share the row below it.
+    public void SetNarrow()
+    {
+        txtName.text = Data.shopName.Replace(" Shop", "");
+        txtName.alignment = TextAlignmentOptions.Center;
+        txtIncome.text = txtIncome.text.Replace(" / visitor", "\n<size=70%>per visitor</size>");
+        iconBack.anchorMin = iconBack.anchorMax = iconBack.pivot = new Vector2(0f, 1f);
+        iconBack.anchoredPosition = new Vector2(12f, -50f);
+        iconBack.sizeDelta = new Vector2(76f, 76f);
+        icon.rectTransform.sizeDelta = new Vector2(64f, 64f);
+        info.offsetMin = new Vector2(12f, 12f);
+        info.offsetMax = new Vector2(-12f, -6f);
+        var income = txtIncome.rectTransform;
+        income.offsetMin = new Vector2(84f, income.offsetMin.y);
+        income.sizeDelta = new Vector2(income.sizeDelta.x, 76f);
+        ((RectTransform)btnBuild.transform).sizeDelta = new Vector2(((RectTransform)btnBuild.transform).sizeDelta.x, 84f);
+    }
+
     public void Refresh(float coins, bool full, float price)
     {
         bool can = !full && coins >= price;

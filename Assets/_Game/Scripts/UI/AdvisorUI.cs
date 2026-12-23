@@ -15,7 +15,7 @@ public class AdvisorUI : MonoBehaviour
     [SerializeField] private float minimumTime = 8f;    // a tip stays readable at least this long
     [SerializeField] private float pause = 15f;         // quiet time between two tips
 
-    private const string KEY_WISH = "save_tip_wish";
+    private const string KEY_WISH = "save_tip_wish", KEY_COFFEE = "save_tip_coffee";
 
     private readonly Dictionary<ShopController, float> _crowd = new();
     private readonly Dictionary<ShopData, float> _missed = new();
@@ -23,11 +23,11 @@ public class AdvisorUI : MonoBehaviour
     private IUpgradeTarget _target;
     private string _text;
     private float _timer, _shownFor;
-    private float _explainWish, _quiet, _gateLine;
+    private float _explainWish, _explainCoffee, _quiet, _gateLine;
 
     void Awake() => tip.onClick.AddListener(Open);
-    void OnEnable() { CustomerController.OnWishMissed += HandleMissed; CustomerController.OnWish += HandleWish; }
-    void OnDisable() { CustomerController.OnWishMissed -= HandleMissed; CustomerController.OnWish -= HandleWish; }
+    void OnEnable() { CustomerController.OnWishMissed += HandleMissed; CustomerController.OnWish += HandleWish; CustomerController.OnEnergized += HandleCoffee; }
+    void OnDisable() { CustomerController.OnWishMissed -= HandleMissed; CustomerController.OnWish -= HandleWish; CustomerController.OnEnergized -= HandleCoffee; }
 
     void Start()
     {
@@ -44,10 +44,18 @@ public class AdvisorUI : MonoBehaviour
         _explainWish = 12f;
     }
 
+    private void HandleCoffee()
+    {
+        if (PlayerPrefs.GetInt(KEY_COFFEE, 0) == 1) return;
+        PlayerPrefs.SetInt(KEY_COFFEE, 1);
+        _explainCoffee = 25f;
+    }
+
     void Update()
     {
         _shownFor += Time.deltaTime;
         _explainWish -= Time.deltaTime;
+        _explainCoffee -= Time.deltaTime;
         _timer -= Time.deltaTime;
         if (_timer <= 0f)
         {
@@ -86,6 +94,8 @@ public class AdvisorUI : MonoBehaviour
         if (LevelObjectiveManager.Instance.IsComplete || ShopController.Built.Count == 0) return;
 
         if (_explainWish > 0f) { _text = "Bubbles show which shop a visitor wants. The right shop earns 15% more!"; return; }
+
+        if (_explainCoffee > 0f) { _text = "Coffee gives energy: visitors walk faster and visit one more shop!"; return; }
 
         // 1. A type of shop that visitors ask for is missing
         bool hasPlot = ShopController.Built.Count < LevelManager.Instance.Data.maxShops;

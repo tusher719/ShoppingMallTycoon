@@ -73,7 +73,7 @@ Gender + Age selection, StoryUI + TutorialManager (story and guide)
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX, Level 3 (Shoe Street), shop levels, gate, mission chain, story and guide are done (see CHANGELOG).
+**→ Step 43: Cinematic on shop unlock**, then Level 5 (Food Plaza). Steps 40–42, the UI redesign, Level 2, the bigger mall, tips, VIPs, rush hour, SFX, Level 3 (Shoe Street), Level 4 (Coffee Court), shop levels, gate, mission chain, story and guide are done (see CHANGELOG).
 
 ## Phase 7 Remaining Plan
 

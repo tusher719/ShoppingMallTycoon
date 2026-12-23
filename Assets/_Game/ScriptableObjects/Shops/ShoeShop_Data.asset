@@ -24,6 +24,7 @@ MonoBehaviour:
   shopIcon: {fileID: 21300000, guid: 7cc16c4c065f8f849a9e07acf01feccb, type: 3}
   shopPrefab: {fileID: 5643823983421877726, guid: 84a276e50ed5b6d48bddcbe8f8c6617f, type: 3}
   accentColor: {r: 0.9411765, g: 0.49803922, b: 0.11764706, a: 1}
+  givesEnergy: 0
   baseCost: 500
   buildCostGrowth: 1.6
   baseIncome: 75

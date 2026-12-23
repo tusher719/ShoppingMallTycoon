@@ -15,15 +15,89 @@ MonoBehaviour:
   levelNumber: 4
   levelName: Coffee Court
   sceneName: Level_04
-  comingSoon: 1
-  startingCoins: 500
-  shops: []
-  maxShops: 3
-  missions: []
-  spawnInterval: 5
-  maxCustomers: 34
+  comingSoon: 0
+  startingCoins: 1000
+  shops:
+  - {fileID: 11400000, guid: ccff3913d9bd26b428297447c1a0ebae, type: 2}
+  - {fileID: 11400000, guid: f2e2fba367ba202419f03df09d91f7c9, type: 2}
+  - {fileID: 11400000, guid: 85a626c8e510e3b4fb9cfe935d1d7ffe, type: 2}
+  - {fileID: 11400000, guid: eed99dfee926fc04c93b3e3858bfafcc, type: 2}
+  maxShops: 14
+  missions:
+  - type: 0
+    target: 4
+    shops: 1
+    rewardCoins: 500
+    rewardGems: 0
+  - type: 1
+    target: 5
+    shops: 3
+    rewardCoins: 800
+    rewardGems: 0
+  - type: 2
+    target: 80
+    shops: 1
+    rewardCoins: 1000
+    rewardGems: 0
+  - type: 0
+    target: 6
+    shops: 1
+    rewardCoins: 2000
+    rewardGems: 0
+  - type: 4
+    target: 5
+    shops: 1
+    rewardCoins: 2500
+    rewardGems: 0
+  - type: 1
+    target: 10
+    shops: 4
+    rewardCoins: 4000
+    rewardGems: 5
+  - type: 0
+    target: 9
+    shops: 1
+    rewardCoins: 6000
+    rewardGems: 0
+  - type: 5
+    target: 85
+    shops: 1
+    rewardCoins: 5000
+    rewardGems: 0
+  - type: 2
+    target: 700
+    shops: 1
+    rewardCoins: 8000
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 5
+    rewardCoins: 10000
+    rewardGems: 10
+  - type: 4
+    target: 10
+    shops: 1
+    rewardCoins: 12000
+    rewardGems: 0
+  - type: 0
+    target: 14
+    shops: 1
+    rewardCoins: 15000
+    rewardGems: 0
+  - type: 1
+    target: 15
+    shops: 10
+    rewardCoins: 20000
+    rewardGems: 10
+  - type: 1
+    target: 20
+    shops: 10
+    rewardCoins: 60000
+    rewardGems: 25
+  spawnInterval: 1.7
+  maxCustomers: 50
   gateStartCapacity: 6
-  gateUpgradeCost: 80
-  ticketPrice: 3
+  gateUpgradeCost: 500
+  ticketPrice: 16
   servedPerExpectation: 20
   balanceVersion: 6

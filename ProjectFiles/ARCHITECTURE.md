@@ -139,6 +139,7 @@ public static event Action<float> OnSatisfactionChanged;
 "save_onboarded"     → int (0/1)
 "save_daily_date"    → int (yyyyMMdd), "save_daily_day" → int
 "save_tip_wish"      → int (0/1), wish bubbles explained
+"save_tip_coffee"    → int (0/1), coffee energy explained
 "set_vibration"      → int (0/1)
 "save_guide_done"    → int (0/1), story and guide seen
 "vol_bgm"            → float (0.0-1.0)

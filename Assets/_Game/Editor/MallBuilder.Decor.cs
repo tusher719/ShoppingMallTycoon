@@ -60,10 +60,11 @@ public static partial class MallBuilder
         // Attractions. "taken" keeps the garden away from them: x, z, radius
         var taken = new System.Collections.Generic.List<Vector3>();
         if (index == 2) ShoeStatue(d, 0, PLAZA_Z, trim);
+        else if (index == 3) CupStatue(d, 0, PLAZA_Z, trim);
         else Fountain(d, 0, PLAZA_Z, trim);
 
         Vector3 cafe = layout.cafe;
-        Kiosk(d, cafe.x, cafe.z + 2.8f, "COFFEE", "Mat_Wood"); taken.Add(new Vector3(cafe.x, cafe.z + 2.8f, 3f));
+        Kiosk(d, cafe.x, cafe.z + 2.8f, index == 3 ? "BAKERY" : "COFFEE", "Mat_Wood"); taken.Add(new Vector3(cafe.x, cafe.z + 2.8f, 3f));
         for (int i = -1; i <= 1; i++)
         {
             CafeTable(d, cafe.x + i * 3.3f, cafe.z - .7f, i == 0 ? "Mat_Yellow" : "Mat_FruitRed");
@@ -73,6 +74,7 @@ public static partial class MallBuilder
         Kiosk(d, layout.iceCream.x, layout.iceCream.z, "ICE CREAM", "Mat_Accent_Clothing"); taken.Add(new Vector3(layout.iceCream.x, layout.iceCream.z, 3f));
         Kiosk(d, -9f, PLAZA_Z - 6f, "INFO", trim); taken.Add(new Vector3(-9f, PLAZA_Z - 6f, 3.4f));
         for (int i = 0; i < 3; i++) { Balloons(d, 7f + i * 3.5f, PLAZA_Z - 5.5f); taken.Add(new Vector3(7f + i * 3.5f, PLAZA_Z - 5.5f, 1.4f)); }
+        if (index == 3) { BeanGarden(d, 24f, 20.6f); taken.Add(new Vector3(24f, 20.6f, 4.2f)); }
         Scatter(d, layout, half, taken, 40 + index);
 
         // Parking on both sides of the entrance path
@@ -191,6 +193,48 @@ public static partial class MallBuilder
         Cyl(t, "Ring", "Mat_Yellow", 0, .66f, 0, 4.4f, .12f);
         Cyl(t, "Pedestal", trim, 0, 1f, 0, 3.6f, .7f);
         Sneaker(t, "Mat_Accent_Shoes", new Vector3(.1f, 1.35f, 0), 1.7f, -20f);
+    }
+
+    static void CupStatue(Transform p, float x, float z, string trim)
+    {
+        var t = Group(p, "CupStatue"); t.localPosition = new Vector3(x, 0, z);
+        var mod = t.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;
+        Cyl(t, "Base", "Mat_Stone", 0, .3f, 0, 5f, .6f);
+        Cyl(t, "Ring", "Mat_Yellow", 0, .66f, 0, 4.4f, .12f);
+        Cyl(t, "Pedestal", trim, 0, .9f, 0, 4f, .5f);
+        CoffeeCup(t, "Mat_White", new Vector3(-.15f, 1.15f, 0), 1.25f, 20f);
+        for (int i = 0; i < 8; i++) Bean(t, Mathf.Cos(i * .785f) * 2.25f, .72f, Mathf.Sin(i * .785f) * 2.25f, .42f, i * 50f);
+    }
+
+    /// Coffee bean, about one unit long at scale 1.
+    static void Bean(Transform p, float x, float y, float z, float s, float yaw)
+    {
+        var t = Group(p, "Bean"); t.localPosition = new Vector3(x, y, z); t.localScale = Vector3.one * s; t.localEulerAngles = new Vector3(0, yaw, 0);
+        Prim(t, PrimitiveType.Sphere, "Body", "Mat_Bean", new Vector3(0, .28f, 0), new Vector3(1f, .56f, .7f));
+        Prim(t, PrimitiveType.Sphere, "Split", "Mat_Coffee", new Vector3(0, .34f, 0), new Vector3(.86f, .5f, .1f));
+    }
+
+    static void BeanGarden(Transform p, float x, float z)
+    {
+        var t = Group(p, "BeanGarden"); t.localPosition = new Vector3(x, 0, z);
+        Cyl(t, "Soil", "Mat_Wood", 0, .05f, 0, 7.4f, .1f);
+        Cyl(t, "Lawn", "Mat_Lawn", 0, .08f, 0, 6.9f, .1f);
+        Bean(t, -1.2f, .1f, .9f, 2.6f, 25f); Bean(t, 1.5f, .1f, 1.2f, 2f, -35f); Bean(t, .6f, .1f, -.9f, 1.5f, 70f);
+        for (int i = 0; i < 3; i++)
+        {
+            // Open sacks full of beans
+            float sx = -2.3f + i * 1.15f, sz = -1.5f - (i % 2) * .5f;
+            Cyl(t, "Sack", "Mat_Sack", sx, .55f, sz, 1f, .9f);
+            Cyl(t, "SackRim", "Mat_Cream", sx, 1f, sz, 1.08f, .14f);
+            Prim(t, PrimitiveType.Sphere, "SackBeans", "Mat_Bean", new Vector3(sx, 1.03f, sz), new Vector3(.86f, .36f, .86f));
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            // Coffee bushes with red cherries
+            float a = .5f + i * .75f, bx = Mathf.Cos(a) * 2.8f, bz = Mathf.Sin(a) * 2.8f;
+            Ball(t, "Bush", "Mat_Leaf", bx, .6f, bz, 1.1f);
+            for (int k = 0; k < 3; k++) Ball(t, "Cherry", "Mat_FruitRed", bx - .3f + k * .3f, .85f + (k % 2) * .15f, bz - .42f, .2f);
+        }
     }
 
     static void Kiosk(Transform p, float x, float z, string label, string mat)

@@ -42,8 +42,11 @@ public static partial class MallBuilder
         if (!File.Exists(G + "Scenes/Level_03.unity"))
             AssetDatabase.CopyAsset(G + "Scenes/Level_02.unity", G + "Scenes/Level_03.unity");
         BuildLevel(2, G + "Scenes/Level_03.unity");
+        if (!File.Exists(G + "Scenes/Level_04.unity"))
+            AssetDatabase.CopyAsset(G + "Scenes/Level_03.unity", G + "Scenes/Level_04.unity");
+        BuildLevel(3, G + "Scenes/Level_04.unity");
 
-        EditorBuildSettings.scenes = new[] { "LoadingScreen", "Onboarding", "Level_01", "Level_02", "Level_03" }
+        EditorBuildSettings.scenes = new[] { "LoadingScreen", "Onboarding", "Level_01", "Level_02", "Level_03", "Level_04" }
             .Select(s => new EditorBuildSettingsScene(G + $"Scenes/{s}.unity", true)).ToArray();
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
 
@@ -186,6 +189,17 @@ public static partial class MallBuilder
         shoes.shopPrefab = BuildShopPrefab(G + "Prefabs/ShoeShop.prefab", shoes, "SHOES", "Mat_Accent_Shoes", ShoeDisplay);
         EditorUtility.SetDirty(shoes);
 
+        isNew = !File.Exists(G + "ScriptableObjects/Shops/CoffeeShop_Data.asset");
+        var coffee = Asset<ShopData>(G + "ScriptableObjects/Shops/CoffeeShop_Data.asset");
+        if (isNew) { coffee.shopName = "Coffee Shop"; coffee.unlockLevel = 4; coffee.givesEnergy = true; }
+        ShopBalance(coffee, 1000, 140, "Bean There", "Daily Grind", "Mocha House", "Cozy Cup", "Latte Lane", "Roast & Co");
+        coffee.shopIcon = Spr("shop_coffee");
+        coffee.accentColor = Hex("#8A5232");
+        if (!File.Exists(G + "Prefabs/CoffeeShop.prefab"))
+            AssetDatabase.CopyAsset(G + "Prefabs/GroceryShop.prefab", G + "Prefabs/CoffeeShop.prefab");
+        coffee.shopPrefab = BuildShopPrefab(G + "Prefabs/CoffeeShop.prefab", coffee, "COFFEE", "Mat_Accent_Coffee", CoffeeDisplay);
+        EditorUtility.SetDirty(coffee);
+
         LevelData Level(int n, string name, bool soon, System.Action<LevelData> fill)
         {
             string p = G + $"ScriptableObjects/Levels/Level_{n:00}_Data.asset";
@@ -195,6 +209,7 @@ public static partial class MallBuilder
             if (created || released)  // never overwrite balance values tuned in the Inspector
             {
                 d.levelNumber = n; d.levelName = name; d.sceneName = $"Level_{n:00}"; d.comingSoon = soon;
+                if (released) d.balanceVersion = 0;     // the placeholder has no real balance yet
                 fill?.Invoke(d);
             }
             LevelBalance(d);
@@ -220,7 +235,11 @@ public static partial class MallBuilder
                 d.shops = new[] { grocery, clothing, shoes };
                 d.maxShops = 12;
             }),
-            Level(4, "Coffee Court", true, d => d.maxCustomers = 34),
+            Level(4, "Coffee Court", false, d =>
+            {
+                d.shops = new[] { grocery, clothing, shoes, coffee };
+                d.maxShops = 14;
+            }),
             Level(5, "Food Plaza", true, d => d.maxCustomers = 42),
         };
         EditorUtility.SetDirty(catalog);

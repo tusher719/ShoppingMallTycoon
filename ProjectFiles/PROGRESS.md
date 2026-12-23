@@ -120,6 +120,7 @@
 | 43H | Wishes, advisor, away income, daily gift | ✅ | `gameplay: add wishes, advisor and return rewards`                   |
 | 43I | Service rings, gate line, income/hr, two missions | ✅ | `feat: add service progress rings, gate line, income per hour and two missions` |
 | 43J | City map with a mall per level | ✅ | `ui: replace level list with scrolling city map` |
+| 43K | Level 4 + Coffee Shop | ✅ | `level04: add Coffee Court and Coffee Shop` |
 
 ---
 
@@ -166,7 +167,7 @@
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court)
+**→ Step 43: Cinematic on shop unlock**, then Level 5 (Food Plaza)
 
 ---
 
@@ -180,8 +181,8 @@
 
 - Shop plots stand along streets and are spread over the mall; the player swipes to see them all
 - Shop spawn: GridManager.TryGetNextTile(), parent: --- Mall ---
-- Mall size: Level 1 56×56, Level 2 68×68, Level 3 80×80, 10-unit entrance gap South (X -5 to +5)
-- Visitor limit with a full gate: Level 1 28, Level 2 36, Level 3 44 (starts at 6)
+- Mall size: Level 1 56×56, Level 2 68×68, Level 3 80×80, Level 4 88×88, 10-unit entrance gap South (X -5 to +5)
+- Visitor limit with a full gate: Level 1 28, Level 2 36, Level 3 44, Level 4 50 (starts at 6)
 - Camera: Isometric Ortho + Cinemachine 3.x + PhysicsRaycaster
 - Input: New Input System Package
 - No player control — management game only

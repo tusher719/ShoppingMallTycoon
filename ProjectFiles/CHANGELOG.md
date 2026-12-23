@@ -243,6 +243,15 @@
 - **Stat bar upgrade sheet (V0.1.15):** 700 px high. Price and time are bars: blue is this level, green is what the next level adds, a full bar is the highest level (at least 2% green so it stays visible). People at once and chairs (gate: lanes and visitor limit) share one line with icons. New icon `ic_chair`
 - **City map (V0.1.16):** the Levels list is now a scrolling city (`map_city`, 1080x2900) with one mall per level on a road. Pin on the running level, gold road dots to open levels, clouds over the locked part, star total. Tapping a mall fills the card: status, shop count and types, Play / Continue / Locked, Restart (asks once). After a finished level the map points at the next one. `LevelNode` replaces `LevelTile`; `RunSave.Peek(level)` reads any unfinished mall. Built in `MallBuilder.Map.cs`; a new level needs a spot in `LEVEL_SPOTS`, a `map_mall_N` picture and its place on the map picture
 
+### Level 4 "Coffee Court" + APK 0.1.17 ✅
+
+- **Coffee Shop:** cost $1000, $140 per visitor at level 1, brown building with cups on the tables and the roof (`CoffeeShop.prefab`, `shop_coffee.png`)
+- **Coffee energy (`ShopData.givesEnergy`):** after the first coffee a visitor walks 30% faster, visits one more shop and carries a cup. `CustomerController.OnEnergized`; the advisor explains it once (`save_tip_coffee`)
+- **Level 4:** 88×88 mall with six side streets and 14 plots, giant coffee cup in the plaza, bean garden, bakery. $1000 start, up to 50 visitors, 14 missions
+- **Build bar:** `ShopCard.SetNarrow()` for four shop types
+- `LevelData` released from "coming soon" now gets its real balance
+- Automated run: 711s, 3 stars
+
 ---
 
 ## [0.7B.0] — Phase 7B: Audio & FX _(in progress)_

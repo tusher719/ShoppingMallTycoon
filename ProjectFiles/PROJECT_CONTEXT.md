@@ -97,7 +97,7 @@
 
 ## 📌 Current Step
 
-**→ Step 43: Cinematic on shop unlock**, then Level 4 (Coffee Court)
+**→ Step 43: Cinematic on shop unlock**, then Level 5 (Food Plaza)
 
 ## Phase 7 Remaining
 
@@ -208,6 +208,7 @@ Assets/_Game/
 2 - Level_01
 3 - Level_02
 4 - Level_03
+5 - Level_04
 ```
 
 ## 🚫 Not in MVP

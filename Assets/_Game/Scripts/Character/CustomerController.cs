@@ -19,6 +19,8 @@ public class CustomerController : CharacterBase
     [SerializeField, Range(0f, 1f)] private float rideHomeChance = 0.5f;    // the rest walks home
     [SerializeField] private float outsideHurry = 1.4f; // walking speed between street and gate
     [SerializeField] private GameObject crown;
+    [SerializeField] private GameObject cup;            // in the hand after a coffee
+    [SerializeField] private float energySpeed = 1.3f;
 
     public static readonly List<CustomerController> Active = new();
     public static int VisitorCount { get; private set; }    // without the ones on their way home
@@ -32,7 +34,10 @@ public class CustomerController : CharacterBase
     public static event Action<Transform, Sprite> OnWish;   // icon of the shop type a visitor looks for
     public static event Action<ShopData> OnWishMissed;      // that type does not exist in the mall yet
 
+    public static event Action OnEnergized;
+
     public bool IsVip { get; private set; }
+    public bool HasEnergy { get; private set; }
 
     // ── Progress ring ────────────────────────────────────────
 
@@ -409,6 +414,7 @@ public class CustomerController : CharacterBase
         bool gotWish = _wish != null && _shop.Data == _wish;
         if (_wish != null && !gotWish) score = Mathf.Max(0f, score - 15f);
 
+        if (_shop.Data.givesEnergy && !HasEnergy) DrinkCoffee();
         float income = _shop.Sell((IsVip ? vipMultiplier : 1f) * (gotWish ? 1.15f : 1f));
         ReleaseShop();
         OnPaid?.Invoke(this, income);
@@ -421,6 +427,16 @@ public class CustomerController : CharacterBase
         _patienceLeft = patience;
         if (--_visitsLeft > 0) { MakeWish(); StrollSomewhere(); }
         else Leave();
+    }
+
+    /// Once per visitor: faster on foot and one more shop to visit.
+    private void DrinkCoffee()
+    {
+        HasEnergy = true;
+        _baseSpeed *= energySpeed;
+        _visitsLeft++;
+        if (cup != null) cup.SetActive(true);
+        OnEnergized?.Invoke();
     }
 
     private void FaceShop()
